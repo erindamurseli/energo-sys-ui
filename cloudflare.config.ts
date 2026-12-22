@@ -7,7 +7,7 @@ const ALERT_ACCOUNT = '';
  * Set to true, here and in ../energo-sys-admin/cloudflare.config.ts, once energo-sys.com is active in this
  * Cloudflare account (its nameservers are changed at Hostinger). A deploy fails before that.
  */
-const DOMAIN_IS_ACTIVE = false;
+const DOMAIN_IS_ACTIVE = true;
 
 export default defineConfig(({ mode }) => ({
   worker: {
