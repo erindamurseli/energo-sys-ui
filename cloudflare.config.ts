@@ -1,7 +1,8 @@
 import { bindings, defineConfig } from 'cf/config';
 
-/** The Cloudflare account that owns energo-sys.com, not the account of this Worker. Empty: no email alerts. */
-const ALERT_ACCOUNT = '';
+/** Emails about new requests. The recipient must be a verified destination address in Cloudflare Email Service. */
+const ALERT_FROM = 'njoftime@energo-sys.com';
+const ALERT_TO = 'info@energo-sys.com';
 
 /**
  * Set to true, here and in ../energo-sys-admin/cloudflare.config.ts, once energo-sys.com is active in this
@@ -22,14 +23,10 @@ export default defineConfig(({ mode }) => ({
       DB: bindings.d1({ id: mode === 'production' ? 'e2764d9a-320c-4923-8d26-e09c8e143537' : '00000000-0000-0000-0000-000000000000', name: 'energo-sys' }),
       // Quote requests one visitor can send per minute.
       QUOTE_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 5, period: 60 } }),
-      // Email about a new request (src/lib/quote-alert.ts). An empty ALERT_API or ALERT_ACCOUNT means
-      // no email: always the case locally, where tests may point ALERT_API at a fake server.
-      ALERT_API: bindings.text(mode === 'production' ? 'https://api.cloudflare.com/client/v4' : (process.env.ALERT_API ?? '')),
-      ALERT_ACCOUNT: bindings.text(mode === 'production' ? ALERT_ACCOUNT : 'test-account'),
-      // Declared only when alerts are on: a deploy fails while a declared secret has no value.
-      ...((mode === 'production' ? ALERT_ACCOUNT : process.env.ALERT_API) ? { ALERT_TOKEN: bindings.secret() } : {}),
-      ALERT_FROM: bindings.text('njoftime@energo-sys.com'),
-      ALERT_TO: bindings.text('info@energo-sys.com'),
+      // Email about a new request (src/lib/quote-alert.ts). It can only go from and to these addresses.
+      ALERT_EMAIL: bindings.sendEmail({ destinationAddress: ALERT_TO, allowedSenderAddresses: [ALERT_FROM] }),
+      ALERT_FROM: bindings.text(ALERT_FROM),
+      ALERT_TO: bindings.text(ALERT_TO),
       ALERT_LIMIT: bindings.rateLimit({ namespace: '1004', simple: { limit: 10, period: 60 } }),
       PANEL_URL: bindings.text(
         mode !== 'production' ? 'http://localhost:5180' : DOMAIN_IS_ACTIVE ? 'https://admin.energo-sys.com' : 'https://energo-sys-admin.erindamurseli.workers.dev',
