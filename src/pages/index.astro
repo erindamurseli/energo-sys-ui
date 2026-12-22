@@ -1,0 +1,224 @@
+---
+import { getImage } from 'astro:assets';
+import logo from '../assets/brand/logo-dark.png';
+import sharePhoto from '../assets/photos/hero-inxhinier-kuadro.webp';
+import AboutSection from '../components/AboutSection.astro';
+import BlogCard from '../components/BlogCard.astro';
+import CTABanner from '../components/CTABanner.astro';
+import FaqSection from '../components/FaqSection.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import Icon from '../components/Icon.astro';
+import ProcessSection from '../components/ProcessSection.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceCarousel from '../components/ServiceCarousel.astro';
+import ServiceGrid from '../components/ServiceGrid.astro';
+import TeamSection from '../components/TeamSection.astro';
+import WhySection from '../components/WhySection.astro';
+import { services, site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts } from '../lib/blog';
+import { getAllProjects } from '../lib/projects';
+
+const projects = (await getAllProjects()).slice(0, 6);
+const posts = (await getAllPosts()).slice(0, 3);
+
+const description =
+  'Projektime dhe matje elektrike, instalime civile e industriale, Smart Home dhe sisteme sigurie në të gjithë Kosovën. Kërkoni ofertë nga Energo Sys.';
+
+const ogImage = await getImage({ src: sharePhoto, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+
+const roles = [
+  { icon: 'plan', title: 'Projektim', text: 'Zgjidhje teknike të përshtatura për objektin dhe nevojat tuaja.' },
+  { icon: 'tools', title: 'Ekzekutim', text: 'Instalime të realizuara sipas projektit dhe rregullave të sigurisë.' },
+  { icon: 'eye', title: 'Mbikëqyrje', text: 'Kontroll profesional i punimeve elektrike gjatë realizimit.' },
+] as const;
+
+/** First item comes from the left, last from the right, the rest rise. */
+const side = (index: number, total: number) => (index === 0 ? 'left' : index === total - 1 ? 'right' : 'up');
+
+// Confirmed facts only: no phone, address or hours until the client supplies them.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: Astro.site?.href,
+  logo: new URL(logo.src, Astro.site).href,
+  email: site.email,
+  areaServed: { '@type': 'Place', name: 'Kosovë' },
+  sameAs: [site.facebook],
+  makesOffer: services.map((service) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: service.title, description: service.description },
+  })),
+};
+---
+
+<BaseLayout title="Energo Sys | Inxhinieri Elektrike në Kosovë" description={description} image={ogImage.src}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Header slot="header" />
+
+  <HeroSlider />
+
+  <section class="features">
+    <div class="container">
+      <ul>
+        {roles.map((role, index) => (
+          <li data-reveal={side(index, roles.length)} style={`--delay: ${index * 100}ms`}>
+            <span><Icon name={role.icon} size={40} /></span>
+            <h3>{role.title}</h3>
+            <p>{role.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <AboutSection action="Më shumë për ne" href="/rreth-nesh/" />
+  <ServiceGrid />
+  <ProcessSection />
+  <WhySection />
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading tagline="Projektet" title="Llojet e projekteve që marrim përsipër">
+        <a class="btn btn-outline" href="/projektet/">Të gjitha projektet</a>
+      </SectionHeading>
+      <ProjectGrid projects={projects} />
+    </div>
+  </section>
+
+  <TeamSection />
+
+  <section class="offers">
+    <div class="container">
+      <SectionHeading tagline="Oferta" title="Çfarë përfshin çdo shërbim" align="center" />
+      <ServiceCarousel services={services} />
+    </div>
+  </section>
+
+  <FaqSection />
+
+  <section id="blog" class="section">
+    <div class="container">
+      <SectionHeading tagline="Blog" title="Këshilla për rrjetin tuaj elektrik">
+        <a class="btn btn-outline" href="/blog/">Të gjithë artikujt</a>
+      </SectionHeading>
+      <div class="blog-grid">
+        {posts.map((post, index) => (
+          <div data-reveal={side(index, posts.length)} style={`--delay: ${index * 100}ms`}><BlogCard post={post} /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTABanner />
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  /* Features */
+  .features {
+    padding-top: var(--section-y);
+  }
+
+  .features ul {
+    display: grid;
+    gap: var(--space-8);
+    padding: clamp(2rem, 1rem + 3vw, 3.75rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+  }
+
+  .features span {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    margin-bottom: var(--space-4);
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: 0 0 30px rgb(23 23 23 / 0.06);
+    transition: color 400ms var(--ease);
+  }
+
+  .features span::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--blue-600);
+    transform: scale(0);
+    transition: transform 400ms var(--ease);
+  }
+
+  .features li:hover span {
+    color: var(--white);
+  }
+
+  .features li:hover span::before {
+    transform: none;
+  }
+
+  .features p {
+    color: var(--text-muted);
+    margin-top: var(--space-2);
+  }
+
+  .offers {
+    position: relative;
+    padding-block: var(--section-y);
+  }
+
+  .offers::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    width: min(26rem, 70%);
+    height: 22rem;
+    background: radial-gradient(circle, var(--gray-200) 3px, transparent 3.5px) 0 0 / 18px 18px;
+    mask-image: radial-gradient(closest-side, #000, transparent);
+  }
+
+  .blog-grid {
+    display: grid;
+    gap: 1.875rem;
+  }
+
+  @media (min-width: 62rem) {
+    .blog-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .features ul {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .features li {
+      padding-inline: 3.125rem;
+    }
+
+    .features li:first-child {
+      padding-left: 0;
+    }
+
+    .features li + li {
+      border-left: 1px solid var(--border);
+    }
+  }
+</style>

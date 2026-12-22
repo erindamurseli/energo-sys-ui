@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import { team, TO_CONFIRM } from '../data/site';
+import SectionHeading from './SectionHeading.astro';
+---
+
+<section class="team">
+  <div class="container">
+    <SectionHeading tagline="Ekipi ynë" title="Inxhinierët që udhëheqin projektet tuaja" align="center" />
+    <ul>
+      {team.map((member, index) => (
+        <li data-reveal={index % 2 ? 'right' : 'left'}>
+          <article>
+            <div class="portrait">
+              {member.photo ? (
+                <Image src={member.photo} alt={member.name} widths={[340, 680]} sizes="340px" />
+              ) : (
+                <>
+                  <svg viewBox="0 0 200 180" aria-hidden="true">
+                    <path class="body" d="M22 180c2-36 24-52 56-58h44c32 6 54 22 56 58z"></path>
+                    <path class="skin" d="M84 100h32v24c0 9-7 15-16 15s-16-6-16-15z"></path>
+                    <path class="skin" d="M69 62h62v20c0 20-13 33-31 33S69 102 69 82z"></path>
+                    <path class="helmet" d="M66 60c0-22 14-36 34-36s34 14 34 36h6c3 0 5 2 5 4s-2 4-5 4H60c-3 0-5-2-5-4s2-4 5-4z"></path>
+                    <path class="ridge" d="M93 24h14v24H93z"></path>
+                  </svg>
+                  <span>Foto: {TO_CONFIRM}</span>
+                </>
+              )}
+            </div>
+            <h3>{member.name}</h3>
+            <p>{member.role}</p>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Fine diagonal lines, as behind the team on the current energo-sys.com. */
+  .team {
+    padding-block: var(--section-y);
+    background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(18 40 60 / 0.035) 5px 6px) var(--surface-raised);
+  }
+
+  /* Short line under the title, also from the current site. */
+  .team :global(.title)::after {
+    content: '';
+    display: block;
+    width: 3.125rem;
+    height: 3px;
+    margin: var(--space-4) auto 0;
+    background: var(--line);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: minmax(0, 21.25rem);
+    justify-content: center;
+    gap: 1.875rem 2.5rem;
+  }
+
+  article {
+    height: 100%;
+    padding: 0.875rem 0.875rem var(--space-8);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+    transition: transform 400ms var(--ease);
+  }
+
+  .portrait {
+    position: relative;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    height: 18rem;
+    margin-bottom: var(--space-6);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 0.875rem;
+    background: var(--surface-raised);
+  }
+
+  .portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--navy);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 500ms var(--ease);
+  }
+
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  svg {
+    width: 16rem;
+    transition: transform 500ms var(--ease);
+  }
+
+  .body {
+    fill: var(--navy);
+    transition: fill 500ms var(--ease);
+  }
+
+  .skin {
+    fill: #cbd8e2;
+  }
+
+  .helmet {
+    fill: var(--yellow);
+  }
+
+  .ridge {
+    fill: rgb(23 23 23 / 0.12);
+  }
+
+  .portrait span {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: rgb(23 23 23 / 0.8);
+    color: var(--white);
+    font-size: var(--text-sm);
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  p {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 21.25rem));
+    }
+  }
+
+  @media (hover: hover) {
+    article:hover {
+      transform: translateY(-6px);
+    }
+
+    article:hover .portrait::before {
+      transform: none;
+    }
+
+    article:hover svg {
+      transform: scale(1.04);
+      transform-origin: bottom;
+    }
+
+    article:hover .body {
+      fill: var(--blue-600);
+    }
+  }
+</style>

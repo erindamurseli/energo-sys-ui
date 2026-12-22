@@ -1,0 +1,43 @@
+---
+import SplitTitle from './SplitTitle.astro';
+
+interface Props {
+  tagline: string;
+  title: string;
+  align?: 'start' | 'center';
+}
+
+const { tagline, title, align = 'start' } = Astro.props;
+---
+
+<div class:list={['heading', align]} data-reveal="title">
+  <div>
+    <p class="tagline">{tagline}</p>
+    <SplitTitle text={title} />
+  </div>
+  <slot />
+</div>
+
+<style>
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-bottom: clamp(2.5rem, 2rem + 1.5vw, 3.5rem);
+  }
+
+  .heading > div {
+    max-width: 36rem;
+  }
+
+  .center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .heading :global(.title) {
+    margin-bottom: 0;
+  }
+</style>

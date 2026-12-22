@@ -1,0 +1,407 @@
+---
+import { getImage, Image } from 'astro:assets';
+import CTABanner from '../../components/CTABanner.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProcessSection from '../../components/ProcessSection.astro';
+import QuoteBox from '../../components/QuoteBox.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import SplitTitle from '../../components/SplitTitle.astro';
+import { servicePages } from '../../data/service-pages';
+import { services, site, TO_CONFIRM } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service, page: servicePages[service.slug] },
+  }));
+}
+
+const { service, page } = Astro.props;
+const quote = `/kontakti/?sherbimi=${service.slug}`;
+const image = await getImage({ src: page.photo.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+
+const terms = [
+  { label: 'Çmimi', value: 'Sipas projektit' },
+  { label: 'Afati', value: TO_CONFIRM },
+  { label: 'Garancia', value: TO_CONFIRM },
+];
+
+// Confirmed facts only: no price, rating, phone or address.
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${url}#service`,
+  name: service.title,
+  serviceType: service.title,
+  description: page.metaDescription,
+  url,
+  image: new URL(image.src, Astro.site).href,
+  areaServed: { '@type': 'Place', name: 'Kosovë' },
+  provider: { '@type': 'Organization', name: site.name, url: Astro.site?.href, email: site.email },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: page.scopeTitle,
+    itemListElement: page.scope.map((item) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: item.title, description: item.text },
+    })),
+  },
+};
+---
+
+<BaseLayout title={page.metaTitle} description={page.metaDescription} image={image.src}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Header slot="header" />
+  <PageHeader title={service.title} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} />
+
+  <div class="section">
+    <div class="container layout">
+      <div class="content">
+        <section>
+          <div class="photo main" data-reveal>
+            <Image src={page.photo.src} alt={page.photo.alt} widths={[480, 850, 1400]} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
+            <span>Foto ilustruese</span>
+          </div>
+          <div data-reveal>
+            <SplitTitle text={page.overviewTitle} />
+            <p class="lead">{page.lead}</p>
+            {page.overview.map((text) => <p class="text">{text}</p>)}
+          </div>
+          <div data-reveal>
+            <h3>Kur ju duhet ky shërbim</h3>
+            <ul class="signs">
+              {page.signs.map((sign) => <li><Icon name="arrow" size={18} />{sign}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section>
+          <div data-reveal><SplitTitle text={page.scopeTitle} /></div>
+          <ul class="scope">
+            {page.scope.map((item, index) => (
+              <li data-reveal style={`--delay: ${(index % 2) * 100}ms`}>
+                <Icon name="check" size={26} />
+                <div><h3>{item.title}</h3><p>{item.text}</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="highlights" aria-label="Si punojmë në terren">
+          {page.highlights.map((item, index) => (
+            <article data-reveal={index ? 'right' : 'left'}>
+              <div class="photo">
+                <Image src={item.photo.src} alt={item.photo.alt} widths={[400, 640, 900]} sizes="(min-width: 62rem) 410px, 92vw" />
+                <span>Foto ilustruese</span>
+              </div>
+              <h3><Icon name={item.icon} size={32} />{item.title}</h3>
+              <p class="text">{item.text}</p>
+            </article>
+          ))}
+        </section>
+      </div>
+
+      <aside>
+        <nav class="box" aria-labelledby="sherbimet-tona" data-reveal="right">
+          <h2 id="sherbimet-tona">Shërbimet tona</h2>
+          <ul>
+            {services.map((item) => (
+              <li>
+                <a href={`/sherbimet/${item.slug}/`} aria-current={item.slug === service.slug ? 'page' : undefined}>
+                  {item.title}<Icon name="arrow" size={18} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="quote" data-reveal="right"><QuoteBox href={quote} terms={terms} /></div>
+      </aside>
+    </div>
+  </div>
+
+  <ProcessSection custom={{ title: 'Nga biseda e parë deri te dorëzimi', steps: page.steps }} />
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading tagline="Ku punojmë" title={page.propertiesTitle} align="center" />
+      <ul class="properties">
+        {page.properties.map((item, index) => (
+          <li data-reveal style={`--delay: ${index * 100}ms`}>
+            <span><Icon name={item.icon} size={34} /></span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FaqSection title="Pyetje teknike për këtë shërbim" items={page.faqs} href={quote} />
+  <div class="cta"><CTABanner title="Gati për të nisur projektin?" href={quote} /></div>
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .layout,
+  .content,
+  aside {
+    display: grid;
+    gap: var(--space-12) 1.875rem;
+  }
+
+  .content {
+    gap: clamp(3rem, 2rem + 3vw, 5rem);
+    min-width: 0;
+  }
+
+  .photo {
+    position: relative;
+    height: clamp(15rem, 50vw, 18.75rem);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .main {
+    height: clamp(15rem, 50vw, 25rem);
+    margin-bottom: var(--space-8);
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease);
+  }
+
+  .photo:hover img {
+    transform: scale(1.05);
+  }
+
+  .photo span {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: rgb(23 23 23 / 0.8);
+    color: var(--white);
+    font-size: var(--text-sm);
+  }
+
+  .lead {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .text {
+    margin-bottom: var(--space-4);
+    color: var(--text-muted);
+  }
+
+  .signs {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .signs li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    line-height: 1.6;
+  }
+
+  .signs :global(svg) {
+    position: relative;
+    top: 0.25rem;
+    color: var(--accent);
+  }
+
+  .scope {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .scope li {
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition:
+      transform 400ms var(--ease),
+      box-shadow 400ms var(--ease);
+  }
+
+  .scope li:hover {
+    box-shadow: var(--shadow-card);
+    transform: translateY(-6px);
+  }
+
+  .scope :global(svg) {
+    margin-top: 0.125rem;
+    color: var(--accent);
+  }
+
+  .scope h3 {
+    font-size: 1.25rem;
+  }
+
+  .scope p {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .highlights {
+    display: grid;
+    gap: var(--space-8) 1.875rem;
+  }
+
+  .highlights h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block: var(--space-6) var(--space-3);
+  }
+
+  .highlights h3 :global(svg) {
+    color: var(--accent);
+  }
+
+  /* Sidebar */
+  aside {
+    align-content: start;
+    min-width: 0;
+  }
+
+  .box {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+  }
+
+  .box h2 {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .box nav ul,
+  nav.box ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  nav.box a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 3.5rem;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      background-color 300ms var(--ease),
+      color 300ms var(--ease);
+  }
+
+  nav.box a:is(:hover, [aria-current]) {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  /* Property types */
+  .properties {
+    display: grid;
+    gap: 1.875rem;
+  }
+
+  .properties li {
+    padding: 2.5rem var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    text-align: center;
+    transition: transform 400ms var(--ease);
+  }
+
+  .properties li:hover {
+    transform: translateY(-6px);
+  }
+
+  .properties span {
+    display: grid;
+    place-items: center;
+    width: 4.375rem;
+    height: 4.375rem;
+    margin: 0 auto var(--space-4);
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    transition: background-color 400ms var(--ease);
+  }
+
+  .properties li:hover span {
+    background: var(--blue-600);
+  }
+
+  .properties p {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .cta {
+    padding-top: var(--section-y);
+  }
+
+  @media (min-width: 40rem) {
+    .scope,
+    .highlights,
+    .properties {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: minmax(0, 850fr) minmax(0, 410fr);
+    }
+
+    .properties {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    aside {
+      grid-template-rows: auto 1fr;
+    }
+
+    .quote {
+      position: sticky;
+      top: 7.5rem;
+      align-self: start;
+    }
+  }
+</style>

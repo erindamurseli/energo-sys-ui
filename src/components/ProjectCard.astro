@@ -1,0 +1,124 @@
+---
+import type { Project } from '../types/project';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { slug, title, category, cover } = Astro.props.project;
+---
+
+<article>
+  <Photo photo={cover} sizes="(min-width: 62rem) 630px, 92vw" />
+  <a href={`/projektet/${slug}/`} aria-label={`Shihni projektin: ${title}`}></a>
+  <span class="arrow"><Icon name="arrow" size={22} /></span>
+  <div class="caption">
+    <p>{category}</p>
+    <h3>{title}</h3>
+  </div>
+</article>
+
+<style>
+  article {
+    position: relative;
+    height: clamp(19rem, 28vw, 26.3rem);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--ink-950);
+  }
+
+  article::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--ink-950);
+    opacity: 0;
+    transition: opacity 500ms var(--ease);
+    pointer-events: none;
+  }
+
+  /* The link covers the whole card. */
+  a {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+  }
+
+  a:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .arrow {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3.125rem;
+    height: 3.125rem;
+    border-radius: 50%;
+    background: var(--blue-600);
+    color: var(--white);
+    transition:
+      transform 500ms var(--ease),
+      opacity 500ms var(--ease),
+      background-color var(--duration) var(--ease),
+      color var(--duration) var(--ease);
+  }
+
+  a:active ~ .arrow {
+    background: var(--yellow);
+    color: var(--ink-950);
+  }
+
+  .caption {
+    position: absolute;
+    inset: auto 0.625rem 0.625rem;
+    z-index: 2;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    transition:
+      transform 500ms var(--ease),
+      opacity 500ms var(--ease);
+  }
+
+  p {
+    color: var(--text-muted);
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 0.9rem + 0.7vw, 1.5rem);
+    font-weight: 700;
+  }
+
+  article:is(:hover, :focus-within) :global(img) {
+    transform: scale(1.06);
+  }
+
+  article:is(:hover, :focus-within)::before {
+    opacity: 0.25;
+  }
+
+  /* Caption and arrow stay visible on touch and small screens, where hover is not reliable. */
+  @media (hover: hover) and (min-width: 62rem) {
+    article:not(:hover, :focus-within) .arrow {
+      opacity: 0;
+      transform: scale(0.4) rotate(-45deg);
+    }
+
+    article:not(:hover, :focus-within) .caption {
+      opacity: 0;
+      transform: translateY(calc(100% + 0.625rem));
+    }
+  }
+</style>

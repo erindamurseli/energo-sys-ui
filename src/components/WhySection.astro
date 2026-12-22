@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import splitPhoto from '../assets/photos/inxhinier-plane.webp';
+import { stats, TO_CONFIRM } from '../data/site';
+import SplitTitle from './SplitTitle.astro';
+---
+
+<section class="split">
+  <div class="split-photo" data-reveal="left">
+    <Image
+      src={splitPhoto}
+      alt="Inxhinier me helmetë duke shqyrtuar planin elektrik në objekt"
+      widths={[640, 1000, 1400]}
+      sizes="(min-width: 62rem) 48vw, 100vw"
+    />
+  </div>
+  <div class="split-copy" data-reveal="right">
+    <p class="tagline">Pse Energo Sys</p>
+    <SplitTitle text="Çdo rrjet fillon me një projekt të saktë" />
+    <p>
+      Një instalim i mirë nis para kabllos së parë. Shqyrtojmë objektin, llogarisim nevojat dhe
+      përgatisim projektin, që puna në terren të ecë sipas planit.
+    </p>
+    <p>Në fund, matjet tregojnë gjendjen reale të rrjetit që merrni në dorëzim.</p>
+    <div class="actions">
+      <a class="btn btn-accent" href="/kontakti/">Kërko ofertë</a>
+      <a class="btn btn-outline" href="/projektet/">Shiko projektet</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container">
+    <dl class="on-dark" data-reveal>
+      {stats.map((stat) => (
+        <div>
+          <dt>{stat.label}</dt>
+          <dd class:list={{ pending: !stat.value }}>{stat.value ?? TO_CONFIRM}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .split {
+    position: relative;
+    display: grid;
+  }
+
+  .split::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    width: min(26rem, 70%);
+    height: 22rem;
+    background: radial-gradient(circle, var(--gray-200) 3px, transparent 3.5px) 0 0 / 18px 18px;
+    mask-image: radial-gradient(closest-side, #000, transparent);
+  }
+
+  .split-photo {
+    min-height: 20rem;
+    height: 75vw;
+  }
+
+  .split-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+
+  .split-copy > p:not(.tagline) {
+    margin-bottom: var(--space-6);
+    color: var(--text-muted);
+  }
+
+  .split-copy {
+    padding: var(--section-y) var(--gutter);
+  }
+
+  /* Stats */
+  .stats dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-8) 0;
+    padding-block: clamp(2.5rem, 1.5rem + 3vw, 5rem);
+    border-radius: var(--radius-lg);
+  }
+
+  .stats dl div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-inline: var(--space-4);
+    text-align: center;
+  }
+
+  .stats dt {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .stats dd {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .stats .pending {
+    margin-block: auto;
+    color: var(--text-muted);
+    font-size: var(--text-xl);
+  }
+
+  @media (min-width: 62rem) {
+    .split {
+      grid-template-columns: 47.5% 1fr;
+    }
+
+    .split-photo {
+      height: 100%;
+    }
+
+    .split-copy {
+      max-width: 42rem;
+      padding: 7.5rem var(--gutter) 13rem 5.625rem;
+    }
+
+    .stats {
+      position: relative;
+      margin-top: -7.5rem;
+    }
+
+    .stats dl {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stats dl div + div {
+      border-left: 1px solid var(--border);
+    }
+  }
+</style>

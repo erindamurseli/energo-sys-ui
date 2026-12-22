@@ -1,0 +1,278 @@
+---
+import type { Service } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  services: Service[];
+}
+
+const { services } = Astro.props;
+---
+
+<service-carousel role="region" aria-label="Çfarë përfshin çdo shërbim" data-reveal>
+  <div class="track">
+    {services.map((service) => (
+      <article>
+        <h3>{service.title}</h3>
+        <ul>
+          {service.items.map((item) => <li><Icon name="check" size={20} />{item}</li>)}
+        </ul>
+        <a class="btn btn-primary" href={`/kontakti/?sherbimi=${service.slug}`} aria-label={`Kërko ofertë për ${service.title}`}>Kërko ofertë</a>
+      </article>
+    ))}
+  </div>
+  <div class="controls" hidden>
+    <button class="arrow prev" type="button" aria-label="Shërbimi i mëparshëm"><Icon name="arrow" /></button>
+    <div class="dots"></div>
+    <button class="arrow next" type="button" aria-label="Shërbimi tjetër"><Icon name="arrow" /></button>
+  </div>
+</service-carousel>
+
+<script>
+  class ServiceCarousel extends HTMLElement {
+    connectedCallback() {
+      const track = this.querySelector<HTMLElement>('.track')!;
+      const controls = this.querySelector<HTMLElement>('.controls')!;
+      const dots = this.querySelector<HTMLElement>('.dots')!;
+      const prev = this.querySelector<HTMLElement>('.prev')!;
+      const next = this.querySelector<HTMLElement>('.next')!;
+      const cards = track.querySelectorAll<HTMLElement>('article');
+
+      const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+      const last = () => Math.round((track.scrollWidth - track.clientWidth) / step());
+      const current = () => Math.round(track.scrollLeft / step());
+      const goTo = (index: number) => track.scrollTo({ left: Math.min(Math.max(index, 0), last()) * step() });
+
+      const update = () => {
+        const index = current();
+        [...dots.children].forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+        // aria-disabled keeps keyboard focus on the button at either end.
+        prev.setAttribute('aria-disabled', String(index <= 0));
+        next.setAttribute('aria-disabled', String(index >= last()));
+      };
+
+      // One dot per stop: 2 on desktop, 3 on tablet, 4 on mobile.
+      const build = () => {
+        const stops = last() + 1;
+        controls.hidden = stops < 2;
+        if (dots.children.length !== stops) {
+          dots.replaceChildren(
+            ...Array.from({ length: stops }, (_, i) => {
+              const dot = document.createElement('button');
+              dot.type = 'button';
+              dot.setAttribute('aria-label', `Pamja ${i + 1} nga ${stops}`);
+              dot.addEventListener('click', () => goTo(i));
+              return dot;
+            }),
+          );
+        }
+        update();
+      };
+
+      prev.addEventListener('click', () => goTo(current() - 1));
+      next.addEventListener('click', () => goTo(current() + 1));
+      track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+      new ResizeObserver(build).observe(track);
+    }
+  }
+
+  customElements.define('service-carousel', ServiceCarousel);
+</script>
+
+<style>
+  service-carousel {
+    --gap: 1.875rem;
+    --per-view: 1.12; /* the next card peeks in to hint at swiping */
+    display: block;
+  }
+
+  /* Top padding leaves room for the hover lift inside the scroll area. */
+  .track {
+    position: relative;
+    display: flex;
+    gap: var(--gap);
+    padding-block: 0.625rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  article {
+    position: relative;
+    display: flex;
+    flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+    flex-direction: column;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 2.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    scroll-snap-align: start;
+    transition: transform 400ms var(--ease);
+  }
+
+  article::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink-950);
+    opacity: 0;
+    transform: scaleX(0);
+    transition:
+      transform 400ms var(--ease),
+      opacity 400ms var(--ease);
+  }
+
+  h3 {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  h3,
+  li {
+    transition: color 400ms var(--ease);
+  }
+
+  li :global(svg) {
+    color: var(--accent);
+  }
+
+  article .btn {
+    margin-top: auto;
+  }
+
+  article:is(:hover, :focus-within) {
+    --text: var(--white);
+    --text-muted: var(--gray-200);
+    --accent: var(--blue-500);
+    --button: var(--blue-600);
+    --on-button: var(--white);
+    --focus: var(--blue-500);
+    color: var(--text);
+    transform: translateY(-6px);
+  }
+
+  /* The button is already blue here, so its own hover turns yellow. */
+  article .btn::before {
+    background: var(--yellow);
+  }
+
+  article .btn:is(:hover, :focus-visible) {
+    color: var(--ink-950);
+  }
+
+  article:is(:hover, :focus-within)::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 3.125rem;
+    height: 3.125rem;
+    padding: 0;
+    border: 1px solid var(--gray-400);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease),
+      color var(--duration) var(--ease),
+      opacity var(--duration) var(--ease);
+  }
+
+  .prev :global(svg) {
+    transform: scaleX(-1);
+  }
+
+  .arrow:not([aria-disabled='true']):hover {
+    background: var(--blue-600);
+    color: var(--white);
+  }
+
+  .arrow[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .dots {
+    display: flex;
+  }
+
+  /* Dots are built in the script, so they need global selectors. */
+  .dots :global(button) {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .dots :global(button::before) {
+    content: '';
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: var(--radius-pill);
+    background: var(--gray-400);
+    transition:
+      width var(--duration) var(--ease),
+      background-color var(--duration) var(--ease);
+  }
+
+  .dots :global(button[aria-current='true']::before) {
+    width: 1.5rem;
+    background: var(--blue-600);
+  }
+
+  @media (min-width: 40rem) {
+    service-carousel {
+      --per-view: 2;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    service-carousel {
+      --per-view: 3;
+    }
+  }
+</style>

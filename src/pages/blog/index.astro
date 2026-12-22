@@ -1,0 +1,20 @@
+---
+import BlogListing from '../../components/BlogListing.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts } from '../../lib/blog';
+---
+
+<BaseLayout
+  title="Blog | Këshilla për instalime elektrike, Energo Sys"
+  description="Këshilla praktike nga fusha elektrike: kontrolli i instalimit, ndriçimi, Smart Home, kamerat e sigurisë dhe projekti elektrik, të shpjeguara thjesht."
+>
+  <Header slot="header" />
+  <PageHeader title="Blog" />
+  <BlogListing title="Këshilla për rrjetin tuaj elektrik" posts={await getAllPosts()} />
+  <CTABanner />
+  <Footer slot="footer" />
+</BaseLayout>

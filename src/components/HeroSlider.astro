@@ -1,0 +1,475 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import camera from '../assets/cutouts/kamera.webp';
+import engineer from '../assets/cutouts/inxhinier-tablet.webp';
+import worker from '../assets/cutouts/elektricist-plan.webp';
+import panel from '../assets/photos/kuadro-industriale.webp';
+import wiring from '../assets/photos/kabllim-paneli.webp';
+import house from '../assets/photos/smart-home-shtepi.webp';
+import Icon from './Icon.astro';
+
+interface Slide {
+  kicker: string;
+  title: string;
+  underlined: string;
+  text: string;
+  figure: ImageMetadata;
+  alt: string;
+  /** Figure height and distance from the right edge, in design pixels. */
+  height: number;
+  right: number;
+  backdrop: ImageMetadata;
+}
+
+const slides: Slide[] = [
+  {
+    kicker: 'Inxhinieri elektrike & Smart Home',
+    title: 'Inxhinieri elektrike',
+    underlined: 'pa kompromis',
+    text: 'Projektojmë, instalojmë dhe matim rrjete elektrike për shtëpi, biznese dhe industri, në të gjithë Kosovën.',
+    figure: worker,
+    alt: 'Elektricist me helmetë duke lexuar një plan elektrik',
+    height: 742,
+    right: 150,
+    backdrop: panel,
+  },
+  {
+    kicker: 'Projektim & instalim',
+    title: 'Projektime, matje',
+    underlined: 'dhe instalime',
+    text: 'Rrjete elektrike nga fillimi në fund, për banesa, objekte afariste dhe industri.',
+    figure: engineer,
+    alt: 'Inxhinier me helmetë duke shikuar skemën elektrike në tablet',
+    height: 690,
+    right: 70,
+    backdrop: wiring,
+  },
+  {
+    kicker: 'Automatizim & siguri',
+    title: 'Smart Home',
+    underlined: 'dhe siguri',
+    text: 'Ndriçimi dhe pajisjet nga telefoni, bashkë me kamera, alarme dhe kontroll të hyrjeve.',
+    figure: camera,
+    alt: 'Kamera sigurie e montuar në shtyllë',
+    height: 640,
+    right: 200,
+    backdrop: house,
+  },
+];
+---
+
+<hero-slider class="on-dark" role="region" aria-roledescription="karusel" aria-label="Shërbimet kryesore">
+  <div class="slides">
+    {slides.map((slide, index) => {
+      const Title = index === 0 ? 'h1' : 'h2';
+      return (
+        <div
+          class:list={['slide', { 'is-active': index === 0 }]}
+          role="group"
+          aria-roledescription="pamje"
+          aria-label={`${index + 1} nga ${slides.length}`}
+          inert={index !== 0}
+        >
+          <div class="art">
+            <Image class="backdrop" src={slide.backdrop} alt="" widths={[640, 1000]} sizes="66vw" loading={index ? 'lazy' : 'eager'} />
+            <span class="stripe gray"></span>
+            <span class="stripe blue"></span>
+            <span class="stripe yellow"></span>
+            <Image
+              class="figure"
+              style={`--h: ${slide.height}; --r: ${slide.right}`}
+              src={slide.figure}
+              alt={slide.alt}
+              widths={[420, 720, slide.figure.width]}
+              sizes="(min-width: 62rem) 54vw, 90vw"
+              loading={index ? 'lazy' : 'eager'}
+              fetchpriority={index ? 'auto' : 'high'}
+            />
+            <span class="label">Foto ilustruese</span>
+          </div>
+          <div class="container">
+            <div class="copy">
+              <p class="kicker">{slide.kicker}</p>
+              <Title class="headline">{slide.title} <span>{slide.underlined}</span></Title>
+              <p class="text">{slide.text}</p>
+              <div class="actions">
+                <a class="btn btn-primary" href="/kontakti/">Kërko ofertë</a>
+                <a class="btn btn-outline" href="/sherbimet/">Shërbimet tona</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  <div class="controls" hidden>
+    <button class="prev" type="button" aria-label="Pamja e mëparshme"><Icon name="arrow" size={20} /></button>
+    <button class="next" type="button" aria-label="Pamja tjetër"><Icon name="arrow" size={20} /></button>
+    <button class="pause" type="button" aria-label="Ndalo lëvizjen automatike">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path class="bars" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"></path>
+        <path class="play" d="M8 5l11 7-11 7z"></path>
+      </svg>
+    </button>
+  </div>
+</hero-slider>
+
+<script>
+  const INTERVAL = 7000;
+
+  class HeroSlider extends HTMLElement {
+    #slides: HTMLElement[] = [];
+    #current = 0;
+    #timer = 0;
+    #paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    #hovered = false;
+
+    connectedCallback() {
+      this.#slides = [...this.querySelectorAll<HTMLElement>('.slide')];
+      this.querySelector<HTMLElement>('.controls')!.hidden = false;
+      this.querySelector('.prev')!.addEventListener('click', () => this.#go(-1));
+      this.querySelector('.next')!.addEventListener('click', () => this.#go(1));
+      this.querySelector('.pause')!.addEventListener('click', () => {
+        this.#paused = !this.#paused;
+        this.#update();
+      });
+      // Stop while someone is reading, tabbing through, or looking at another tab.
+      this.addEventListener('pointerenter', (event) => {
+        this.#hovered = event.pointerType === 'mouse';
+        this.#update();
+      });
+      this.addEventListener('pointerleave', () => {
+        this.#hovered = false;
+        this.#update();
+      });
+      this.addEventListener('focusin', () => this.#update());
+      this.addEventListener('focusout', () => setTimeout(() => this.#update()));
+      document.addEventListener('visibilitychange', () => this.#update());
+
+      let startX = 0;
+      let startY = 0;
+      this.addEventListener('touchstart', (event) => {
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+      }, { passive: true });
+      this.addEventListener('touchend', (event) => {
+        const x = event.changedTouches[0].clientX - startX;
+        const y = event.changedTouches[0].clientY - startY;
+        if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) this.#go(x < 0 ? 1 : -1);
+      }, { passive: true });
+      this.#update();
+    }
+
+    #go(step: number) {
+      this.#current = (this.#current + step + this.#slides.length) % this.#slides.length;
+      this.#slides.forEach((slide, index) => {
+        slide.classList.toggle('is-active', index === this.#current);
+        slide.inert = index !== this.#current;
+      });
+      this.#update();
+    }
+
+    #update() {
+      clearTimeout(this.#timer);
+      this.classList.toggle('is-paused', this.#paused);
+      this.querySelector('.pause')!.setAttribute(
+        'aria-label',
+        this.#paused ? 'Nis lëvizjen automatike' : 'Ndalo lëvizjen automatike',
+      );
+      this.querySelector('.slides')!.setAttribute('aria-live', this.#paused ? 'polite' : 'off');
+      const reading = this.#hovered || this.matches(':has(:focus-visible)') || document.hidden;
+      if (!this.#paused && !reading) this.#timer = window.setTimeout(() => this.#go(1), INTERVAL);
+    }
+  }
+
+  customElements.define('hero-slider', HeroSlider);
+</script>
+
+<style>
+  /* --u is one design pixel: the desktop art scales with the window up to 1521px. */
+  hero-slider {
+    --u: calc(min(100vw, 1521px) / 1521);
+    --border: rgb(255 255 255 / 0.3);
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .slides {
+    display: grid;
+  }
+
+  .slide {
+    display: flex;
+    flex-direction: column-reverse;
+    grid-area: 1 / 1;
+    justify-content: flex-end;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 500ms ease,
+      visibility 500ms;
+  }
+
+  .slide.is-active {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .copy {
+    position: relative;
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .kicker::after {
+    content: '';
+    width: clamp(2rem, 8vw, 6rem);
+    height: 1px;
+    background: var(--line);
+  }
+
+  .headline {
+    margin-block: var(--space-3) var(--space-6);
+    font-size: clamp(2.5rem, 1.2rem + 6vw, 4rem);
+    line-height: 1.222;
+  }
+
+  .headline span {
+    display: table;
+    background: linear-gradient(var(--line), var(--line)) no-repeat 0 100% / 100% 3px;
+  }
+
+  .text {
+    max-width: 30rem;
+    margin-bottom: var(--space-8);
+    color: var(--gray-200);
+  }
+
+  /* Small screens: the art sits under the copy, drawn at a reduced design pixel. */
+  .art {
+    --u: clamp(0.4px, 0.125vw, 0.72px);
+    position: relative;
+    height: calc(700 * var(--u));
+    margin-top: auto;
+    overflow: hidden;
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 66.3%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.2;
+    filter: grayscale(1);
+    mask-image: linear-gradient(90deg, transparent, #000 60%);
+  }
+
+  .stripe {
+    position: absolute;
+    top: 0;
+    width: calc(127 * var(--u));
+    transform: skewX(-51.9deg);
+    transform-origin: 0 0;
+  }
+
+  .gray {
+    left: calc(100% - 516 * var(--u));
+    height: calc(280 * var(--u));
+    background: var(--ink-800);
+  }
+
+  .blue {
+    left: calc(100% - 404 * var(--u));
+    height: calc(384 * var(--u));
+    background: var(--blue-800);
+  }
+
+  .yellow {
+    left: calc(100% - 278 * var(--u));
+    height: calc(537 * var(--u));
+    background: linear-gradient(var(--yellow), #988337);
+  }
+
+  .figure {
+    position: absolute;
+    right: calc(var(--r) * var(--u) * 0.4);
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    height: calc(var(--h) * var(--u) * 0.9);
+  }
+
+  .label {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: rgb(23 23 23 / 0.8);
+    color: var(--white);
+    font-size: var(--text-sm);
+  }
+
+  .controls {
+    position: absolute;
+    left: var(--gutter);
+    bottom: var(--space-4);
+    z-index: 2;
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    border-radius: 50%;
+    background: rgb(23 23 23 / 0.45);
+    color: var(--white);
+    cursor: pointer;
+    transition:
+      background-color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease),
+      color var(--duration) var(--ease);
+  }
+
+  .controls button:hover {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--ink-950);
+  }
+
+  .prev :global(svg) {
+    transform: scaleX(-1);
+  }
+
+  .play,
+  .is-paused .bars {
+    display: none;
+  }
+
+  .is-paused .play {
+    display: block;
+  }
+
+  /* Order follows the reference: stripes run in, the figure follows, then the copy. */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-active .stripe {
+      --from: 16rem -12.55rem;
+      animation: reveal 1s var(--ease) backwards;
+    }
+
+    .is-active .gray {
+      --from: -16rem 12.55rem;
+    }
+
+    .is-active .blue {
+      animation-duration: 1.3s;
+    }
+
+    .is-active .yellow {
+      animation-duration: 1.6s;
+    }
+
+    .is-active .figure {
+      --from: 18rem 0;
+      animation: reveal 1s var(--ease) 500ms backwards;
+    }
+
+    .is-active .copy > * {
+      --from: 0 3rem;
+      animation: reveal 1s var(--ease) 200ms backwards;
+    }
+
+    .is-active .copy > .headline {
+      animation-delay: 350ms;
+    }
+
+    .is-active .copy > .text {
+      animation-delay: 550ms;
+    }
+
+    .is-active .copy > .actions {
+      animation-delay: 750ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .slide {
+      display: block;
+      min-height: max(793 * var(--u), 40rem);
+    }
+
+    .copy {
+      padding-block: calc(175 * var(--u)) var(--space-16);
+    }
+
+    .headline {
+      margin-block: var(--space-3) calc(31 * var(--u));
+      font-size: calc(90 * var(--u));
+    }
+
+    /* Ends before the yellow stripe reaches it. */
+    .text {
+      max-width: calc(462 * var(--u));
+      margin-bottom: calc(43 * var(--u));
+      font-size: clamp(1rem, 18 * var(--u), 1.125rem);
+      line-height: 1.6;
+    }
+
+    .art {
+      --u: inherit;
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+
+    .figure {
+      right: calc(var(--r) * var(--u));
+      height: calc(var(--h) * var(--u));
+    }
+
+    .label {
+      right: 5rem;
+      bottom: var(--space-6);
+    }
+
+    .controls {
+      top: calc(368 * var(--u));
+      right: calc(80 * var(--u));
+      bottom: auto;
+      left: auto;
+      flex-direction: column;
+    }
+
+    .controls button {
+      height: 1.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/instalim-kuadro.webp';
+import { site, TO_CONFIRM } from '../data/site';
+import Icon from './Icon.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props {
+  title?: string;
+  href?: string;
+}
+
+const { title = 'Keni një projekt elektrik?', href = '/kontakti/' } = Astro.props;
+---
+
+<section>
+  <div class="container">
+    <div class="panel on-dark">
+      <div class="copy" data-reveal="left">
+        <p class="tagline">Kontakti</p>
+        <SplitTitle text={title} />
+        <p>
+          Na shkruani çfarë ju duhet dhe ku ndodhet objekti. Inxhinierët tanë ju përgjigjen me hapat
+          e radhës.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href={href}>Shkruani për ofertë</a>
+          <div class="call">
+            <span><Icon name="phone" /></span>
+            <p>
+              Na telefononi<br />
+              {site.phone ? <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a> : <strong>{TO_CONFIRM}</strong>}
+            </p>
+          </div>
+          <div class="call">
+            <span><Icon name="panel" /></span>
+            <p>Linja emergjente<br /><strong>{site.emergency ?? TO_CONFIRM}</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="photo" data-reveal="right">
+        <Image src={photo} alt="Elektricist me plan në dorë përballë një kuadri elektrik" widths={[480, 800, 1200]} sizes="(min-width: 62rem) 620px, 92vw" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The panel straddles the page and the dark footer below it. */
+  section {
+    background: linear-gradient(var(--surface) 60%, var(--ink-950) 60%);
+  }
+
+  .panel {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--navy);
+  }
+
+  .copy {
+    padding: clamp(2rem, 1rem + 4vw, 5.625rem);
+  }
+
+  .copy :global(.title) {
+    margin-bottom: var(--space-4);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6) var(--space-8);
+    margin-top: var(--space-8);
+  }
+
+  .call {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    line-height: 1.5;
+  }
+
+  .call span {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: var(--white);
+  }
+
+  .photo {
+    height: 18rem;
+    border-top: 10px solid var(--white);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 20%;
+  }
+
+  @media (min-width: 62rem) {
+    .panel {
+      grid-template-columns: 53% 47%;
+      min-height: 32.5rem;
+      align-items: center;
+    }
+
+    .copy {
+      padding-right: var(--space-8);
+    }
+
+    .photo {
+      position: absolute;
+      top: -9rem;
+      right: -5rem;
+      width: calc(47% + 5rem);
+      height: 40rem;
+      overflow: hidden;
+      border: 10px solid var(--white);
+      border-radius: 50%;
+    }
+
+    img {
+      padding-top: 8rem;
+    }
+  }
+</style>

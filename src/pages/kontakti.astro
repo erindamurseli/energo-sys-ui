@@ -1,0 +1,280 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/instalime-ndertim.webp';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SplitTitle from '../components/SplitTitle.astro';
+import { services, site, TO_CONFIRM } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const cards = [
+  { icon: 'phone', label: 'Na telefononi', value: site.phone, href: site.phone && `tel:${site.phone.replace(/\s/g, '')}` },
+  { icon: 'mail', label: 'Na shkruani', value: site.email, href: `mailto:${site.email}` },
+  { icon: 'pin', label: 'Adresa', value: site.address, href: null },
+] as const;
+---
+
+<BaseLayout
+  title="Kontakti | Kërkoni ofertë nga Energo Sys"
+  description="Kontaktoni Energo Sys për projektime, instalime elektrike, Smart Home dhe sisteme sigurie në Kosovë. Na shkruani dhe marrim hapat e radhës bashkë."
+>
+  <Header slot="header" />
+  <PageHeader title="Kontakti" />
+
+  <section class="section">
+    <div class="container">
+      <h2 class="visually-hidden">Të dhënat e kontaktit</h2>
+      <ul class="cards">
+        {cards.map((card, index) => (
+          <li data-reveal={(['left', 'up', 'right'] as const)[index]}>
+            <span><Icon name={card.icon} size={34} /></span>
+            <p>{card.label}</p>
+            {card.href ? <a href={card.href}>{card.value}</a> : <strong>{card.value ?? TO_CONFIRM}</strong>}
+          </li>
+        ))}
+      </ul>
+
+      <div class="panel on-dark" data-reveal>
+        <div class="photo">
+          <Image src={photo} alt="Inxhinier me laptop duke kontrolluar instalimet në një objekt në ndërtim" widths={[480, 800, 1200]} sizes="(min-width: 62rem) 560px, 86vw" />
+          <span class="label">Foto ilustruese</span>
+          <dl>
+            <div><dt><Icon name="pin" size={20} />Zona</dt><dd>{site.serviceArea}</dd></div>
+            <div><dt><Icon name="clock" size={20} />Orari</dt><dd>{site.hours ?? TO_CONFIRM}</dd></div>
+          </dl>
+        </div>
+        <div>
+          <SplitTitle text="Kërkoni ofertë" />
+          <form action={`mailto:${site.email}`} method="post" enctype="text/plain">
+            <label><span>Emri dhe mbiemri</span><input name="Emri" autocomplete="name" required /></label>
+            <label><span>Email</span><input name="Email" type="email" autocomplete="email" required /></label>
+            <label><span>Telefoni (opsional)</span><input name="Telefoni" type="tel" autocomplete="tel" /></label>
+            <label>
+              <span>Shërbimi</span>
+              <select name="Shërbimi">
+                <option>Nuk e di ende</option>
+                {services.map((service) => <option value={service.title} data-slug={service.slug}>{service.title}</option>)}
+              </select>
+            </label>
+            <label class="wide"><span>Mesazhi</span><textarea name="Mesazhi" rows="5" required></textarea></label>
+            <div class="wide">
+              <button class="btn btn-primary" type="submit">Përgatit emailin</button>
+              <p class="hint">Mesazhi hapet në programin tuaj të emailit. Dërgohet vetëm kur ta konfirmoni aty.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<script>
+  // No backend yet: the form writes an email that the visitor sends themselves.
+  const form = document.querySelector('form')!;
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('sherbimi');
+  const option = [...form.querySelectorAll('option')].find((item) => slug && item.dataset.slug === slug);
+  if (option) option.selected = true;
+
+  const project = params.get('projekti')?.slice(0, 120);
+  const category = params.get('kategoria')?.slice(0, 60);
+  if (project) {
+    form.querySelector('textarea')!.value = `Interesohem për një projekt të ngjashëm: ${project}${category ? ` (${category})` : ''}.\n\n`;
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const body = [...new FormData(form)]
+      .filter(([, value]) => value)
+      .map(([name, value]) => `${name}: ${value}`)
+      .join('\n');
+    location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent('Kërkesë për ofertë')}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .cards {
+    display: grid;
+    gap: 1.875rem;
+    margin-bottom: var(--section-y);
+  }
+
+  .cards li {
+    padding: 2.5rem var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    text-align: center;
+    transition: transform 400ms var(--ease);
+  }
+
+  .cards li:hover {
+    transform: translateY(-6px);
+  }
+
+  .cards span {
+    display: grid;
+    place-items: center;
+    width: 4.375rem;
+    height: 4.375rem;
+    margin: 0 auto var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--white);
+    transition:
+      background-color 400ms var(--ease),
+      color 400ms var(--ease);
+  }
+
+  .cards li:hover span {
+    background: var(--blue-600);
+    color: var(--white);
+  }
+
+  .cards p {
+    color: var(--text-muted);
+  }
+
+  .cards a,
+  .cards strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .cards a:hover {
+    color: var(--accent);
+  }
+
+  .panel {
+    display: grid;
+    gap: var(--space-12) 3.75rem;
+    padding: clamp(1.5rem, 0.5rem + 4vw, 3.75rem);
+    border-radius: var(--radius-lg);
+  }
+
+  .photo {
+    position: relative;
+    min-height: 22rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .label {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: rgb(23 23 23 / 0.8);
+    font-size: var(--text-sm);
+  }
+
+  dl {
+    position: absolute;
+    inset: auto 0.625rem 0.625rem;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--ink-950);
+  }
+
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 700;
+  }
+
+  dt :global(svg) {
+    color: var(--blue-600);
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-6) 1.875rem;
+  }
+
+  label > span {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--gray-200);
+    font-size: var(--text-sm);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3.625rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid #7a7a7a;
+    border-radius: var(--radius-lg);
+    background: #222;
+    color: var(--white);
+    font: inherit;
+    color-scheme: dark;
+  }
+
+  textarea {
+    display: block;
+    resize: vertical;
+  }
+
+  :is(input, select, textarea):focus-visible {
+    border-color: var(--blue-500);
+    outline: 2px solid var(--blue-500);
+    outline-offset: 0;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .hint {
+    margin-top: var(--space-4);
+    color: var(--gray-400);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 40rem) {
+    form {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .panel {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

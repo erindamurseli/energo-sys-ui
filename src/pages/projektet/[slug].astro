@@ -1,0 +1,343 @@
+---
+import { getImage } from 'astro:assets';
+import CTABanner from '../../components/CTABanner.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Photo from '../../components/Photo.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import QuoteBox from '../../components/QuoteBox.astro';
+import SplitTitle from '../../components/SplitTitle.astro';
+import { site, TO_CONFIRM } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllProjects, getProjectBySlug } from '../../lib/projects';
+
+/**
+ * Builds one static page per project. To render on request instead (new projects without a
+ * build), delete `getStaticPaths`, add `export const prerender = false`, and install the
+ * Cloudflare adapter. Everything below already works both ways.
+ */
+export async function getStaticPaths() {
+  return (await getAllProjects()).map((project) => ({ params: { slug: project.slug } }));
+}
+
+const project = await getProjectBySlug(Astro.params.slug);
+if (!project) return new Response(null, { status: 404 });
+
+const all = await getAllProjects();
+
+const quote = `/kontakti/?${new URLSearchParams({
+  sherbimi: project.serviceSlug,
+  projekti: project.title,
+  kategoria: project.category,
+})}`;
+
+const { src } = project.cover;
+const image =
+  typeof src === 'string' ? src : (await getImage({ src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
+
+const information = [
+  { label: 'Kategoria', value: project.category },
+  { label: 'Klienti', value: project.client },
+  { label: 'Vendndodhja', value: project.location },
+  { label: 'Viti', value: project.year },
+  { label: 'Çmimi', value: 'Sipas projektit' },
+];
+---
+
+<BaseLayout title={`${project.title} | Projekte, ${site.name}`} description={project.summary} image={image}>
+  <Header slot="header" />
+  <PageHeader title={project.title} tagline={project.category} parent={{ label: 'Projektet', href: '/projektet/' }} />
+
+  <div class="section">
+    <div class="container layout">
+      <div class="content">
+        <section>
+          <div class="cover" data-reveal>
+            <Photo photo={project.cover} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
+          </div>
+          <div data-reveal>
+            <SplitTitle text="Përmbledhja e projektit" />
+            {project.isExample && (
+              <p class="notice">
+                Shembull i një lloji pune që marrim përsipër. Të dhënat e një projekti të realizuar: për t’u konfirmuar.
+              </p>
+            )}
+            {project.overview.map((text) => <p class="text">{text}</p>)}
+          </div>
+        </section>
+
+        <section>
+          <div data-reveal><SplitTitle text="Sfida" /></div>
+          <div class:list={['split', { single: !project.challenge.photo }]}>
+            <div data-reveal="left">{project.challenge.text.map((text) => <p class="text">{text}</p>)}</div>
+            {project.challenge.photo && (
+              <div class="slot" data-reveal="right"><Photo photo={project.challenge.photo} sizes="(min-width: 62rem) 410px, 92vw" /></div>
+            )}
+          </div>
+        </section>
+
+        <section>
+          <div data-reveal>
+            <SplitTitle text="Zgjidhja" />
+            {project.solution.text.map((text) => <p class="text">{text}</p>)}
+          </div>
+          <div class:list={['split', { single: !project.solution.photo }]}>
+            {project.solution.photo && (
+              <div class="slot" data-reveal="left"><Photo photo={project.solution.photo} sizes="(min-width: 62rem) 410px, 92vw" /></div>
+            )}
+            <ul class="points" data-reveal="right">
+              {project.solution.points.map((point) => <li><Icon name="arrow" size={18} />{point}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section>
+          <div data-reveal><SplitTitle text="Hapat e realizimit" /></div>
+          <ol class="steps">
+            {project.steps.map((step, position) => (
+              <li data-reveal style={`--delay: ${position * 80}ms`}>
+                <span aria-hidden="true">{position + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {project.specs.length > 0 && (
+          <section data-reveal>
+            <SplitTitle text="Specifikat teknike" />
+            <dl class="specs">
+              {project.specs.map((spec) => <div><dt>{spec.label}</dt><dd>{spec.value ?? TO_CONFIRM}</dd></div>)}
+            </dl>
+          </section>
+        )}
+
+        {project.gallery.length > 0 && (
+          <section>
+            <div data-reveal><SplitTitle text="Galeria" /></div>
+            <ul class="gallery">
+              {project.gallery.map((photo, position) => (
+                <li data-reveal style={`--delay: ${(position % 2) * 100}ms`}><Photo photo={photo} sizes="(min-width: 62rem) 410px, 92vw" /></li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <aside>
+        <div class="box" data-reveal="right">
+          <h2>Të dhënat e projektit</h2>
+          <dl>
+            {information.map((item) => <div><dt>{item.label}</dt><dd>{item.value ?? TO_CONFIRM}</dd></div>)}
+          </dl>
+        </div>
+        <div class="sticky" data-reveal="right"><QuoteBox href={quote} /></div>
+      </aside>
+    </div>
+
+    <PrevNext
+      items={all.map((item) => ({ title: item.title, href: `/projektet/${item.slug}/` }))}
+      current={Astro.url.pathname}
+      label="Projekte të tjera"
+      previousLabel="Projekti i mëparshëm"
+      nextLabel="Projekti tjetër"
+    />
+  </div>
+
+  <CTABanner title="Keni një projekt të ngjashëm?" href={quote} />
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--space-12) 1.875rem;
+  }
+
+  .content {
+    display: grid;
+    gap: clamp(3rem, 2rem + 2.5vw, 4rem);
+    min-width: 0;
+  }
+
+  .cover {
+    height: clamp(15rem, 52vw, 28rem);
+    margin-bottom: 2.5rem;
+  }
+
+  .text {
+    color: var(--text-muted);
+  }
+
+  .text + .text {
+    margin-top: var(--space-4);
+  }
+
+  .notice {
+    margin-bottom: var(--space-6);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--navy);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .split {
+    display: grid;
+    align-items: center;
+    gap: var(--space-8) 1.875rem;
+  }
+
+  .text + .split,
+  div + .split {
+    margin-top: var(--space-8);
+  }
+
+  .slot,
+  .gallery li {
+    height: clamp(13rem, 50vw, 16rem);
+  }
+
+  .points {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .points li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    line-height: 1.5;
+  }
+
+  .points :global(svg) {
+    position: relative;
+    top: 0.25rem;
+    color: var(--accent);
+  }
+
+  .steps {
+    padding: 0;
+    border-top: 1px solid var(--hairline);
+    list-style: none;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .steps span {
+    grid-row: span 2;
+    color: var(--navy);
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .steps h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .steps p {
+    color: var(--text-muted);
+  }
+
+  .specs {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .specs div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-6);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    color: var(--text-muted);
+  }
+
+  .gallery {
+    display: grid;
+    gap: 1.875rem;
+  }
+
+  /* Sidebar */
+  aside {
+    display: grid;
+    align-content: start;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .box {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+  }
+
+  .box h2 {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .box dl {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .box dl div {
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+  }
+
+  .box dt {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 40rem) {
+    .split:not(.single),
+    .gallery {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .gallery li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      height: clamp(15rem, 40vw, 24rem);
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: minmax(0, 850fr) minmax(0, 410fr);
+    }
+
+    aside {
+      grid-template-rows: auto 1fr;
+    }
+
+    .sticky {
+      position: sticky;
+      top: 7.5rem;
+      align-self: start;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import AboutSection from '../components/AboutSection.astro';
+import CTABanner from '../components/CTABanner.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProcessSection from '../components/ProcessSection.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceCarousel from '../components/ServiceCarousel.astro';
+import WhySection from '../components/WhySection.astro';
+import { services } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Rreth nesh | Energo Sys, inxhinierë elektrikë në Kosovë"
+  description="Energo Sys udhëhiqet nga inxhinierë me Master në Energjetikë. Projektim, ekzekutim dhe mbikëqyrje e punimeve elektrike në të gjithë Kosovën."
+>
+  <Header slot="header" />
+  <PageHeader title="Rreth nesh" />
+  <AboutSection action="Na kontaktoni" href="/kontakti/" />
+  <ProcessSection />
+  <WhySection />
+  <section class="section">
+    <div class="container">
+      <SectionHeading tagline="Oferta" title="Çfarë përfshin çdo shërbim" align="center" />
+      <ServiceCarousel services={services} />
+    </div>
+  </section>
+  <CTABanner />
+  <Footer slot="footer" />
+</BaseLayout>

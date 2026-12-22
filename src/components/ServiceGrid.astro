@@ -1,0 +1,48 @@
+---
+import { services } from '../data/site';
+import SectionHeading from './SectionHeading.astro';
+import ServiceCard from './ServiceCard.astro';
+---
+
+<section class="services">
+  <div class="container">
+    <SectionHeading tagline="Shërbimet tona" title="Shërbime elektrike për çdo objekt" align="center" />
+    <div class="service-grid">
+      {services.map((service, index) => (
+        <div data-reveal={index % 2 ? 'right' : 'left'}><ServiceCard service={service} /></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    position: relative;
+    padding-bottom: var(--section-y);
+  }
+
+  .services .container {
+    position: relative;
+  }
+
+  /* Faint hexagon lines behind the cards. */
+  .services::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(46rem, 60%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='194' fill='none' stroke='%23e1e4e6'%3E%3Cpath d='M56 0v32L0 65v64l56 33v32M56 32l56 33v64l-56 33'/%3E%3C/svg%3E");
+    mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.8), transparent);
+  }
+
+  .service-grid {
+    display: grid;
+    gap: 1.875rem;
+  }
+
+  @media (min-width: 62rem) {
+    .service-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

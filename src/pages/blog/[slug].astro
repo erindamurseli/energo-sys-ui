@@ -1,0 +1,157 @@
+---
+import { getImage } from 'astro:assets';
+import ArticleBody from '../../components/ArticleBody.astro';
+import BlogSidebar from '../../components/BlogSidebar.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Photo from '../../components/Photo.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { site, TO_CONFIRM } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getAllPosts, getPostBySlug, getReadingMinutes } from '../../lib/blog';
+
+/** Builds one static page per article. See `src/pages/projektet/[slug].astro` for on-request rendering. */
+export async function getStaticPaths() {
+  return (await getAllPosts()).map((post) => ({ params: { slug: post.slug } }));
+}
+
+const post = await getPostBySlug(Astro.params.slug);
+if (!post) return new Response(null, { status: 404 });
+
+const all = await getAllPosts();
+const { src } = post.cover;
+const image =
+  typeof src === 'string' ? src : (await getImage({ src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
+
+// Date and author join the structured data only once they are confirmed.
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  description: post.description,
+  image: new URL(image, Astro.site).href,
+  articleSection: post.category.name,
+  inLanguage: site.lang,
+  mainEntityOfPage: url,
+  publisher: { '@type': 'Organization', name: site.name, url: Astro.site?.href },
+  ...(post.date && { datePublished: post.date }),
+  ...(post.author && { author: { '@type': 'Person', name: post.author } }),
+};
+---
+
+<BaseLayout title={`${post.title} | ${site.name}`} description={post.description} image={image} type="article">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Header slot="header" />
+  <PageHeader title={post.title} tagline={post.category.name} parent={{ label: 'Blog', href: '/blog/' }} />
+
+  <div class="section">
+    <div class="container layout">
+      <article>
+        <div class="cover" data-reveal>
+          <Photo photo={post.cover} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
+        </div>
+        <ul class="meta" data-reveal>
+          <li><a href={`/blog/kategoria/${post.category.slug}/`}>{post.category.name}</a></li>
+          <li>
+            <Icon name="calendar" size={18} />
+            {post.date ? <time datetime={post.date}>{formatDate(post.date)}</time> : `Data: ${TO_CONFIRM}`}
+          </li>
+          <li><Icon name="user" size={18} />Autori: {post.author ?? TO_CONFIRM}</li>
+          <li><Icon name="clock" size={18} />{getReadingMinutes(post)} min lexim</li>
+        </ul>
+        {post.isExample && (
+          <p class="notice" data-reveal>Artikull shembull. Përmbajtja, data dhe autori: për t’u konfirmuar.</p>
+        )}
+        <p class="lead" data-reveal>{post.description}</p>
+        <ArticleBody blocks={post.body} />
+      </article>
+      <BlogSidebar post={post} />
+    </div>
+    <PrevNext
+      items={all.map((item) => ({ title: item.title, href: `/blog/${item.slug}/` }))}
+      current={Astro.url.pathname}
+      label="Artikuj të tjerë"
+      previousLabel="Artikulli i mëparshëm"
+      nextLabel="Artikulli tjetër"
+    />
+  </div>
+
+  <CTABanner href={`/kontakti/?sherbimi=${post.serviceSlug}`} />
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--space-12) 1.875rem;
+  }
+
+  article {
+    min-width: 0;
+  }
+
+  .cover {
+    height: clamp(15rem, 55vw, 29.625rem);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    margin-block: 1.875rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .meta li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .meta :global(svg) {
+    color: var(--accent);
+  }
+
+  .meta a {
+    padding: 0.375rem var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 200ms var(--ease);
+  }
+
+  .meta a:hover {
+    background: var(--ink-950);
+  }
+
+  .notice {
+    margin-bottom: var(--space-6);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--navy);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .lead {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: minmax(0, 850fr) minmax(0, 410fr);
+    }
+  }
+</style>

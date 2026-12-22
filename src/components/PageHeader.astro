@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import worker from '../assets/cutouts/elektricist-plan-ngjyra.webp';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  /** Small label above the title. */
+  tagline?: string;
+  /** Page between the home page and this one. */
+  parent?: { label: string; href: string };
+}
+
+const { title, tagline, parent } = Astro.props;
+const trail = [{ label: 'Ballina', href: '/' }, ...(parent ? [parent] : []), { label: title, href: Astro.url.pathname }];
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((page, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: page.label,
+    item: new URL(page.href, Astro.site).href,
+  })),
+};
+---
+
+<section>
+  <svg class="circuit" viewBox="0 0 760 450" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+    <path d="M0 70h120l60-60M0 130h170l90-90h110M0 190h90l50 50h120l110-110h130M0 330h150l70-70h140l80-80h170M60 450l90-90h170l90-90h110M230 450l60-60h150l110-110h90M430 450l70-70h120l60-60"></path>
+    <g fill="currentColor" stroke="none">
+      <circle cx="180" cy="10" r="8"></circle><circle cx="370" cy="40" r="8"></circle><circle cx="500" cy="130" r="8"></circle>
+      <circle cx="610" cy="180" r="8"></circle><circle cx="520" cy="270" r="8"></circle><circle cx="640" cy="280" r="8"></circle>
+      <circle cx="680" cy="320" r="8"></circle>
+    </g>
+  </svg>
+  <div class="container">
+    <div class="copy">
+      {tagline && <p class="tagline">{tagline}</p>}
+      <h1>{title}</h1>
+      <nav aria-label="Shtegu i faqes">
+        <ol>
+          {trail.map((page, index) => (
+            <li>
+              {index > 0 && <Icon name="chevron" size={14} />}
+              {index < trail.length - 1 ? <a href={page.href}>{page.label}</a> : <span aria-current="page">{page.label}</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+    <div class="photo">
+      <Image src={worker} alt="Elektricist me helmetë duke lexuar një plan elektrik" widths={[300, 480, 800]} sizes="(min-width: 62rem) 400px, 60vw" loading="eager" />
+      <span>Foto ilustruese</span>
+    </div>
+  </div>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbs)} />
+</section>
+
+<style>
+  section {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-raised);
+  }
+
+  .circuit {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 47.5rem;
+    height: 100%;
+    color: #e3edf3;
+    mask-image: linear-gradient(90deg, #000 40%, transparent);
+  }
+
+  .container {
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding-block: var(--space-12) 0;
+  }
+
+  h1 {
+    max-width: 12em;
+    font-size: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: var(--space-3);
+    padding: 0;
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    list-style: none;
+    text-transform: uppercase;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  li :global(svg) {
+    color: var(--accent);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  .photo {
+    position: relative;
+    justify-self: end;
+    margin-top: var(--space-6);
+  }
+
+  .photo img {
+    display: block;
+    width: auto;
+    height: 14rem;
+  }
+
+  .photo span {
+    position: absolute;
+    right: 0;
+    bottom: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: rgb(23 23 23 / 0.8);
+    color: var(--white);
+    font-size: var(--text-sm);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > * {
+      --from: 0 2.5rem;
+      animation: reveal 900ms var(--ease) backwards;
+    }
+
+    .copy > :last-child {
+      animation-delay: 150ms;
+    }
+
+    .photo {
+      --from: 8rem 0;
+      animation: reveal 1s var(--ease) 200ms backwards;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .container {
+      grid-template-columns: 1fr auto;
+      min-height: 28.375rem;
+      padding-top: 0;
+    }
+
+    .photo {
+      align-self: end;
+      margin: 0 clamp(0rem, 7vw, 6.25rem) 0 0;
+    }
+
+    .photo img {
+      height: clamp(20rem, 36vw, 26.5rem);
+    }
+  }
+</style>

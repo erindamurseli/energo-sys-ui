@@ -1,0 +1,106 @@
+---
+import { site, TO_CONFIRM } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  terms?: { label: string; value: string }[];
+}
+
+const { href, terms = [] } = Astro.props;
+
+const contacts = [
+  { icon: 'phone', label: 'Telefoni', value: site.phone },
+  { icon: 'mail', label: 'Email', value: site.email },
+  { icon: 'pin', label: 'Adresa', value: site.address },
+] as const;
+---
+
+<div class="quote">
+  <h2>Kërkoni ofertë</h2>
+  <p>Na tregoni për objektin dhe ju përgjigjemi me hapat e radhës.</p>
+  {terms.length > 0 && (
+    <dl>
+      {terms.map((term) => <div><dt>{term.label}</dt><dd>{term.value}</dd></div>)}
+    </dl>
+  )}
+  <ul>
+    {contacts.map((contact) => (
+      <li>
+        <Icon name={contact.icon} size={22} />
+        <span class="visually-hidden">{contact.label}:</span>
+        {contact.icon === 'mail' ? <a href={`mailto:${contact.value}`}>{contact.value}</a> : (contact.value ?? TO_CONFIRM)}
+      </li>
+    ))}
+  </ul>
+  <a class="btn btn-primary" href={href}>Kërko ofertë</a>
+</div>
+
+<style>
+  .quote {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+  }
+
+  h2 {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  p {
+    margin-bottom: var(--space-4);
+    color: var(--text-muted);
+  }
+
+  dl {
+    margin-block: var(--space-4);
+    border-block: 1px solid var(--border);
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+
+  dl div + div {
+    border-top: 1px solid var(--border);
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  li a {
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  li :global(svg) {
+    color: var(--accent);
+  }
+
+  .btn {
+    width: 100%;
+  }
+</style>

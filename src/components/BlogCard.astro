@@ -1,0 +1,136 @@
+---
+import { TO_CONFIRM } from '../data/site';
+import { formatDate, getReadingMinutes } from '../lib/blog';
+import type { BlogPost } from '../types/blog';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+---
+
+<article>
+  <div class="photo-slot"><Photo photo={post.cover} sizes="(min-width: 62rem) 410px, 92vw" /></div>
+  <div class="body">
+    <p class="category">{post.category.name}</p>
+    <h3>{post.title}</h3>
+    <p class="summary">{post.summary}</p>
+    <p class="meta">
+      <span>{post.date ? formatDate(post.date) : `Data: ${TO_CONFIRM}`}</span>
+      <span>{getReadingMinutes(post)} min lexim</span>
+    </p>
+    <a href={`/blog/${post.slug}/`} aria-label={`Lexo më shumë: ${post.title}`}>Lexo më shumë <Icon name="arrow" size={18} /></a>
+  </div>
+</article>
+
+<style>
+  article {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    transition: transform 400ms var(--ease);
+  }
+
+  article:hover {
+    transform: translateY(-6px);
+  }
+
+  .photo-slot {
+    height: 14.375rem;
+  }
+
+  .photo-slot :global(.photo) {
+    border-radius: 0;
+  }
+
+  article:hover .photo-slot :global(img) {
+    transform: scale(1.04);
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-6) 1.875rem 2rem;
+  }
+
+  /* Sits across the edge of the photo. */
+  .category {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: -2.5rem;
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  h3 {
+    margin-block: var(--space-4) var(--space-3);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .summary {
+    margin-bottom: var(--space-4);
+    color: var(--text-muted);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+    width: 100%;
+    margin-block: auto var(--space-6);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--hairline);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* The link covers the whole card. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-bottom: 1px solid currentColor;
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  a :global(svg) {
+    color: var(--accent);
+    transition: transform 300ms var(--ease);
+  }
+
+  a:hover :global(svg) {
+    transform: translateX(4px);
+  }
+
+  a:hover {
+    color: var(--text-muted);
+  }
+</style>

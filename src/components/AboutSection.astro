@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import aboutPhoto from '../assets/photos/matje-multimeter.webp';
+import aboutPhotoSmall from '../assets/photos/projektim-vizatime.webp';
+import Icon from './Icon.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props {
+  action: string;
+  href: string;
+}
+
+const { action, href } = Astro.props;
+---
+
+<section class="about">
+  <div class="container">
+    <div class="about-photos" data-reveal="left">
+      <div class="shine tall"><Image
+        src={aboutPhoto}
+        alt="Matje e tensionit me multimetër në një kuadër elektrik"
+        widths={[400, 700, 1000]}
+        sizes="(min-width: 62rem) 345px, 55vw"
+      /></div>
+      <p class="badge"><Icon name="certificate" size={52} /><span>Inxhinierë me Master në Energjetikë</span></p>
+      <div class="shine small"><Image
+        src={aboutPhotoSmall}
+        alt="Inxhinier me helmetë duke punuar mbi vizatime teknike"
+        widths={[300, 520, 800]}
+        sizes="(min-width: 62rem) 258px, 40vw"
+      /></div>
+    </div>
+    <div class="about-copy" data-reveal="right">
+      <p class="tagline">Rreth nesh</p>
+      <SplitTitle text="Ndërtojmë të ardhmen mbi një bazë të sigurt energjetike" />
+      <p>
+        Energo Sys udhëhiqet nga inxhinierë të diplomuar në Master të Energjetikës. Punojmë në
+        projekte rezidenciale dhe industriale, nga ideja deri te rrjeti i gatshëm për përdorim.
+      </p>
+      <p>
+        Ofrojmë projektim, ekzekutim dhe mbikëqyrje profesionale të punimeve elektrike, si dhe
+        zgjidhje Smart Home dhe sisteme sigurie.
+      </p>
+      <a class="btn btn-primary" href={href}>{action}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-block: var(--section-y);
+  }
+
+  .about .container {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  .about-photos {
+    position: relative;
+    display: grid;
+    grid-template-columns: 55.5% 41.5%;
+    grid-template-rows: 9.5rem 1fr;
+    column-gap: 3%;
+    height: clamp(24rem, 100vw, 31.5rem);
+  }
+
+  .shine {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  .shine :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease);
+  }
+
+  .shine:hover :global(img) {
+    transform: scale(1.06);
+  }
+
+  .shine::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 50%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35));
+    transform: translateX(-160%) skewX(-25deg);
+    pointer-events: none;
+  }
+
+  .shine:hover::after {
+    animation: shine 1.2s ease;
+  }
+
+  @keyframes shine {
+    to {
+      transform: translateX(260%) skewX(-25deg);
+    }
+  }
+
+  .tall {
+    grid-row: 1 / -1;
+  }
+
+  .badge {
+    position: absolute;
+    top: 1.5rem;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    width: 53%;
+    min-height: 6.75rem;
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--ink-950);
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .badge :global(svg) {
+    display: none;
+    color: var(--yellow);
+  }
+
+  .small {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .about-copy > p:not(.tagline) {
+    color: var(--text-muted);
+    margin-bottom: var(--space-6);
+  }
+
+  @media (min-width: 40rem) {
+    .badge :global(svg) {
+      display: block;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .about .container {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 5rem;
+    }
+  }
+</style>

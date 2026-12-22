@@ -1,0 +1,42 @@
+---
+import CTABanner from '../../components/CTABanner.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllProjects } from '../../lib/projects';
+
+const projects = await getAllProjects();
+---
+
+<BaseLayout
+  title="Projektet | Instalime elektrike dhe Smart Home, Energo Sys"
+  description="Llojet e projekteve që merr përsipër Energo Sys: kuadro industriale, instalime civile, Smart Home, ndriçim dhe kamera sigurie në të gjithë Kosovën."
+>
+  <Header slot="header" />
+  <PageHeader title="Projektet" />
+  <section class="section">
+    <div class="container">
+      <SectionHeading tagline="Galeria" title="Llojet e projekteve që marrim përsipër">
+        <a class="btn btn-outline" href="/kontakti/">Diskutoni projektin</a>
+      </SectionHeading>
+      <ProjectGrid projects={projects} />
+      {projects.length === 0 && <p class="note">Projektet do të publikohen së shpejti.</p>}
+      {projects.some((project) => project.isExample) && (
+        <p class="note">Fotot janë ilustruese. Projektet e realizuara nga Energo Sys: për t’u konfirmuar.</p>
+      )}
+    </div>
+  </section>
+  <CTABanner />
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .note {
+    margin-top: var(--space-8);
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>

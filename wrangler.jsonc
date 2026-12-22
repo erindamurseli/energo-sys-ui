@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Static files only: no Worker script, adapter or bindings yet.
+  "name": "energo-sys",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Matches `trailingSlash: 'always'` in astro.config.mjs.
+    "html_handling": "force-trailing-slash"
+  }
+}

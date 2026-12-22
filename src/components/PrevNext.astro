@@ -1,0 +1,110 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Every page in the series, in order. The last one links on to the first. */
+  items: { title: string; href: string }[];
+  current: string;
+  label: string;
+  previousLabel: string;
+  nextLabel: string;
+}
+
+const { items, current, label, previousLabel, nextLabel } = Astro.props;
+const index = items.findIndex((item) => item.href === current);
+const previous = items[(index - 1 + items.length) % items.length];
+const next = items[(index + 1) % items.length];
+---
+
+{items.length > 1 && index >= 0 && (
+  <nav class="container" aria-label={label}>
+    <a href={previous.href} rel="prev">
+      <span><Icon name="arrow" size={18} />{previousLabel}</span>
+      <strong>{previous.title}</strong>
+    </a>
+    <a href={next.href} rel="next">
+      <span>{nextLabel}<Icon name="arrow" size={18} /></span>
+      <strong>{next.title}</strong>
+    </a>
+  </nav>
+)}
+
+<style>
+  nav {
+    display: grid;
+    margin-top: var(--section-y);
+  }
+
+  nav a {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--hairline);
+    text-decoration: none;
+  }
+
+  nav a:last-child {
+    border-bottom: 1px solid var(--hairline);
+    text-align: right;
+  }
+
+  nav span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-muted);
+  }
+
+  nav a:last-child span {
+    justify-content: flex-end;
+  }
+
+  nav strong {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    line-height: 1.25;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 200ms var(--ease);
+  }
+
+  nav a:is(:hover, :focus-visible) strong {
+    color: var(--navy);
+    text-decoration-color: currentcolor;
+  }
+
+  nav :global(svg) {
+    transition: translate 200ms var(--ease);
+  }
+
+  nav a:first-child :global(svg) {
+    transform: scaleX(-1);
+  }
+
+  nav a:first-child:hover :global(svg) {
+    translate: -0.25rem;
+  }
+
+  nav a:last-child:hover :global(svg) {
+    translate: 0.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    nav {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    nav a {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    nav a:first-child {
+      padding-right: var(--space-6);
+    }
+
+    nav a:last-child {
+      padding-left: var(--space-6);
+      border-left: 1px solid var(--hairline);
+    }
+  }
+</style>

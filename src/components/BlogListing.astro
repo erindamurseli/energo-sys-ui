@@ -1,0 +1,101 @@
+---
+import { getAllPosts, getCategories } from '../lib/blog';
+import type { BlogPost } from '../types/blog';
+import BlogCard from './BlogCard.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props {
+  title: string;
+  posts: BlogPost[];
+  /** Slug of the open category; none on the main blog page. */
+  active?: string;
+}
+
+const { title, posts, active } = Astro.props;
+const filters = [
+  { name: 'Të gjitha', href: '/blog/', slug: undefined, count: (await getAllPosts()).length },
+  ...(await getCategories()).map((category) => ({ ...category, href: `/blog/kategoria/${category.slug}/` })),
+];
+---
+
+<section id="artikujt" class="section">
+  <div class="container">
+    <div data-reveal="title"><SplitTitle text={title} /></div>
+    <!-- Real pages, not a script: each filter has its own link and works without JavaScript. -->
+    <nav aria-label="Filtro sipas kategorisë" data-reveal>
+      <ul class="filters">
+        {filters.map((filter) => (
+          <li>
+            <a href={`${filter.href}#artikujt`} aria-current={filter.slug === active ? 'page' : undefined}>
+              {filter.name} <span>{filter.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {posts.length === 0 && <p class="note">Artikujt do të publikohen së shpejti.</p>}
+    <div class="grid">
+      {posts.map((post, index) => (
+        <div data-reveal style={`--delay: ${(index % 3) * 100}ms`}><BlogCard post={post} /></div>
+      ))}
+    </div>
+    {posts.some((post) => post.isExample) && (
+      <p class="note">Artikujt janë shembuj dhe fotot janë ilustruese. Përmbajtja, datat dhe autorët: për t’u konfirmuar.</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(1.5rem, 3vw, 2.75rem);
+    margin-bottom: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .filters a {
+    display: block;
+    margin-bottom: -1px;
+    padding-block: 0.875rem;
+    border-bottom: 2px solid transparent;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color 200ms var(--ease);
+  }
+
+  .filters span {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .filters a:is(:hover, [aria-current]) {
+    border-color: var(--navy);
+    color: var(--navy);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.875rem;
+  }
+
+  .note {
+    margin-top: var(--space-8);
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

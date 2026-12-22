@@ -1,0 +1,135 @@
+---
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props {
+  /** Replaces the general steps, adds a visible heading and hides the building types. */
+  custom?: { title: string; steps: { title: string; text: string }[] };
+}
+
+const { custom } = Astro.props;
+
+const steps = custom?.steps ?? [
+  { title: 'Vlerësimi', text: 'Na tregoni çfarë ju duhet dhe ne shqyrtojmë objektin.' },
+  { title: 'Projektimi', text: 'Përgatisim zgjidhjen teknike dhe ofertën.' },
+  { title: 'Realizimi', text: 'Kryejmë instalimin sipas projektit të miratuar.' },
+  { title: 'Matja dhe dorëzimi', text: 'Kontrollojmë rrjetin me matje dhe jua dorëzojmë punën.' },
+];
+
+const places = [
+  { icon: 'home', label: 'Shtëpi' },
+  { icon: 'building', label: 'Banesa' },
+  { icon: 'shop', label: 'Biznese' },
+  { icon: 'factory', label: 'Industri' },
+] as const;
+---
+
+<section class="process">
+  <div class="container">
+    {custom ? <SectionHeading tagline="Si punojmë" title={custom.title} align="center" /> : <h2 class="visually-hidden">Si punojmë</h2>}
+    <ol class:list={{ spaced: custom }}>
+      {steps.map((step, index) => (
+        <li data-reveal style={`--delay: ${index * 120}ms`}>
+          <span aria-hidden="true">{index + 1}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+    {!custom && (
+      <ul class="places on-dark" aria-label="Ku punojmë" data-reveal>
+        {places.map((place) => <li><Icon name={place.icon} size={36} />{place.label}</li>)}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .process {
+    padding-block: calc(var(--section-y) + 2.75rem) var(--section-y);
+    background: var(--surface-raised);
+  }
+
+  .process ol {
+    display: grid;
+    gap: 4.5rem 1.875rem;
+  }
+
+  /* Room for the numbers that stick out above the cards. */
+  .process .spaced {
+    margin-top: 5.5rem;
+  }
+
+  .process:has(.spaced) {
+    padding-top: var(--section-y);
+  }
+
+  .process ol li {
+    padding: 0 var(--space-6) var(--space-8);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+    transition: transform 500ms var(--ease);
+  }
+
+  .process ol li:hover {
+    transform: translateY(-10px);
+  }
+
+  .process ol span {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin: -2.75rem auto var(--space-4);
+    border-radius: 50%;
+    background: var(--ink-950);
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: 2.25rem;
+    font-weight: 700;
+  }
+
+  .process p {
+    color: var(--text-muted);
+    margin-top: var(--space-2);
+  }
+
+  .places {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: var(--space-8) var(--space-4);
+    margin-top: var(--section-y);
+    padding: var(--space-12) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--navy);
+  }
+
+  .places li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  @media (min-width: 40rem) {
+    .process ol {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .process ol {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

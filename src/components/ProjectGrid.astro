@@ -1,0 +1,41 @@
+---
+import type { Project } from '../types/project';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div class="project-grid">
+  {projects.map((project, index) => (
+    <div data-reveal style={`--delay: ${(index % 3) * 120}ms`}><ProjectCard project={project} /></div>
+  ))}
+</div>
+
+<style>
+  .project-grid {
+    display: grid;
+    gap: 1.875rem;
+  }
+
+  @media (min-width: 40rem) {
+    .project-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .project-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* Rows of 2+1+1 and 1+1+2, repeated for any number of projects. */
+    .project-grid > :nth-child(6n + 1),
+    .project-grid > :nth-child(6n) {
+      grid-column: span 2;
+    }
+  }
+</style>

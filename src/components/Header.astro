@@ -1,0 +1,632 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-dark.png';
+import { nav, services, site } from '../data/site';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+const current = (href: string) => (href === path ? 'page' : undefined);
+/** Also marks the section a detail page belongs to. */
+const inSection = (href: string) => current(href) ?? (path.startsWith(href) ? 'true' : undefined);
+const inServices = path.startsWith('/sherbimet/');
+---
+
+<div class="topbar on-dark">
+  <div class="container">
+    <a href={`mailto:${site.email}`}><Icon name="mail" size={18} />{site.email}</a>
+    <span><Icon name="pin" size={18} />{site.serviceArea}</span>
+    <a class="social" href={site.facebook} rel="noopener" aria-label="Energo Sys në Facebook"><Icon name="facebook" size={16} /></a>
+  </div>
+</div>
+<header>
+  <div class="container bar">
+    <a class="logo" href="/" aria-label="Energo Sys, ballina" aria-current={current('/')}>
+      <Image src={logo} alt="" width={92} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav class="desktop" aria-label="Menuja kryesore">
+      <ul class="links">
+        {nav.map((item) =>
+          item.href === '/sherbimet/' ? (
+            <li class="has-mega">
+              <button class:list={['link', { 'is-current': inServices }]} type="button" aria-expanded="false" aria-controls="mega">
+                {item.label}
+                <Icon name="chevron" size={14} />
+              </button>
+              <div id="mega" class="mega">
+                <div class="container panel">
+                  <ul class="services">
+                    {services.map((service, index) => (
+                      <li>
+                        <a href={`/sherbimet/${service.slug}/`} aria-current={current(`/sherbimet/${service.slug}/`)}>
+                          <span class="index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                          <span class="name">{service.title}&nbsp;<Icon name="arrow" size={16} /></span>
+                          <span class="about">{service.menuText}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="rail">
+                    <p class="eyebrow">Mbështetje teknike</p>
+                    <p class="line">Vlerësojmë projektin tuaj kudo në Kosovë.</p>
+                    <a class="all" href="/sherbimet/" aria-current={current('/sherbimet/')}>Shiko të gjitha shërbimet&nbsp;<Icon name="arrow" size={16} /></a>
+                    <a class="quote" href="/kontakti/">Kërko ofertë</a>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ) : (
+            <li><a class="link" href={item.href} aria-current={inSection(item.href)}>{item.label}</a></li>
+          ),
+        )}
+      </ul>
+    </nav>
+    <a class="btn btn-accent cta" href="/kontakti/">Kërko ofertë</a>
+    <button class="toggle" type="button" popovertarget="menu" aria-label="Menuja">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2"></path>
+      </svg>
+    </button>
+  </div>
+  <nav id="menu" class="on-dark" popover aria-label="Menuja mobile">
+    <button class="toggle close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Mbyll menunë">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2"></path>
+      </svg>
+    </button>
+    {nav.map((item) =>
+      item.href === '/sherbimet/' ? (
+        <details open={inServices}>
+          <summary class="row">{item.label}<Icon name="chevron" size={18} /></summary>
+          <ul>
+            {services.map((service) => (
+              <li>
+                <a href={`/sherbimet/${service.slug}/`} aria-current={current(`/sherbimet/${service.slug}/`)}>{service.title}</a>
+              </li>
+            ))}
+            <li><a href="/sherbimet/" aria-current={current('/sherbimet/')}>Të gjitha shërbimet</a></li>
+          </ul>
+        </details>
+      ) : (
+        <a class="row" href={item.href} aria-current={inSection(item.href)}>{item.label}</a>
+      ),
+    )}
+    <a class="btn btn-accent" href="/kontakti/">Kërko ofertë</a>
+  </nav>
+</header>
+
+<script>
+  const menu = document.getElementById('menu')!;
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.hidePopover();
+  });
+
+  const item = document.querySelector<HTMLElement>('.has-mega')!;
+  const trigger = item.querySelector('button')!;
+  const links = [...item.querySelectorAll<HTMLAnchorElement>('.mega a')];
+  let timer = 0;
+  let openedByHover = false;
+
+  const isOpen = () => item.classList.contains('is-open');
+  const setOpen = (open: boolean, byHover = false) => {
+    clearTimeout(timer);
+    openedByHover = open && byHover;
+    item.classList.toggle('is-open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+
+  // Mouse only: short delays stop the menu from flickering when the pointer just passes by.
+  item.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    if (!isOpen()) timer = window.setTimeout(() => setOpen(true, true), 80);
+  });
+  item.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    if (openedByHover) timer = window.setTimeout(() => setOpen(false), 220);
+  });
+
+  // A click on a menu that hover already opened keeps it open instead of closing it.
+  trigger.addEventListener('click', () => {
+    if (openedByHover) openedByHover = false;
+    else setOpen(!isOpen());
+  });
+
+  item.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !item.contains(event.relatedTarget as Node)) setOpen(false);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (isOpen() && !item.contains(event.target as Node)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    if (item.contains(document.activeElement)) trigger.focus();
+    setOpen(false);
+  });
+
+  item.addEventListener('keydown', (event) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (index < 0 && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    setOpen(true);
+    const target = {
+      ArrowDown: Math.min(index + 1, links.length - 1),
+      ArrowUp: index - 1,
+      Home: 0,
+      End: links.length - 1,
+    }[event.key as 'ArrowDown'];
+    (target < 0 ? trigger : links[target]).focus();
+  });
+
+  matchMedia('(min-width: 62rem)').addEventListener('change', () => {
+    menu.hidePopover();
+    setOpen(false);
+  });
+</script>
+
+<style>
+  .topbar {
+    font-size: var(--text-sm);
+  }
+
+  .topbar .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-6);
+    padding-block: var(--space-2);
+  }
+
+  .topbar span,
+  .topbar a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    text-decoration: none;
+  }
+
+  .topbar a:hover {
+    color: var(--gray-400);
+  }
+
+  .topbar :global(svg) {
+    color: var(--accent);
+  }
+
+  .topbar .social {
+    display: none;
+    justify-content: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    margin-left: auto;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 50%;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--white);
+    box-shadow: 0 4px 40px rgb(23 23 23 / 0.08);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 6.25rem;
+  }
+
+  .logo {
+    margin-right: auto;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .desktop {
+    display: none;
+    align-self: stretch;
+    margin-right: auto;
+  }
+
+  .links {
+    display: flex;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  /* Links fill the bar's height, so the pointer never crosses a gap on its way to the menu. */
+  .links > li {
+    display: flex;
+    align-items: center;
+  }
+
+  .has-mega .link {
+    height: 100%;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: linear-gradient(var(--line), var(--line)) no-repeat 0 calc(50% + 1.25rem) / 0 2px;
+    color: inherit;
+    font: inherit;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 3.25rem;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-size 300ms var(--ease),
+      color var(--duration) var(--ease);
+  }
+
+  .link:hover,
+  .link[aria-current],
+  .link.is-current,
+  .is-open .link {
+    background-size: 100% 2px;
+    color: var(--accent);
+  }
+
+  .link :global(svg) {
+    transform: rotate(90deg);
+    transition: transform 300ms var(--ease);
+  }
+
+  .is-open .link :global(svg) {
+    transform: rotate(-90deg);
+  }
+
+  /* Mega menu: a ruled sheet across the viewport. Its colours are set by the client. */
+  .mega {
+    --ink: #0f2537;
+    --slate: #5b6b7c;
+    --rule: 1px solid #e8edf3;
+    --quiet: #f6f8fb;
+
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: calc(100dvh - 6.25rem);
+    overflow: hidden auto;
+    border-top: var(--rule);
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1rem 2rem -1.25rem rgb(15 37 55 / 0.14);
+    color: var(--ink);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out,
+      visibility 180ms;
+  }
+
+  .has-mega.is-open .mega,
+  :global(html:not(.js)) .has-mega:is(:hover, :focus-within) .mega {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    /* Visible at once, so the arrow keys can move focus in while the panel fades. */
+    transition-duration: 180ms, 180ms, 0s;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+
+  /* The second column is wider, for the longest title. */
+  .services {
+    display: grid;
+    grid-template-columns: 1fr 1.22fr;
+  }
+
+  .services li:nth-child(odd) {
+    border-right: var(--rule);
+  }
+
+  .services li:nth-child(-n + 2) {
+    border-bottom: var(--rule);
+  }
+
+  /* The numbers hang in their own column, in line with the logo above. */
+  .services a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-content: start;
+    align-items: baseline;
+    row-gap: 0.375rem;
+    height: 100%;
+    padding: 2.75rem 1rem 2.75rem clamp(1rem, 2.4vw, 2.25rem);
+    text-decoration: none;
+  }
+
+  .services li:nth-child(odd) a {
+    padding-left: 0;
+  }
+
+  /* On hover the rule under the item is redrawn in navy, from left to right. */
+  .services a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms ease-out;
+  }
+
+  .services li:nth-child(n + 3) a::after {
+    bottom: 0;
+  }
+
+  .services a:is(:hover, :focus-visible, [aria-current])::after {
+    transform: none;
+  }
+
+  .index {
+    color: var(--slate);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .name {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    line-height: 1.25;
+  }
+
+  .about {
+    grid-column: 2;
+    color: var(--slate);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .mega a :global(svg) {
+    display: inline-block;
+    vertical-align: -0.125em;
+    transition: transform 180ms ease-out;
+  }
+
+  .mega a:is(:hover, :focus-visible) :global(svg) {
+    transform: translateX(4px);
+  }
+
+  /* The quiet column runs on to the viewport edge; its text ends under the header button. */
+  .rail {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 2.75rem 0 2.75rem clamp(1.25rem, 2.8vw, 2.75rem);
+    border-left: var(--rule);
+  }
+
+  .rail::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: 100vw;
+    background: var(--quiet);
+  }
+
+  .eyebrow {
+    margin-bottom: 0.75rem;
+    color: var(--slate);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .line {
+    margin-bottom: auto;
+    padding-bottom: 1.75rem;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .all {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 180ms ease-out;
+  }
+
+  .all:is(:hover, :focus-visible, [aria-current]) {
+    text-decoration-color: currentcolor;
+  }
+
+  .quote {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.8125rem 1.25rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+
+  .quote:is(:hover, :focus-visible) {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .cta {
+    display: none;
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  #menu {
+    position: fixed;
+    inset: 0 0 auto auto;
+    width: min(20rem, 85vw);
+    height: 100dvh;
+    padding: var(--space-6);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  #menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  #menu > * {
+    flex-shrink: 0;
+  }
+
+  .close {
+    align-self: flex-end;
+  }
+
+  #menu::backdrop {
+    background: rgb(23 23 23 / 0.6);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  details {
+    border-bottom: 1px solid var(--border);
+  }
+
+  summary.row {
+    border-bottom: 0;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary :global(svg) {
+    transform: rotate(90deg);
+    transition: transform 300ms var(--ease);
+  }
+
+  details[open] summary :global(svg) {
+    transform: rotate(-90deg);
+  }
+
+  details ul {
+    padding-left: var(--space-4);
+  }
+
+  details li {
+    border-top: 1px solid var(--border);
+  }
+
+  details a {
+    display: block;
+    padding-block: 0.75rem;
+    color: var(--gray-200);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  #menu a[aria-current] {
+    color: var(--accent);
+  }
+
+  #menu .btn {
+    margin-top: var(--space-6);
+  }
+
+  @media (min-width: 40rem) {
+    .topbar .social {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .desktop {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .cta {
+      display: inline-flex;
+    }
+
+    .toggle {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mega,
+    .mega :global(svg),
+    .services a::after,
+    .all,
+    .quote,
+    .link,
+    .link :global(svg),
+    summary :global(svg) {
+      transition: none;
+    }
+
+    .mega {
+      transform: none;
+    }
+  }
+</style>

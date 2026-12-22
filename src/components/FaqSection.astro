@@ -1,0 +1,101 @@
+---
+import { faqs } from '../data/site';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props {
+  title?: string;
+  items?: { question: string; answer: string }[];
+  href?: string;
+}
+
+const { title = 'Çfarë duhet të dini para se të nisni punën', items = faqs, href = '/kontakti/' } = Astro.props;
+---
+
+<section class="faq">
+  <div class="container">
+    <div class="faq-intro" data-reveal="left">
+      <p class="tagline">Pyetje të shpeshta</p>
+      <SplitTitle text={title} />
+      <p>Nuk e gjeni përgjigjen? Na shkruani dhe ju përgjigjet një inxhinier.</p>
+      <a class="btn btn-primary" href={href}>Bëni një pyetje</a>
+    </div>
+    <div class="faq-list" data-reveal="right">
+      {items.map((faq, index) => (
+        <details name="faq" open={index === 0}>
+          <summary><h3>{faq.question}</h3></summary>
+          <p>{faq.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-block: var(--section-y);
+    background: var(--surface-raised);
+  }
+
+  .faq .container {
+    display: grid;
+    align-items: start;
+    gap: var(--space-12);
+  }
+
+  .faq-intro > p:not(.tagline) {
+    margin-bottom: var(--space-8);
+    color: var(--text-muted);
+  }
+
+  .faq-list {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--white);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    color: var(--accent);
+    font-size: var(--text-xl);
+    line-height: 1;
+  }
+
+  details[open] summary::after {
+    content: '−';
+  }
+
+  summary h3 {
+    font-size: var(--text-lg);
+  }
+
+  details p {
+    padding: 0 var(--space-6) var(--space-6);
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 62rem) {
+    .faq .container {
+      grid-template-columns: 5fr 7fr;
+      gap: 5rem;
+    }
+  }
+</style>

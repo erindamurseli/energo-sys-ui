@@ -1,0 +1,78 @@
+/* Colour balance measured on the Erepair reference: charcoal, white and a pale tint carry the page,
+   a soft yellow warms it, and the brand colour is a small accent (their green, our logo blue). */
+:root {
+  /* Brand */
+  --blue-500: #079af9; /* logo bolt: thin lines, and icons on charcoal */
+  --blue-600: #0a6fb7; /* the same blue, dark enough for text, icons and white labels */
+  --blue-800: #0f4a75; /* hero stripe only */
+  --navy: #12283c; /* wide bands: category strip, contact banner, back-to-top tab */
+  --hairline: #e5e9f0;
+  --yellow: #fedb5c; /* small accents only: buttons, badges, hero stripe */
+
+  /* Neutrals */
+  --ink-950: #171717;
+  --ink-800: #2e2e2e;
+  --gray-600: #636c72; /* reference #6e777d, darkened to pass AA on the tint */
+  --gray-400: #a3a9ad;
+  --gray-200: #dddddd;
+  --tint: #f4f9fc; /* reference #f4fbf9, turned from green to blue */
+  --white: #ffffff;
+
+  /* Roles: light surface (default) */
+  --surface: var(--white);
+  --surface-raised: var(--tint);
+  --text: var(--ink-950);
+  --text-muted: var(--gray-600);
+  --border: var(--gray-200);
+  --accent: var(--blue-600);
+  --line: var(--blue-500);
+  --button: var(--yellow);
+  --on-button: var(--ink-950);
+  --focus: var(--blue-600);
+
+  /* Type */
+  --font-sans: var(--font-archivo);
+  --font-heading: var(--font-titillium);
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  --text-3xl: clamp(2rem, 1.55rem + 1.9vw, 3rem);
+  --text-4xl: clamp(2.75rem, 1.4rem + 4.6vw, 5.625rem);
+  --leading-tight: 1.2;
+  --leading-body: 1.8;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --section-y: clamp(4rem, 2.5rem + 6vw, 7.5rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --container: 80.625rem;
+
+  /* Shape and motion */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem; /* cards, panels, photos */
+  --radius-pill: 999px;
+  --shadow-card: 0 0 60px rgb(23 23 23 / 0.07);
+  --duration: 200ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* Put on any dark section; components inside adapt through the roles. */
+.on-dark {
+  --surface: var(--ink-950);
+  --surface-raised: var(--ink-800);
+  --text: var(--white);
+  --text-muted: var(--gray-200);
+  --border: rgb(255 255 255 / 0.15);
+  --accent: var(--blue-500);
+  --focus: var(--blue-500);
+}

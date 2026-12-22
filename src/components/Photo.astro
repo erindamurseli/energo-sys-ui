@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import type { Photo } from '../types/photo';
+
+interface Props {
+  photo: Photo;
+  sizes: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { photo, sizes, loading = 'lazy' } = Astro.props;
+---
+
+<div class="photo">
+  {typeof photo.src === 'string'
+    ? <img src={photo.src} alt={photo.alt} loading={loading} decoding="async" />
+    : <Image src={photo.src} alt={photo.alt} widths={[480, 850, 1400]} sizes={sizes} loading={loading} />}
+  {photo.illustrative && <span>Foto ilustruese</span>}
+</div>
+
+<style>
+  /* Fills its parent, which sets the height; so photos of any size fit every slot. */
+  .photo {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 700ms var(--ease);
+  }
+
+  .photo:hover img {
+    transform: scale(1.05);
+  }
+
+  span {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: rgb(23 23 23 / 0.8);
+    color: var(--white);
+    font-size: var(--text-sm);
+  }
+</style>

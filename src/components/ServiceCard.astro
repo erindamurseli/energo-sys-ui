@@ -1,0 +1,124 @@
+---
+import type { Service } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  service: Service;
+}
+
+const { slug, label, icon, title, description } = Astro.props.service;
+---
+
+<article>
+  <div class="icon"><Icon name={icon} size={48} /></div>
+  <p class="label">{label}</p>
+  <h3>{title}</h3>
+  <p class="text">{description}</p>
+  <a href={`/sherbimet/${slug}/`} aria-label={`Mëso më shumë: ${title}`}>Mëso më shumë <Icon name="arrow" size={18} /></a>
+</article>
+
+<style>
+  article {
+    position: relative;
+    height: 100%;
+    padding: 2.125rem 1.875rem 1.625rem;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    transition: transform 400ms var(--ease);
+  }
+
+  article:hover {
+    transform: translateY(-6px);
+  }
+
+  .icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    width: 6.25rem;
+    height: 5.5rem;
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    transition: color 400ms var(--ease);
+  }
+
+  .icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--blue-600);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 400ms var(--ease);
+  }
+
+  article:hover .icon {
+    color: var(--white);
+  }
+
+  article:hover .icon::before {
+    transform: none;
+  }
+
+  .label {
+    color: var(--accent);
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .text {
+    margin-block: var(--space-3) var(--space-4);
+    color: var(--text-muted);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-bottom: 1px solid currentColor;
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  a :global(svg) {
+    color: var(--accent);
+    transition: transform 300ms var(--ease);
+  }
+
+  a:hover :global(svg) {
+    transform: translateX(4px);
+  }
+
+  a:hover {
+    color: var(--text-muted);
+  }
+
+  /* The icon tile hangs off the card's left edge, as in the reference. */
+  @media (min-width: 40rem) {
+    article {
+      margin-left: 1.875rem;
+      padding-left: 6.25rem;
+    }
+
+    .icon {
+      position: absolute;
+      top: 2.5rem;
+      left: -1.875rem;
+      margin: 0;
+    }
+  }
+</style>
