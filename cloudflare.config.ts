@@ -10,6 +10,8 @@ export default defineConfig({
       // it once the online database exists.
       DB: bindings.d1({ id: '00000000-0000-0000-0000-000000000000', name: 'energo-sys' }),
       MEDIA: bindings.r2({ name: 'energo-sys-media' }),
+      // Quote requests one visitor can send per minute.
+      QUOTE_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 5, period: 60 } }),
     },
   },
 });

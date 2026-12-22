@@ -34,6 +34,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/types/blog.ts` and `src/lib/blog.ts`: the same boundary for articles (`getAllPosts`, `getPostBySlug`, `getPostsByCategory`, `getCategories`)
 - `db/mock/`: the first content. Only `npm run db:seed` reads it
 - Photos: `Photo.astro` / `MediaImage.astro` for the media library (R2, served by `src/pages/media/`), `StaticImage.astro` for design photos. Nothing resizes images on request
+- `src/lib/quote-form.ts`: checks and saves the contact form. Spam protection: a hidden field, five requests per minute per visitor (`QUOTE_LIMIT`), and Astro's origin check. The visitor's IP address is never stored
 - `JsonLd.astro`: always use it for structured data; it escapes text from the panel
 - `db/migrations/`: D1 tables, shared with `../energo-sys-admin`. Once the online database exists, never edit a file; add a new one
 - `db/build-seed.mjs`: turns the mock data into the first database rows. `db/wrangler.jsonc` is for the local database only
@@ -95,12 +96,12 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 ## Phases
 
 - [x] **Task 1:** this file, Astro base, tokens
-- [x] **1A and 1B:** all public pages, live on the `energo-sys` Worker. The contact form has no backend: it opens a prepared email
+- [x] **1A and 1B:** all public pages, live on the `energo-sys` Worker. The live version still has the old contact form, which opens a prepared email
 - [ ] **2: database and admin panel** (Cloudflare D1, photos in R2)
   - [x] Step 1: local D1 tables and import of the mock data
   - [x] Step 2: Cloudflare adapter; every page reads D1 on request
   - [x] Step 3: admin panel in Albanian, in its own project `../energo-sys-admin` (own Worker, behind Cloudflare Access)
-  - [ ] Step 4: contact form saves to `quote_requests`, with spam protection
+  - [x] Step 4: contact form saves to `quote_requests`, with spam protection
   - [ ] Step 5: online database (EU) and storage, then deploy
 
 Finish one phase and get approval before starting the next.

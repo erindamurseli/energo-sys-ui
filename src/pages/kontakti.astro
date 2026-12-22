@@ -7,8 +7,50 @@ import SplitTitle from '../components/SplitTitle.astro';
 import StaticImage from '../components/StaticImage.astro';
 import { TO_CONFIRM } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { limits, readQuote, submitQuote, TRAP, type QuoteErrors, type QuoteValues } from '../lib/quote-form';
 
 const { services, site } = Astro.locals;
+const { searchParams } = Astro.url;
+const isSent = searchParams.has('derguar');
+
+// Quote links on other pages say which service or project the visitor was reading about.
+const project = searchParams.get('projekti')?.slice(0, 120);
+const category = searchParams.get('kategoria')?.slice(0, 60);
+let values: QuoteValues = {
+  name: '',
+  email: '',
+  phone: '',
+  service: searchParams.get('sherbimi') ?? '',
+  message: project ? `Interesohem për një projekt të ngjashëm: ${project}${category ? ` (${category})` : ''}.\n\n` : '',
+};
+let errors: QuoteErrors = {};
+let problem: string | undefined;
+let canRetryByEmail = false;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  values = readQuote(form);
+  const result = await submitQuote(form, values, services, Astro.request.headers.get('CF-Connecting-IP') ?? 'local');
+  // The redirect keeps a page refresh from sending the request twice.
+  if (result.status === 200) return Astro.redirect('/kontakti/?derguar#formulari', 303);
+  Astro.response.status = result.status;
+  errors = result.errors;
+  canRetryByEmail = result.status !== 422;
+  problem = {
+    422: 'Kërkesa nuk u dërgua. Kontrolloni fushat e shënuara.',
+    429: 'Keni dërguar disa kërkesa njëra pas tjetrës. Provoni përsëri pas një minute ose na shkruani te',
+    500: 'Kërkesa nuk u dërgua për shkak të një problemi teknik. Provoni përsëri ose na shkruani te',
+  }[result.status];
+}
+
+const invalid = (name: keyof QuoteValues) =>
+  errors[name] ? { 'aria-invalid': 'true' as const, 'aria-describedby': `gabim-${name}` } : {};
+
+const fields = [
+  { name: 'name', label: 'Emri dhe mbiemri', type: 'text', autocomplete: 'name', required: true },
+  { name: 'email', label: 'Email', type: 'email', autocomplete: 'email', required: true },
+  { name: 'phone', label: 'Telefoni (opsional)', type: 'tel', autocomplete: 'tel', required: false },
+] as const;
 
 const cards = [
   { icon: 'phone', label: 'Na telefononi', value: site.phone, href: site.phone && `tel:${site.phone.replace(/\s/g, '')}` },
@@ -37,7 +79,7 @@ const cards = [
         ))}
       </ul>
 
-      <div class="panel on-dark" data-reveal>
+      <div class="panel on-dark" id="formulari" data-reveal>
         <div class="photo">
           <StaticImage name="contact-site" alt="Inxhinier me laptop duke kontrolluar instalimet në një objekt në ndërtim" sizes="(min-width: 62rem) 560px, 86vw" />
           <span class="label">Foto ilustruese</span>
@@ -48,23 +90,43 @@ const cards = [
         </div>
         <div>
           <SplitTitle text="Kërkoni ofertë" />
-          <form action={`mailto:${site.email}`} method="post" enctype="text/plain">
-            <label><span>Emri dhe mbiemri</span><input name="Emri" autocomplete="name" required /></label>
-            <label><span>Email</span><input name="Email" type="email" autocomplete="email" required /></label>
-            <label><span>Telefoni (opsional)</span><input name="Telefoni" type="tel" autocomplete="tel" /></label>
-            <label>
-              <span>Shërbimi</span>
-              <select name="Shërbimi">
-                <option>Nuk e di ende</option>
-                {services.map((service) => <option value={service.title} data-slug={service.slug}>{service.title}</option>)}
-              </select>
-            </label>
-            <label class="wide"><span>Mesazhi</span><textarea name="Mesazhi" rows="5" required></textarea></label>
-            <div class="wide">
-              <button class="btn btn-primary" type="submit">Përgatit emailin</button>
-              <p class="hint">Mesazhi hapet në programin tuaj të emailit. Dërgohet vetëm kur ta konfirmoni aty.</p>
+          {isSent ? (
+            <div class="sent" role="status">
+              <Icon name="check" size={34} />
+              <h3>Kërkesa u dërgua</h3>
+              <p>Faleminderit! E morëm kërkesën tuaj dhe ju përgjigjemi me hapat e radhës.</p>
+              <a class="btn btn-outline" href="/kontakti/#formulari">Dërgo një kërkesë tjetër</a>
             </div>
-          </form>
+          ) : (
+            <form action="/kontakti/#formulari" method="post">
+              {problem && <p class="problem wide" role="alert">{problem} {canRetryByEmail && <a href={`mailto:${site.email}`}>{site.email}</a>}</p>}
+              {fields.map((field) => (
+                <label>
+                  <span>{field.label}</span>
+                  <input name={field.name} type={field.type} autocomplete={field.autocomplete} required={field.required} maxlength={limits[field.name]} value={values[field.name]} {...invalid(field.name)} />
+                  {errors[field.name] && <small id={`gabim-${field.name}`}>{errors[field.name]}</small>}
+                </label>
+              ))}
+              <label>
+                <span>Shërbimi</span>
+                <select name="service" {...invalid('service')}>
+                  <option value="">Nuk e di ende</option>
+                  {services.map((service) => <option value={service.slug} selected={service.slug === values.service}>{service.title}</option>)}
+                </select>
+                {errors.service && <small id="gabim-service">{errors.service}</small>}
+              </label>
+              <label class="wide">
+                <span>Mesazhi</span>
+                <textarea name="message" rows="5" required maxlength={limits.message} {...invalid('message')} set:text={values.message} />
+                {errors.message && <small id="gabim-message">{errors.message}</small>}
+              </label>
+              <div class="trap" aria-hidden="true"><input name={TRAP} tabindex="-1" autocomplete="off" /></div>
+              <div class="wide">
+                <button class="btn btn-primary" type="submit">Dërgo kërkesën</button>
+                <p class="hint">Të dhënat i përdorim vetëm për t’iu përgjigjur kërkesës suaj.</p>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>
@@ -74,26 +136,15 @@ const cards = [
 </BaseLayout>
 
 <script>
-  // No backend yet: the form writes an email that the visitor sends themselves.
-  const form = document.querySelector('form')!;
-  const params = new URLSearchParams(location.search);
-  const slug = params.get('sherbimi');
-  const option = [...form.querySelectorAll('option')].find((item) => slug && item.dataset.slug === slug);
-  if (option) option.selected = true;
+  const button = document.querySelector<HTMLButtonElement>('form button');
+  // One click, one request.
+  button?.form?.addEventListener('submit', () => (button.disabled = true));
 
-  const project = params.get('projekti')?.slice(0, 120);
-  const category = params.get('kategoria')?.slice(0, 60);
-  if (project) {
-    form.querySelector('textarea')!.value = `Interesohem për një projekt të ngjashëm: ${project}${category ? ` (${category})` : ''}.\n\n`;
-  }
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const body = [...new FormData(form)]
-      .filter(([, value]) => value)
-      .map(([name, value]) => `${name}: ${value}`)
-      .join('\n');
-    location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent('Kërkesë për ofertë')}&body=${encodeURIComponent(body)}`;
+  addEventListener('pageshow', () => {
+    // The visitor may come back to this page with the browser's Back button.
+    if (button) button.disabled = false;
+    // Jumping to the form's anchor clears the focus, so the field to correct is focused after it.
+    setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid]')?.focus());
   });
 </script>
 
@@ -249,8 +300,53 @@ const cards = [
     outline-offset: 0;
   }
 
+  [aria-invalid] {
+    border-color: #ff9d8f;
+  }
+
+  small,
+  .problem {
+    color: #ffb4a9;
+  }
+
+  small {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .problem {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-md);
+  }
+
+  /* Out of sight, but not display: none, which some bots look for. */
+  .trap {
+    position: absolute;
+    left: -100vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .sent {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+  }
+
+  .sent :global(svg) {
+    color: var(--blue-500);
+  }
+
   button {
     cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
   }
 
   .hint {

@@ -1,0 +1,67 @@
+import { env } from 'cloudflare:workers';
+import type { Service } from './site';
+
+export const limits = { name: 100, email: 120, phone: 40, message: 3000 } as const;
+
+export interface QuoteValues {
+  name: string;
+  email: string;
+  phone: string;
+  /** Service slug; empty = the visitor does not know yet. */
+  service: string;
+  message: string;
+}
+
+export type QuoteErrors = Partial<Record<keyof QuoteValues, string>>;
+
+export type QuoteResult =
+  | { status: 200 }
+  | { status: 422; errors: QuoteErrors }
+  | { status: 429 | 500; errors: QuoteErrors };
+
+/** Name of the field that people never see. Only bots fill it in. */
+export const TRAP = 'shtesa';
+
+export function readQuote(form: FormData): QuoteValues {
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : '';
+  };
+  return { name: text('name'), email: text('email'), phone: text('phone'), service: text('service'), message: text('message') };
+}
+
+function validate(values: QuoteValues, services: Service[]): QuoteErrors {
+  const errors: QuoteErrors = {};
+  if (!values.name) errors.name = 'Shkruani emrin tuaj.';
+  if (!values.email) errors.email = 'Shkruani emailin tuaj.';
+  else if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(values.email)) errors.email = 'Kontrolloni emailin, p.sh. emri@shembull.com.';
+  if (values.phone && !/^\+?[\d\s()/.-]{6,}$/.test(values.phone)) errors.phone = 'Kontrolloni numrin e telefonit.';
+  if (values.service && !services.some((service) => service.slug === values.service)) errors.service = 'Zgjidhni një shërbim nga lista.';
+  if (!values.message) errors.message = 'Shkruani çfarë ju duhet.';
+  for (const field of ['name', 'email', 'phone', 'message'] as const) {
+    if (values[field].length > limits[field]) errors[field] = `Teksti është tepër i gjatë (deri në ${limits[field]} shenja).`;
+  }
+  return errors;
+}
+
+/** `visitor` only counts requests per minute. It is never stored. */
+export async function submitQuote(form: FormData, values: QuoteValues, services: Service[], visitor: string): Promise<QuoteResult> {
+  // A bot gets the normal answer, so it does not learn what gave it away.
+  if (form.get(TRAP)) return { status: 200 };
+
+  const errors = validate(values, services);
+  if (Object.keys(errors).length > 0) return { status: 422, errors };
+
+  const { success } = await env.QUOTE_LIMIT.limit({ key: visitor });
+  if (!success) return { status: 429, errors: {} };
+
+  try {
+    await env.DB.prepare('INSERT INTO quote_requests (name, email, phone, service_slug, message) VALUES (?, ?, ?, ?, ?)')
+      .bind(values.name, values.email, values.phone || null, values.service || null, values.message)
+      .run();
+    return { status: 200 };
+  } catch (error) {
+    console.error('Quote request not saved:', error instanceof Error ? error.message : 'unknown error');
+    return { status: 500, errors: {} };
+  }
+}
