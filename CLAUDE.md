@@ -11,7 +11,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - Titillium Web (headings) and Archivo (body) through Astro's Fonts API (downloaded at build, self-hosted)
 - Links between pages end with a slash (`trailingSlash: 'always'`)
 - Hosting: Cloudflare Workers, Worker `energo-sys`, live at energo-sys.com since 22 December 2026 (`www` redirects to it); the panel is at admin.energo-sys.com. Both also answer at their `workers.dev` addresses. The domain is registered at Hostinger, which also hosts its email: never change the MX, SPF, DKIM or DMARC records. The previous WordPress site is still at Hostinger. To go back to it, detach the two custom domains and add proxied records: A `energo-sys.com` 82.198.230.27 and CNAME `www` to `energo-sys.com`
-- The site is hidden from search engines until the content is ready: `HIDDEN_FROM_SEARCH` in `src/middleware.ts` and `X-Robots-Tag` in `public/_headers`
+- Search engines may list energo-sys.com since 22 December 2026; the `workers.dev` copy stays `noindex` (`src/middleware.ts`, `public/_headers`). `src/pages/sitemap.xml.ts` lists the public pages: add new routes there
 
 ## Commands
 

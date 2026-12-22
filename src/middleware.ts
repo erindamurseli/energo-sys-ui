@@ -1,10 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { loadSite } from './lib/site';
 
-/** Keeps energo-sys.com out of search engines until the content is ready. At launch, set it to false
- * and remove `X-Robots-Tag` from the first block of `public/_headers`. */
-const HIDDEN_FROM_SEARCH = true;
-
 export const onRequest = defineMiddleware(async ({ url, locals, request }, next) => {
   if (url.hostname === 'www.energo-sys.com') {
     return Response.redirect(`https://energo-sys.com${url.pathname}${url.search}`, 301);
@@ -22,6 +18,6 @@ export const onRequest = defineMiddleware(async ({ url, locals, request }, next)
   // An answer to a submitted form repeats what the visitor typed, so it is never stored.
   if (isPage) response.headers.set('Cache-Control', request.method === 'GET' ? 'public, max-age=0, must-revalidate' : 'no-store');
   // The preview address is a copy of the site, so it always stays out.
-  if (HIDDEN_FROM_SEARCH || url.hostname.endsWith('.workers.dev')) response.headers.set('X-Robots-Tag', 'noindex');
+  if (url.hostname.endsWith('.workers.dev')) response.headers.set('X-Robots-Tag', 'noindex');
   return response;
 });
