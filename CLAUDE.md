@@ -101,13 +101,13 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 ## Phases
 
 - [x] **Task 1:** this file, Astro base, tokens
-- [x] **1A and 1B:** all public pages, live on the `energo-sys` Worker. The live version still has the old contact form, which opens a prepared email
-- [ ] **2: database and admin panel** (Cloudflare D1; no R2, because the user does not want a payment card, so the panel cannot upload or delete photos)
+- [x] **1A and 1B:** all public pages, live on the `energo-sys` Worker
+- [x] **2: database and admin panel** (Cloudflare D1; no R2, because the user does not want a payment card, so the panel cannot upload or delete photos)
   - [x] Step 1: local D1 tables and import of the mock data
   - [x] Step 2: Cloudflare adapter; every page reads D1 on request
   - [x] Step 3: admin panel in Albanian, in its own project `../energo-sys-admin` (own Worker, with its own email and password login)
   - [x] Step 4: contact form saves to `quote_requests`, with spam protection
-  - [ ] Step 5: online database (EU), then deploy
+  - [x] Step 5: online database (EU); site and panel deployed on 22 December 2026
 
 Finish one phase and get approval before starting the next.
 
