@@ -1,4 +1,5 @@
-import { env } from 'cloudflare:workers';
+import { env, waitUntil } from 'cloudflare:workers';
+import { sendQuoteAlert } from './quote-alert';
 import type { Service } from './site';
 
 export const limits = { name: 100, email: 120, phone: 40, message: 3000 } as const;
@@ -56,9 +57,11 @@ export async function submitQuote(form: FormData, values: QuoteValues, services:
   if (!success) return { status: 429, errors: {} };
 
   try {
-    await env.DB.prepare('INSERT INTO quote_requests (name, email, phone, service_slug, message) VALUES (?, ?, ?, ?, ?)')
+    const { meta } = await env.DB.prepare('INSERT INTO quote_requests (name, email, phone, service_slug, message) VALUES (?, ?, ?, ?, ?)')
       .bind(values.name, values.email, values.phone || null, values.service || null, values.message)
       .run();
+    // The visitor does not wait for the email, and does not see it fail.
+    waitUntil(sendQuoteAlert({ id: meta.last_row_id, name: values.name, service: services.find(({ slug }) => slug === values.service)?.title }));
     return { status: 200 };
   } catch (error) {
     console.error('Quote request not saved:', error instanceof Error ? error.message : 'unknown error');

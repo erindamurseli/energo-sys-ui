@@ -300,10 +300,10 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
             text: 'Faqja nuk vendos cookies dhe nuk përdor mjete për matjen ose ndjekjen e vizitorëve. Lidhjet drejt rrjeteve sociale ju çojnë në faqe të tjera, ku vlejnë rregullat e tyre.',
           },
           { type: 'heading', text: 'Kush i sheh të dhënat' },
-          { type: 'paragraph', text: 'Kërkesat i shohin vetëm personat e autorizuar të Energo Sys që merren me ofertat.' },
+          { type: 'paragraph', text: 'Kërkesat i shohin vetëm personat e autorizuar të Energo Sys që merren me ofertat. Për çdo kërkesë të re, emri juaj dhe shërbimi i zgjedhur dërgohen edhe në emailin tonë të punës, që e mban Hostinger.' },
           {
             type: 'paragraph',
-            text: 'Faqja dhe baza e të dhënave mbahen nga Cloudflare, që i përpunon të dhënat për llogarinë tonë. Vendi i ruajtjes së kërkesave: Bashkimi Evropian (për t’u konfirmuar). Cloudflare është kompani amerikane dhe disa të dhëna teknike mund të përpunohen edhe në vende të tjera. Baza ligjore për këtë transferim: për t’u konfirmuar.',
+            text: 'Faqja dhe baza e të dhënave mbahen nga Cloudflare, që i përpunon të dhënat për llogarinë tonë. Kërkesat ruhen në Bashkimin Evropian. Cloudflare është kompani amerikane dhe disa të dhëna teknike mund të përpunohen edhe në vende të tjera. Baza ligjore për këtë transferim: për t’u konfirmuar.',
           },
           { type: 'paragraph', text: 'Të dhënat mund t’ua japim autoriteteve vetëm kur na detyron ligji.' },
           { type: 'heading', text: 'Sa kohë i ruajmë' },

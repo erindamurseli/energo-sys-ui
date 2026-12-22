@@ -15,7 +15,7 @@ export const mediaColumns = 'media.id, media.width, media.height, media.widths, 
 const MAX_WIDTH = 1400;
 
 export function toPhoto(row: MediaRow): Photo {
-  // Static files from public/media, prepared by `npm run images:media`.
+  // A static file from public/media, or a photo from the panel (src/pages/media).
   const url = (file: string) => `/media/${row.id}/${file}`;
   const widths: number[] = JSON.parse(row.widths);
   const offered = widths.filter((width) => width <= MAX_WIDTH || width === widths[0]);

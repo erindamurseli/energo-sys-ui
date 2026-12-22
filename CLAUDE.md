@@ -37,8 +37,9 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/lib/projects.ts`: the only source of projects (`getAllProjects`, `getProjectBySlug`, `getProjectsByCategory`). Drafts and trash never leave it
 - `src/types/blog.ts` and `src/lib/blog.ts`: the same boundary for articles (`getAllPosts`, `getPostBySlug`, `getPostsByCategory`, `getCategories`)
 - `db/mock/`: the first content. Only `npm run db:seed` reads it
-- Photos: `Photo.astro` / `MediaImage.astro` for the media library (static files in `public/media/<id>/`; D1 keeps only the id and widths), `StaticImage.astro` for design photos. Nothing resizes images on request
+- Photos: `Photo.astro` / `MediaImage.astro` for the media library (`/media/<id>/`). The first library is static, in `public/media/`; photos uploaded in the panel are base64 rows in `media_files`, served by `src/pages/media/`. The browser resizes them before upload, `StaticImage.astro` for design photos. Nothing resizes images on request
 - `src/lib/quote-form.ts`: checks and saves the contact form. Spam protection: a hidden field, five requests per minute per visitor (`QUOTE_LIMIT`), and Astro's origin check. The visitor's IP address is never stored
+- `src/lib/quote-alert.ts`: after a request is saved, emails `ALERT_TO` its name, service and panel link, never the contact details or message. It uses Cloudflare Email Sending in the account that owns energo-sys.com (`ALERT_ACCOUNT`), which is not this Worker's account. The key is the Worker secret `ALERT_TOKEN` (permission: Email Sending Edit). Nothing is sent locally: `ALERT_API` is empty outside production. A failed email never affects the visitor
 - `src/pages/privatesia.astro`: DRAFT privacy page, `noindex` while its draft notice (`notice`, edited in the panel) has text; clear it only after a lawyer has checked the page and every `TO_CONFIRM` has a value. Keep it true to what the site collects
 - `JsonLd.astro`: always use it for structured data; it escapes text from the panel
 - `db/migrations/`: D1 tables, shared with `../energo-sys-admin`. The online database exists, so never edit a file; add a new one and apply it with `npx cf d1 migrations apply <database id> --dir db/migrations` before deploying
@@ -102,7 +103,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 
 - [x] **Task 1:** this file, Astro base, tokens
 - [x] **1A and 1B:** all public pages, live on the `energo-sys` Worker
-- [x] **2: database and admin panel** (Cloudflare D1; no R2, because the user does not want a payment card, so the panel cannot upload or delete photos)
+- [x] **2: database and admin panel** (Cloudflare D1; no R2, because the user does not want a payment card; uploaded photos are stored in D1)
   - [x] Step 1: local D1 tables and import of the mock data
   - [x] Step 2: Cloudflare adapter; every page reads D1 on request
   - [x] Step 3: admin panel in Albanian, in its own project `../energo-sys-admin` (own Worker, with its own email and password login)
