@@ -5,7 +5,7 @@ import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { defaultPages, library, photos, posts, projects, servicePages, services, site } from './load-mock.mjs';
-import { variantWidths } from './photo-sizes.mjs';
+import { variantWidths } from '../scripts/photo-sizes.mjs';
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 

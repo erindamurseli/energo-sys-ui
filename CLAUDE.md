@@ -20,6 +20,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `npm run preview`: serve the build
 - `npm run db:migrate`, then `npm run db:seed`: create and fill the local database (`db/.wrangler/`, not in Git)
 - `npm run db:seed-pages`: after `db:migrate`, adds only the static pages to a local database from before migration 0002
+- `npm run images:media`: prepare the media library photos as static files in `public/media/`
 - `npm run images`: prepare the design photos listed in `src/data/static-images.ts`
 - `npm run deploy`: check, build and deploy to the Worker `energo-sys` (only when asked). It uses the `cf` tool, which has its own login
 
@@ -36,16 +37,16 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/lib/projects.ts`: the only source of projects (`getAllProjects`, `getProjectBySlug`, `getProjectsByCategory`). Drafts and trash never leave it
 - `src/types/blog.ts` and `src/lib/blog.ts`: the same boundary for articles (`getAllPosts`, `getPostBySlug`, `getPostsByCategory`, `getCategories`)
 - `db/mock/`: the first content. Only `npm run db:seed` reads it
-- Photos: `Photo.astro` / `MediaImage.astro` for the media library (R2, served by `src/pages/media/`), `StaticImage.astro` for design photos. Nothing resizes images on request
+- Photos: `Photo.astro` / `MediaImage.astro` for the media library (static files in `public/media/<id>/`; D1 keeps only the id and widths), `StaticImage.astro` for design photos. Nothing resizes images on request
 - `src/lib/quote-form.ts`: checks and saves the contact form. Spam protection: a hidden field, five requests per minute per visitor (`QUOTE_LIMIT`), and Astro's origin check. The visitor's IP address is never stored
 - `src/pages/privatesia.astro`: DRAFT privacy page, `noindex` while its draft notice (`notice`, edited in the panel) has text; clear it only after a lawyer has checked the page and every `TO_CONFIRM` has a value. Keep it true to what the site collects
 - `JsonLd.astro`: always use it for structured data; it escapes text from the panel
-- `db/migrations/`: D1 tables, shared with `../energo-sys-admin`. Once the online database exists, never edit a file; add a new one
+- `db/migrations/`: D1 tables, shared with `../energo-sys-admin`. The online database exists, so never edit a file; add a new one and apply it with `npx cf d1 migrations apply <database id> --dir db/migrations` before deploying
 - `db/build-seed.mjs`: turns the mock data into the first database rows. `db/wrangler.jsonc` is for the local database only
 - `src/styles/tokens.css`: design tokens
 - `src/styles/global.css`: reset and shared utilities
 - `src/assets/brand/`: logos
-- `cloudflare.config.ts`: Worker and bindings; the database id is a placeholder until step 5. `src/middleware.ts` sets security headers and `noindex` on `workers.dev`; `public/_headers` covers static files only
+- `cloudflare.config.ts`: Worker and bindings; a production build uses the online D1 database (EU), everything else the local one. `src/middleware.ts` sets security headers and `noindex` on `workers.dev`; `public/_headers` covers static files only
 
 ## Design tokens
 
@@ -101,12 +102,12 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 
 - [x] **Task 1:** this file, Astro base, tokens
 - [x] **1A and 1B:** all public pages, live on the `energo-sys` Worker. The live version still has the old contact form, which opens a prepared email
-- [ ] **2: database and admin panel** (Cloudflare D1, photos in R2)
+- [ ] **2: database and admin panel** (Cloudflare D1; no R2, because the user does not want a payment card, so the panel cannot upload or delete photos)
   - [x] Step 1: local D1 tables and import of the mock data
   - [x] Step 2: Cloudflare adapter; every page reads D1 on request
   - [x] Step 3: admin panel in Albanian, in its own project `../energo-sys-admin` (own Worker, with its own email and password login)
   - [x] Step 4: contact form saves to `quote_requests`, with spam protection
-  - [ ] Step 5: online database (EU) and storage, then deploy
+  - [ ] Step 5: online database (EU), then deploy
 
 Finish one phase and get approval before starting the next.
 

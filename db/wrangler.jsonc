@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
-  // LOCAL DATABASE AND PHOTO STORAGE ONLY. Kept apart from the site's wrangler.jsonc so `npm run deploy`
+  // LOCAL DATABASE ONLY. Kept apart from the site's wrangler.jsonc so `npm run deploy`
   // cannot create or bind an online database. The id is a placeholder on purpose.
   "name": "energo-sys-db-local",
   "compatibility_date": "2026-12-21",
@@ -11,6 +11,5 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
-  ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "energo-sys-media" }]
+  ]
 }

@@ -5,7 +5,7 @@
 -- with photos stored as media ids.
 -- Never edit this file once the online database exists: add a new migration instead.
 
--- Files live in R2 under `<id>/<width>.webp`, plus `<id>/og.jpg` for link previews.
+-- Files live in public/media under `<id>/<width>.webp`, plus `<id>/og.jpg` for link previews.
 -- `width` and `height` are those of the largest copy; `file_name`, `mime_type` and
 -- `size_bytes` describe the uploaded original, which is not kept.
 CREATE TABLE media (

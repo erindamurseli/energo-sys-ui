@@ -1,4 +1,4 @@
-/** Widths the site asks for. Keep equal to `VARIANT_WIDTHS` in energo-sys-admin/worker/images.ts. */
+/** Widths the site asks for. */
 const VARIANT_WIDTHS = [480, 850, 1400, 2000];
 
 /** Never enlarges: a photo smaller than a step is stored once, at its own width. */
