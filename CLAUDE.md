@@ -10,7 +10,8 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - Plain CSS with custom properties; no Tailwind or UI framework
 - Titillium Web (headings) and Archivo (body) through Astro's Fonts API (downloaded at build, self-hosted)
 - Links between pages end with a slash (`trailingSlash: 'always'`)
-- Later hosting: Cloudflare Workers, Worker name `energo-sys`
+- Hosting: Cloudflare Workers, Worker `energo-sys`, at energo-sys.erindamurseli.workers.dev until energo-sys.com is active in this Cloudflare account; then set `DOMAIN_IS_ACTIVE` in both `cloudflare.config.ts` files. `www` will redirect, and the panel will be at admin.energo-sys.com. The domain is registered at Hostinger, which also hosts its email: never change the MX, SPF, DKIM or DMARC records. The previous WordPress site is still at Hostinger (82.198.230.27)
+- The site is hidden from search engines until the content is ready: `HIDDEN_FROM_SEARCH` in `src/middleware.ts` and `X-Robots-Tag` in `public/_headers`
 
 ## Commands
 
@@ -20,6 +21,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `npm run preview`: serve the build
 - `npm run db:migrate`, then `npm run db:seed`: create and fill the local database (`db/.wrangler/`, not in Git)
 - `npm run db:seed-pages`: after `db:migrate`, adds only the static pages to a local database from before migration 0002
+- `npm run db:backup`: copies the online database to `../energo-sys-backup/` and test-restores the copy. The Windows task "Energo Sys backup" runs it every Monday at 12:00. Weekly full copies stay 90 days; monthly copies without customer requests stay 12 months. Accounts are never copied. The restore steps are at the top of `db/backup.mjs`. Never commit a copy
 - `npm run images:media`: prepare the media library photos as static files in `public/media/`
 - `npm run images`: prepare the design photos listed in `src/data/static-images.ts`
 - `npm run deploy`: check, build and deploy to the Worker `energo-sys` (only when asked). It uses the `cf` tool, which has its own login
@@ -47,7 +49,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/styles/tokens.css`: design tokens
 - `src/styles/global.css`: reset and shared utilities
 - `src/assets/brand/`: logos
-- `cloudflare.config.ts`: Worker and bindings; a production build uses the online D1 database (EU), everything else the local one. `src/middleware.ts` sets security headers and `noindex` on `workers.dev`; `public/_headers` covers static files only
+- `cloudflare.config.ts`: Worker and bindings; a production build uses the online D1 database (EU), everything else the local one. `src/middleware.ts` sets security headers; `public/_headers` covers static files only
 
 ## Design tokens
 

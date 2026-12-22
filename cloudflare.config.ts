@@ -3,10 +3,19 @@ import { bindings, defineConfig } from 'cf/config';
 /** The Cloudflare account that owns energo-sys.com, not the account of this Worker. Empty: no email alerts. */
 const ALERT_ACCOUNT = '';
 
+/**
+ * Set to true, here and in ../energo-sys-admin/cloudflare.config.ts, once energo-sys.com is active in this
+ * Cloudflare account (its nameservers are changed at Hostinger). A deploy fails before that.
+ */
+const DOMAIN_IS_ACTIVE = false;
+
 export default defineConfig(({ mode }) => ({
   worker: {
     name: 'energo-sys',
     compatibilityDate: '2026-12-17',
+    domains: DOMAIN_IS_ACTIVE ? ['energo-sys.com', 'www.energo-sys.com'] : [],
+    // The preview address stays, hidden from search engines.
+    workersDev: true,
     env: {
       // Only a production build opens the online database (EU). The zeros are the local database,
       // shared with db/wrangler.jsonc and ../energo-sys-admin.
@@ -22,7 +31,9 @@ export default defineConfig(({ mode }) => ({
       ALERT_FROM: bindings.text('njoftime@energo-sys.com'),
       ALERT_TO: bindings.text('info@energo-sys.com'),
       ALERT_LIMIT: bindings.rateLimit({ namespace: '1004', simple: { limit: 10, period: 60 } }),
-      PANEL_URL: bindings.text(mode === 'production' ? 'https://energo-sys-admin.erindamurseli.workers.dev' : 'http://localhost:5180'),
+      PANEL_URL: bindings.text(
+        mode !== 'production' ? 'http://localhost:5180' : DOMAIN_IS_ACTIVE ? 'https://admin.energo-sys.com' : 'https://energo-sys-admin.erindamurseli.workers.dev',
+      ),
     },
   },
 }));

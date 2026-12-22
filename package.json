@@ -16,7 +16,8 @@
     "deploy": "npm run check && npm run build && cf deploy --prebuilt",
     "db:migrate": "wrangler d1 migrations apply energo-sys --local --config db/wrangler.jsonc",
     "db:seed": "node db/build-seed.mjs && wrangler d1 execute energo-sys --local --config db/wrangler.jsonc --file db/.wrangler/seed.sql",
-    "db:seed-pages": "node db/build-seed.mjs && wrangler d1 execute energo-sys --local --config db/wrangler.jsonc --file db/.wrangler/seed-pages.sql"
+    "db:seed-pages": "node db/build-seed.mjs && wrangler d1 execute energo-sys --local --config db/wrangler.jsonc --file db/.wrangler/seed-pages.sql",
+    "db:backup": "node db/backup.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

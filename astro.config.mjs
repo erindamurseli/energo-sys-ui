@@ -14,6 +14,8 @@ export default defineConfig({
     inspectorPort: false,
   }),
   session: false,
+  // The address used by the previous website.
+  redirects: { '/kontakt/': '/kontakti/' },
   fonts: [
     {
       provider: fontProviders.fontsource(),
