@@ -1,34 +1,22 @@
 ---
+import type { Section } from '../types/page';
 import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
 
 interface Props {
-  /** Replaces the general steps, adds a visible heading and hides the building types. */
-  custom?: { title: string; steps: { title: string; text: string }[] };
+  content: Pick<Section<'process'>, 'steps'> & Partial<Pick<Section<'process'>, 'places'>>;
+  /** Shows a visible heading. */
+  title?: string;
 }
 
-const { custom } = Astro.props;
-
-const steps = custom?.steps ?? [
-  { title: 'Vlerësimi', text: 'Na tregoni çfarë ju duhet dhe ne shqyrtojmë objektin.' },
-  { title: 'Projektimi', text: 'Përgatisim zgjidhjen teknike dhe ofertën.' },
-  { title: 'Realizimi', text: 'Kryejmë instalimin sipas projektit të miratuar.' },
-  { title: 'Matja dhe dorëzimi', text: 'Kontrollojmë rrjetin me matje dhe jua dorëzojmë punën.' },
-];
-
-const places = [
-  { icon: 'home', label: 'Shtëpi' },
-  { icon: 'building', label: 'Banesa' },
-  { icon: 'shop', label: 'Biznese' },
-  { icon: 'factory', label: 'Industri' },
-] as const;
+const { content, title } = Astro.props;
 ---
 
 <section class="process">
   <div class="container">
-    {custom ? <SectionHeading tagline="Si punojmë" title={custom.title} align="center" /> : <h2 class="visually-hidden">Si punojmë</h2>}
-    <ol class:list={{ spaced: custom }}>
-      {steps.map((step, index) => (
+    {title ? <SectionHeading tagline="Si punojmë" title={title} align="center" /> : <h2 class="visually-hidden">Si punojmë</h2>}
+    <ol class:list={{ spaced: title }}>
+      {content.steps.map((step, index) => (
         <li data-reveal style={`--delay: ${index * 120}ms`}>
           <span aria-hidden="true">{index + 1}</span>
           <h3>{step.title}</h3>
@@ -36,9 +24,9 @@ const places = [
         </li>
       ))}
     </ol>
-    {!custom && (
+    {content.places && (
       <ul class="places on-dark" aria-label="Ku punojmë" data-reveal>
-        {places.map((place) => <li><Icon name={place.icon} size={36} />{place.label}</li>)}
+        {content.places.map((place) => <li><Icon name={place.icon} size={36} />{place.label}</li>)}
       </ul>
     )}
   </div>

@@ -6,21 +6,20 @@ import PageHeader from '../../components/PageHeader.astro';
 import ProjectGrid from '../../components/ProjectGrid.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPage } from '../../lib/pages';
 import { getAllProjects } from '../../lib/projects';
 
-const projects = await getAllProjects();
+const [page, projects] = await Promise.all([getPage('projektet', Astro.locals.site), getAllProjects()]);
+const { gallery, cta } = page.sections;
 ---
 
-<BaseLayout
-  title="Projektet | Instalime elektrike dhe Smart Home, Energo Sys"
-  description="Llojet e projekteve që merr përsipër Energo Sys: kuadro industriale, instalime civile, Smart Home, ndriçim dhe kamera sigurie në të gjithë Kosovën."
->
+<BaseLayout title={page.seoTitle} description={page.seoDescription}>
   <Header slot="header" />
-  <PageHeader title="Projektet" />
+  <PageHeader title={page.title} photo={page.hero} />
   <section class="section">
     <div class="container">
-      <SectionHeading tagline="Galeria" title="Llojet e projekteve që marrim përsipër">
-        <a class="btn btn-outline" href="/kontakti/">Diskutoni projektin</a>
+      <SectionHeading tagline={gallery.tagline} title={gallery.title}>
+        <a class="btn btn-outline" href={gallery.action.href}>{gallery.action.label}</a>
       </SectionHeading>
       <ProjectGrid projects={projects} />
       {projects.length === 0 && <p class="note">Projektet do të publikohen së shpejti.</p>}
@@ -29,7 +28,7 @@ const projects = await getAllProjects();
       )}
     </div>
   </section>
-  <CTABanner />
+  <CTABanner content={cta} />
   <Footer slot="footer" />
 </BaseLayout>
 

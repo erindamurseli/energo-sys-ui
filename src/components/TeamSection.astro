@@ -1,19 +1,26 @@
 ---
-import { team, TO_CONFIRM } from '../data/site';
+import { TO_CONFIRM } from '../data/site';
+import type { Section } from '../types/page';
+import PageImage from './PageImage.astro';
 import SectionHeading from './SectionHeading.astro';
-import StaticImage from './StaticImage.astro';
+
+interface Props {
+  content: Section<'team'>;
+}
+
+const { content } = Astro.props;
 ---
 
 <section class="team">
   <div class="container">
-    <SectionHeading tagline="Ekipi ynë" title="Inxhinierët që udhëheqin projektet tuaja" align="center" />
+    <SectionHeading tagline={content.tagline} title={content.title} align="center" />
     <ul>
-      {team.map((member, index) => (
+      {content.members.map((member, index) => (
         <li data-reveal={index % 2 ? 'right' : 'left'}>
           <article>
             <div class="portrait">
               {member.photo ? (
-                <StaticImage name={member.photo} alt={member.name} sizes="340px" />
+                <PageImage photo={member.photo} alt={member.name} sizes="340px" />
               ) : (
                 <>
                   <svg viewBox="0 0 200 180" aria-hidden="true">

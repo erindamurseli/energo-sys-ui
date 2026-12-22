@@ -1,13 +1,19 @@
 ---
+import type { Section } from '../types/page';
 import SectionHeading from './SectionHeading.astro';
 import ServiceCard from './ServiceCard.astro';
 
+interface Props {
+  content: Section<'services'>;
+}
+
+const { content } = Astro.props;
 const { services } = Astro.locals;
 ---
 
 <section class="services">
   <div class="container">
-    <SectionHeading tagline="Shërbimet tona" title="Shërbime elektrike për çdo objekt" align="center" />
+    <SectionHeading tagline={content.tagline} title={content.title} align="center" />
     <div class="service-grid">
       {services.map((service, index) => (
         <div data-reveal={index % 2 ? 'right' : 'left'}><ServiceCard service={service} /></div>

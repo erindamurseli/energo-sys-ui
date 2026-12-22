@@ -9,23 +9,25 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ServiceCarousel from '../components/ServiceCarousel.astro';
 import WhySection from '../components/WhySection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPage } from '../lib/pages';
+
+const { services, site } = Astro.locals;
+const page = await getPage('rreth-nesh', site);
+const { about, process, why, stats, offers, cta } = page.sections;
 ---
 
-<BaseLayout
-  title="Rreth nesh | Energo Sys, inxhinierë elektrikë në Kosovë"
-  description="Energo Sys udhëhiqet nga inxhinierë me Master në Energjetikë. Projektim, ekzekutim dhe mbikëqyrje e punimeve elektrike në të gjithë Kosovën."
->
+<BaseLayout title={page.seoTitle} description={page.seoDescription}>
   <Header slot="header" />
-  <PageHeader title="Rreth nesh" />
-  <AboutSection action="Na kontaktoni" href="/kontakti/" />
-  <ProcessSection />
-  <WhySection />
+  <PageHeader title={page.title} photo={page.hero} />
+  <AboutSection content={about} />
+  <ProcessSection content={process} />
+  <WhySection content={why} labels={stats} />
   <section class="section">
     <div class="container">
-      <SectionHeading tagline="Oferta" title="Çfarë përfshin çdo shërbim" align="center" />
-      <ServiceCarousel services={Astro.locals.services} />
+      <SectionHeading tagline={offers.tagline} title={offers.title} align="center" />
+      <ServiceCarousel services={services} />
     </div>
   </section>
-  <CTABanner />
+  <CTABanner content={cta} />
   <Footer slot="footer" />
 </BaseLayout>

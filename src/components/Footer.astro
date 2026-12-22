@@ -46,7 +46,10 @@ const { services, site } = Astro.locals;
     </div>
   </div>
   <div class="legal">
-    <div class="container">© {new Date().getFullYear()} {site.name}. Të gjitha të drejtat e rezervuara.</div>
+    <div class="container">
+      <span>© {new Date().getFullYear()} {site.name}. Të gjitha të drejtat e rezervuara.</span>
+      <a href="/privatesia/">Privatësia</a>
+    </div>
   </div>
 </footer>
 <a class="to-top" href="#">Kthehu lart</a>
@@ -136,6 +139,10 @@ const { services, site } = Astro.locals;
   }
 
   .legal .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
     padding-block: var(--space-6);
   }
 

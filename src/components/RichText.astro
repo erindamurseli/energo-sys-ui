@@ -1,0 +1,20 @@
+---
+/** Plain text in which `[words](address)` and email addresses become links. Never HTML. */
+interface Props {
+  text: string;
+}
+
+const LINK = /\[([^\]]+)\]\(([^)\s]+)\)|[^\s@<>()[\]]+@[^\s@<>()[\],;]+\.[a-z]{2,}/gi;
+const { text } = Astro.props;
+const parts: { text: string; href?: string }[] = [];
+let end = 0;
+for (const match of text.matchAll(LINK)) {
+  const href = match[2] ?? `mailto:${match[0]}`;
+  if (!/^(https:\/\/|mailto:|tel:|\/(?!\/)|#)/.test(href)) continue;
+  parts.push({ text: text.slice(end, match.index) }, { text: match[1] ?? match[0], href });
+  end = match.index + match[0].length;
+}
+parts.push({ text: text.slice(end) });
+---
+
+{parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}

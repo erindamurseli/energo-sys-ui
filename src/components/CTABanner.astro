@@ -1,15 +1,18 @@
 ---
 import { TO_CONFIRM } from '../data/site';
+import type { Section } from '../types/page';
 import Icon from './Icon.astro';
+import PageImage from './PageImage.astro';
 import SplitTitle from './SplitTitle.astro';
-import StaticImage from './StaticImage.astro';
 
 interface Props {
+  content: Section<'cta'>;
+  /** Detail pages adapt the title and keep what the visitor was reading about. */
   title?: string;
   href?: string;
 }
 
-const { title = 'Keni një projekt elektrik?', href = '/kontakti/' } = Astro.props;
+const { content, title = content.title, href = content.action.href } = Astro.props;
 const { site } = Astro.locals;
 ---
 
@@ -17,14 +20,11 @@ const { site } = Astro.locals;
   <div class="container">
     <div class="panel on-dark">
       <div class="copy" data-reveal="left">
-        <p class="tagline">Kontakti</p>
+        <p class="tagline">{content.tagline}</p>
         <SplitTitle text={title} />
-        <p>
-          Na shkruani çfarë ju duhet dhe ku ndodhet objekti. Inxhinierët tanë ju përgjigjen me hapat
-          e radhës.
-        </p>
+        <p>{content.text}</p>
         <div class="actions">
-          <a class="btn btn-primary" href={href}>Shkruani për ofertë</a>
+          <a class="btn btn-primary" href={href}>{content.action.label}</a>
           <div class="call">
             <span><Icon name="phone" /></span>
             <p>
@@ -39,7 +39,7 @@ const { site } = Astro.locals;
         </div>
       </div>
       <div class="photo" data-reveal="right">
-        <StaticImage name="cta-electrician" alt="Elektricist me plan në dorë përballë një kuadri elektrik" sizes="(min-width: 62rem) 620px, 92vw" />
+        <PageImage photo={content.photo} sizes="(min-width: 62rem) 620px, 92vw" />
       </div>
     </div>
   </div>

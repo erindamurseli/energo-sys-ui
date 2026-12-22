@@ -19,6 +19,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `npm run build`: production build to `.cloudflare/output/`
 - `npm run preview`: serve the build
 - `npm run db:migrate`, then `npm run db:seed`: create and fill the local database (`db/.wrangler/`, not in Git)
+- `npm run db:seed-pages`: after `db:migrate`, adds only the static pages to a local database from before migration 0002
 - `npm run images`: prepare the design photos listed in `src/data/static-images.ts`
 - `npm run deploy`: check, build and deploy to the Worker `energo-sys` (only when asked). It uses the `cf` tool, which has its own login
 
@@ -28,13 +29,16 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/layouts/BaseLayout.astro`: document shell, SEO and OpenGraph tags, `header` / `footer` / `head` slots
 - `src/components/`: reusable components and shared page sections (`*Section.astro`, `ProjectGrid`, `ServiceGrid`); icons live in `icons.ts` and render through `Icon.astro`
 - `src/lib/site.ts`: company facts and services from the database. The middleware loads them once per request into `Astro.locals.site` and `Astro.locals.services`; never hardcode them
-- `src/data/site.ts`: what the panel does not edit (name, menu, team, general FAQs)
+- `src/data/site.ts`: what the panel does not edit (name, menu)
+- `src/lib/pages.ts`: `getPage(slug, site)`, texts and photos of the static pages (`src/types/page.ts`). Any section that is missing or damaged in the database falls back to `src/data/pages.ts`, which is also the first content. Sections take a `content` prop; never hardcode their text. Detail pages reuse the banner photo and contact banner of their main page, and services also its question box
+- `PageImage.astro` for photos chosen in the page editor: a cut-out (`transparent`) stands in front of the design, an ordinary photo fills its side. `RichText.astro` turns `[text](address)` into links
 - `src/types/project.ts`: the `Project` type every project page and card uses
 - `src/lib/projects.ts`: the only source of projects (`getAllProjects`, `getProjectBySlug`, `getProjectsByCategory`). Drafts and trash never leave it
 - `src/types/blog.ts` and `src/lib/blog.ts`: the same boundary for articles (`getAllPosts`, `getPostBySlug`, `getPostsByCategory`, `getCategories`)
 - `db/mock/`: the first content. Only `npm run db:seed` reads it
 - Photos: `Photo.astro` / `MediaImage.astro` for the media library (R2, served by `src/pages/media/`), `StaticImage.astro` for design photos. Nothing resizes images on request
 - `src/lib/quote-form.ts`: checks and saves the contact form. Spam protection: a hidden field, five requests per minute per visitor (`QUOTE_LIMIT`), and Astro's origin check. The visitor's IP address is never stored
+- `src/pages/privatesia.astro`: DRAFT privacy page, `noindex` while its draft notice (`notice`, edited in the panel) has text; clear it only after a lawyer has checked the page and every `TO_CONFIRM` has a value. Keep it true to what the site collects
 - `JsonLd.astro`: always use it for structured data; it escapes text from the panel
 - `db/migrations/`: D1 tables, shared with `../energo-sys-admin`. Once the online database exists, never edit a file; add a new one
 - `db/build-seed.mjs`: turns the mock data into the first database rows. `db/wrangler.jsonc` is for the local database only

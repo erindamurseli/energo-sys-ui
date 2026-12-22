@@ -14,7 +14,8 @@
     "images": "node scripts/static-images.mjs",
     "deploy": "npm run check && npm run build && cf deploy --prebuilt",
     "db:migrate": "wrangler d1 migrations apply energo-sys --local --config db/wrangler.jsonc",
-    "db:seed": "node db/build-seed.mjs && wrangler d1 execute energo-sys --local --config db/wrangler.jsonc --file db/.wrangler/seed.sql && node db/seed-media.mjs"
+    "db:seed": "node db/build-seed.mjs && wrangler d1 execute energo-sys --local --config db/wrangler.jsonc --file db/.wrangler/seed.sql && node db/seed-media.mjs",
+    "db:seed-pages": "node db/build-seed.mjs && wrangler d1 execute energo-sys --local --config db/wrangler.jsonc --file db/.wrangler/seed-pages.sql && node db/seed-media.mjs --pages"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

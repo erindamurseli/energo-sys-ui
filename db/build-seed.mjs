@@ -1,9 +1,10 @@
-// Writes db/.wrangler/seed.sql from the mock data. Plain INSERTs, so importing into a
-// database that already has this content fails instead of overwriting it.
+// Writes the first content as SQL into db/.wrangler/: seed.sql for an empty database, and
+// seed-pages.sql with only the static pages, for a database from before migration 0002.
+// Plain INSERTs, so importing content that is already there fails instead of overwriting it.
 import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { photos, posts, projects, servicePages, services, site } from './load-mock.mjs';
+import { defaultPages, library, photos, posts, projects, servicePages, services, site } from './load-mock.mjs';
 import { variantWidths } from './photo-sizes.mjs';
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
@@ -31,17 +32,19 @@ const slugify = (text) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const sql = [];
 
-for (const photo of Object.values(photos)) {
-  const file = path(`../src/assets/photos/${photo.src}`);
+const pagesSql = [];
+
+for (const photo of library) {
+  const file = path(`../src/assets/${photo.file}`);
   const original = await sharp(file).metadata();
   const widths = variantWidths(original.width);
   const width = widths.at(-1);
   const height = Math.round((original.height * width) / original.width);
   const { size } = await stat(file);
-  sql.push(
+  (photo.isPageOnly ? pagesSql : sql).push(
     insert('media', {
-      id: mediaId(photo),
-      file_name: photo.src,
+      id: photo.id,
+      file_name: photo.file.replace(/^.*\//, ''),
       mime_type: 'image/webp',
       width,
       height,
@@ -49,6 +52,7 @@ for (const photo of Object.values(photos)) {
       widths,
       alt: photo.alt,
       illustrative: photo.illustrative,
+      transparent: photo.transparent,
     }),
   );
 }
@@ -143,12 +147,30 @@ const settings = {
   facebook: site.facebook,
   instagram: null,
   linkedin: null,
-  seo_title: 'Energo Sys | Inxhinieri Elektrike në Kosovë',
-  seo_description:
-    'Projektime dhe matje elektrike, instalime civile e industriale, Smart Home dhe sisteme sigurie në të gjithë Kosovën. Kërkoni ofertë nga Energo Sys.',
 };
 for (const [key, value] of Object.entries(settings)) sql.push(insert('settings', { key, value }));
 
+Object.entries(defaultPages).forEach(([slug, page], index) => {
+  pagesSql.push(
+    insert('pages', {
+      slug,
+      path: page.path,
+      sort_order: index,
+      title: page.title,
+      hero_media_id: page.heroId,
+      seo_title: page.seoTitle,
+      seo_description: page.seoDescription,
+    }),
+    ...Object.entries(page.sections).map(([key, content]) => insert('page_sections', { page_slug: slug, key, content })),
+  );
+});
+// The home page's Google text used to be a setting. Keep what was edited there.
+const moved = ['seo_title', 'seo_description'].map(
+  (key) => `UPDATE pages SET ${key} = coalesce((SELECT value FROM settings WHERE key = '${key}'), ${key}) WHERE slug = 'home';`,
+);
+const upgradeSql = [...pagesSql, ...moved, "DELETE FROM settings WHERE key IN ('seo_title', 'seo_description');"];
+
 await mkdir(path('.wrangler'), { recursive: true });
-await writeFile(path('.wrangler/seed.sql'), `${sql.join('\n')}\n`);
-console.log(`${sql.length} rows written to db/.wrangler/seed.sql`);
+await writeFile(path('.wrangler/seed.sql'), `${[...sql, ...pagesSql].join('\n')}\n`);
+await writeFile(path('.wrangler/seed-pages.sql'), `${upgradeSql.join('\n')}\n`);
+console.log(`${sql.length + pagesSql.length} rows written to db/.wrangler/seed.sql, ${pagesSql.length} of them for the static pages`);

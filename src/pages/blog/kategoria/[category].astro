@@ -6,17 +6,20 @@ import Header from '../../../components/Header.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getAllPosts } from '../../../lib/blog';
+import { getPage } from '../../../lib/pages';
 
 // A category without published articles has no page.
 const posts = await getAllPosts();
 const category = posts.find((post) => post.category.slug === Astro.params.category)?.category;
 if (!category) return Astro.rewrite('/404/');
+// Banner photo and contact banner come from the main blog page.
+const blog = await getPage('blog', Astro.locals.site);
 ---
 
 <BaseLayout title={`${category.name}: këshilla | Blog, Energo Sys`} description={category.description}>
   <Header slot="header" />
-  <PageHeader title={category.name} tagline="Blog" parent={{ label: 'Blog', href: '/blog/' }} />
+  <PageHeader title={category.name} tagline="Blog" parent={{ label: 'Blog', href: '/blog/' }} photo={blog.hero} />
   <BlogListing title="Artikujt e kësaj kategorie" posts={posts} active={category.slug} />
-  <CTABanner />
+  <CTABanner content={blog.sections.cta} />
   <Footer slot="footer" />
 </BaseLayout>

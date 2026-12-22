@@ -21,3 +21,14 @@ export const { posts } = await import('./mock/blog.ts');
 export const { photos } = await import('./mock/stock-photos.ts');
 export const { services, site } = await import('./mock/site.ts');
 export const { servicePages } = await import('./mock/service-pages.ts');
+export const { defaultPages, preparedPhotos } = await import('../src/data/pages.ts');
+
+const idOf = (file) => file.replace(/^.*\/|\.webp$/g, '');
+const mockPhotos = Object.values(photos).map((photo) => ({ ...photo, id: idOf(photo.src), file: `photos/${photo.src}`, transparent: false }));
+/** Photos that only the static pages use. */
+const { staticImages } = await import('../src/data/static-images.ts');
+const pagePhotos = Object.entries(preparedPhotos)
+  .filter(([id]) => !mockPhotos.some((photo) => photo.id === id))
+  .map(([id, { name, alt, transparent = false }]) => ({ id, file: staticImages[name].file, alt, illustrative: true, transparent, isPageOnly: true }));
+/** Every photo of the first media library; `file` is relative to src/assets. */
+export const library = [...mockPhotos, ...pagePhotos];

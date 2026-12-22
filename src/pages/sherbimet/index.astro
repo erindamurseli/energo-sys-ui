@@ -10,8 +10,10 @@ import PageHeader from '../../components/PageHeader.astro';
 import ServiceGrid from '../../components/ServiceGrid.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPage } from '../../lib/pages';
 
-const { services } = Astro.locals;
+const { services, site } = Astro.locals;
+const page = await getPage('sherbimet', site);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -25,14 +27,11 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout
-  title="Shërbimet | Projektime, instalime elektrike dhe Smart Home"
-  description="Shërbimet e Energo Sys: projektime dhe matje elektrike, instalime civile e industriale, Smart Home dhe sisteme sigurie. Kërkoni ofertë sipas projektit."
->
+<BaseLayout title={page.seoTitle} description={page.seoDescription}>
   <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
-  <PageHeader title="Shërbimet" />
-  <div class="intro"><ServiceGrid /></div>
+  <PageHeader title={page.title} photo={page.hero} />
+  <div class="intro"><ServiceGrid content={page.sections.services} /></div>
 
   <div class="details">
     {services.map((service, index) => (
@@ -59,8 +58,8 @@ const jsonLd = {
     ))}
   </div>
 
-  <FaqSection />
-  <div class="cta"><CTABanner /></div>
+  <FaqSection content={page.sections.faq} />
+  <div class="cta"><CTABanner content={page.sections.cta} /></div>
   <Footer slot="footer" />
 </BaseLayout>
 

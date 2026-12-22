@@ -1,7 +1,9 @@
 ---
+import { preparedPhotos } from '../data/pages';
+import type { PagePhoto } from '../types/page';
 import Icon from './Icon.astro';
 import JsonLd from './JsonLd.astro';
-import StaticImage from './StaticImage.astro';
+import PageImage from './PageImage.astro';
 
 interface Props {
   title: string;
@@ -9,9 +11,14 @@ interface Props {
   tagline?: string;
   /** Page between the home page and this one. */
   parent?: { label: string; href: string };
+  /** Banner photo from the page editor; without the prop, the original one. */
+  photo?: PagePhoto | null;
 }
 
-const { title, tagline, parent } = Astro.props;
+const { name: prepared, alt } = preparedPhotos['elektricist-plan-ngjyra'];
+const original: PagePhoto = { id: 'elektricist-plan-ngjyra', prepared, alt, illustrative: true, transparent: true };
+
+const { title, tagline, parent, photo = original } = Astro.props;
 const trail = [{ label: 'Ballina', href: '/' }, ...(parent ? [parent] : []), { label: title, href: Astro.url.pathname }];
 
 const breadcrumbs = {
@@ -50,10 +57,12 @@ const breadcrumbs = {
         </ol>
       </nav>
     </div>
-    <div class="photo">
-      <StaticImage name="page-worker" alt="Elektricist me helmetë duke lexuar një plan elektrik" sizes="(min-width: 62rem) 400px, 60vw" loading="eager" />
-      <span>Foto ilustruese</span>
-    </div>
+    {photo && (
+      <div class:list={['photo', { scene: !photo.transparent }]}>
+        <PageImage photo={photo} sizes={photo.transparent ? '(min-width: 62rem) 400px, 60vw' : '(min-width: 48rem) 50vw, 92vw'} loading="eager" />
+        {photo.illustrative && <span>Foto ilustruese</span>}
+      </div>
+    )}
   </div>
   <JsonLd data={breadcrumbs} />
 </section>
@@ -130,6 +139,16 @@ const breadcrumbs = {
     height: 14rem;
   }
 
+  /* An ordinary photo fills its side of the banner; a cut-out stands on the bottom edge. */
+  .scene {
+    justify-self: stretch;
+  }
+
+  .scene img {
+    width: 100%;
+    object-fit: cover;
+  }
+
   .photo span {
     position: absolute;
     right: 0;
@@ -171,6 +190,30 @@ const breadcrumbs = {
 
     .photo img {
       height: clamp(20rem, 36vw, 26.5rem);
+      max-width: 45vw;
+      object-fit: contain;
+      object-position: 50% 100%;
+    }
+
+    .scene {
+      align-self: stretch;
+      width: clamp(18rem, 48vw, 50rem);
+      /* Reaches the edge of the screen; the section clips what a scrollbar adds. */
+      margin: 0 calc((min(100vw, var(--container) + 2 * var(--gutter)) - 100vw) / 2 - var(--gutter)) 0 0;
+    }
+
+    .scene span {
+      right: var(--gutter);
+    }
+
+    .scene img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      object-fit: cover;
+      mask-image: linear-gradient(90deg, transparent, #000 30%);
     }
   }
 </style>

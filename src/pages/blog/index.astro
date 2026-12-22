@@ -6,15 +6,15 @@ import Header from '../../components/Header.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllPosts } from '../../lib/blog';
+import { getPage } from '../../lib/pages';
+
+const [page, posts] = await Promise.all([getPage('blog', Astro.locals.site), getAllPosts()]);
 ---
 
-<BaseLayout
-  title="Blog | Këshilla për instalime elektrike, Energo Sys"
-  description="Këshilla praktike nga fusha elektrike: kontrolli i instalimit, ndriçimi, Smart Home, kamerat e sigurisë dhe projekti elektrik, të shpjeguara thjesht."
->
+<BaseLayout title={page.seoTitle} description={page.seoDescription}>
   <Header slot="header" />
-  <PageHeader title="Blog" />
-  <BlogListing title="Këshilla për rrjetin tuaj elektrik" posts={await getAllPosts()} />
-  <CTABanner />
+  <PageHeader title={page.title} photo={page.hero} />
+  <BlogListing title={page.sections.listing.title} posts={posts} />
+  <CTABanner content={page.sections.cta} />
   <Footer slot="footer" />
 </BaseLayout>

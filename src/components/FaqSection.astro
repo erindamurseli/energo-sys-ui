@@ -1,30 +1,26 @@
 ---
-import { getFaqs } from '../data/site';
+import type { Section } from '../types/page';
 import SplitTitle from './SplitTitle.astro';
 
 interface Props {
-  title?: string;
-  items?: { question: string; answer: string }[];
+  content: Section<'faq'>;
+  /** Replaces the button's address, to keep the service the visitor was reading about. */
   href?: string;
 }
 
-const {
-  title = 'Çfarë duhet të dini para se të nisni punën',
-  items = getFaqs(Astro.locals.site.emergency),
-  href = '/kontakti/',
-} = Astro.props;
+const { content, href = Astro.props.content.action.href } = Astro.props;
 ---
 
 <section class="faq">
   <div class="container">
     <div class="faq-intro" data-reveal="left">
-      <p class="tagline">Pyetje të shpeshta</p>
-      <SplitTitle text={title} />
-      <p>Nuk e gjeni përgjigjen? Na shkruani dhe ju përgjigjet një inxhinier.</p>
-      <a class="btn btn-primary" href={href}>Bëni një pyetje</a>
+      <p class="tagline">{content.tagline}</p>
+      <SplitTitle text={content.title} />
+      <p>{content.text}</p>
+      <a class="btn btn-primary" href={href}>{content.action.label}</a>
     </div>
     <div class="faq-list" data-reveal="right">
-      {items.map((faq, index) => (
+      {content.items.map((faq, index) => (
         <details name="faq" open={index === 0}>
           <summary><h3>{faq.question}</h3></summary>
           <p>{faq.answer}</p>

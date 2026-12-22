@@ -3,13 +3,17 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
 import PageHeader from '../components/PageHeader.astro';
+import PageImage from '../components/PageImage.astro';
+import RichText from '../components/RichText.astro';
 import SplitTitle from '../components/SplitTitle.astro';
-import StaticImage from '../components/StaticImage.astro';
 import { TO_CONFIRM } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPage } from '../lib/pages';
 import { limits, readQuote, submitQuote, TRAP, type QuoteErrors, type QuoteValues } from '../lib/quote-form';
 
 const { services, site } = Astro.locals;
+const page = await getPage('kontakti', site);
+const { cards: labels, form: content } = page.sections;
 const { searchParams } = Astro.url;
 const isSent = searchParams.has('derguar');
 
@@ -53,18 +57,15 @@ const fields = [
 ] as const;
 
 const cards = [
-  { icon: 'phone', label: 'Na telefononi', value: site.phone, href: site.phone && `tel:${site.phone.replace(/\s/g, '')}` },
-  { icon: 'mail', label: 'Na shkruani', value: site.email, href: `mailto:${site.email}` },
-  { icon: 'pin', label: 'Adresa', value: site.address, href: null },
+  { icon: 'phone', label: labels.phone, value: site.phone, href: site.phone && `tel:${site.phone.replace(/\s/g, '')}` },
+  { icon: 'mail', label: labels.email, value: site.email, href: `mailto:${site.email}` },
+  { icon: 'pin', label: labels.address, value: site.address, href: null },
 ] as const;
 ---
 
-<BaseLayout
-  title="Kontakti | Kërkoni ofertë nga Energo Sys"
-  description="Kontaktoni Energo Sys për projektime, instalime elektrike, Smart Home dhe sisteme sigurie në Kosovë. Na shkruani dhe marrim hapat e radhës bashkë."
->
+<BaseLayout title={page.seoTitle} description={page.seoDescription}>
   <Header slot="header" />
-  <PageHeader title="Kontakti" />
+  <PageHeader title={page.title} photo={page.hero} />
 
   <section class="section">
     <div class="container">
@@ -81,20 +82,20 @@ const cards = [
 
       <div class="panel on-dark" id="formulari" data-reveal>
         <div class="photo">
-          <StaticImage name="contact-site" alt="Inxhinier me laptop duke kontrolluar instalimet në një objekt në ndërtim" sizes="(min-width: 62rem) 560px, 86vw" />
-          <span class="label">Foto ilustruese</span>
+          <PageImage photo={content.photo} sizes="(min-width: 62rem) 560px, 86vw" />
+          {content.photo?.illustrative && <span class="label">Foto ilustruese</span>}
           <dl>
             <div><dt><Icon name="pin" size={20} />Zona</dt><dd>{site.serviceArea}</dd></div>
             <div><dt><Icon name="clock" size={20} />Orari</dt><dd>{site.hours ?? TO_CONFIRM}</dd></div>
           </dl>
         </div>
         <div>
-          <SplitTitle text="Kërkoni ofertë" />
+          <SplitTitle text={content.title} />
           {isSent ? (
             <div class="sent" role="status">
               <Icon name="check" size={34} />
-              <h3>Kërkesa u dërgua</h3>
-              <p>Faleminderit! E morëm kërkesën tuaj dhe ju përgjigjemi me hapat e radhës.</p>
+              <h3>{content.sentTitle}</h3>
+              <p>{content.sentText}</p>
               <a class="btn btn-outline" href="/kontakti/#formulari">Dërgo një kërkesë tjetër</a>
             </div>
           ) : (
@@ -122,8 +123,8 @@ const cards = [
               </label>
               <div class="trap" aria-hidden="true"><input name={TRAP} tabindex="-1" autocomplete="off" /></div>
               <div class="wide">
-                <button class="btn btn-primary" type="submit">Dërgo kërkesën</button>
-                <p class="hint">Të dhënat i përdorim vetëm për t’iu përgjigjur kërkesës suaj.</p>
+                <button class="btn btn-primary" type="submit">{content.button}</button>
+                <p class="hint"><RichText text={content.note} /></p>
               </div>
             </form>
           )}

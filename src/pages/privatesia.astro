@@ -1,0 +1,134 @@
+---
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RichText from '../components/RichText.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPage } from '../lib/pages';
+import type { TextBlock } from '../types/page';
+
+// The text is edited in the admin panel and must stay true to what the site collects.
+// While it has a notice, it is a draft: the notice shows and search engines stay out.
+const page = await getPage('privatesia', Astro.locals.site);
+const { content } = page.sections;
+
+// Each heading opens a section, which sets the space between them.
+const groups: TextBlock[][] = [];
+for (const block of content.blocks) {
+  if (block.type === 'heading' || groups.length === 0) groups.push([]);
+  groups.at(-1)!.push(block);
+}
+---
+
+<BaseLayout title={page.seoTitle} description={page.seoDescription} noindex={content.notice !== ''}>
+  <Header slot="header" />
+  <PageHeader title={page.title} photo={page.hero} />
+
+  <div class="section">
+    <article class="container">
+      {content.notice && <p class="notice"><RichText text={content.notice} /></p>}
+      <p class="lead">{content.lead}</p>
+
+      {groups.map((blocks) => (
+        <section>
+          {blocks.map((block) => {
+            switch (block.type) {
+              case 'heading':
+                return <h2>{block.text}</h2>;
+              case 'subheading':
+                return <h3>{block.text}</h3>;
+              case 'paragraph':
+                return <p><RichText text={block.text} /></p>;
+              case 'list':
+                return <ul>{block.items.map((item) => <li>{item.title && <strong>{item.title}</strong>} <RichText text={item.text} /></li>)}</ul>;
+              case 'table':
+                return <dl>{block.items.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>;
+            }
+          })}
+        </section>
+      ))}
+    </article>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  /* Long text: one calm column, lined up with the page title. */
+  article > * {
+    max-width: 53.125rem;
+  }
+
+  section,
+  article {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  section {
+    margin-top: var(--space-8);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  h3 {
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+  }
+
+  section p,
+  li {
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  section :global(a) {
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: var(--text);
+  }
+
+  .lead {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .notice {
+    margin-bottom: var(--space-4);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--navy);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  dl {
+    border-top: 1px solid var(--border);
+  }
+
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-6);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+</style>

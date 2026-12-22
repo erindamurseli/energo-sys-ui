@@ -12,8 +12,10 @@ import PrevNext from '../../components/PrevNext.astro';
 import { company, TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getAllPosts, getReadingMinutes } from '../../lib/blog';
+import { getPage } from '../../lib/pages';
 
-const posts = await getAllPosts();
+// Banner photo and contact banner come from the main blog page.
+const [posts, blog] = await Promise.all([getAllPosts(), getPage('blog', Astro.locals.site)]);
 const post = posts.find((item) => item.slug === Astro.params.slug);
 if (!post) return Astro.rewrite('/404/');
 
@@ -39,7 +41,7 @@ const jsonLd = {
 <BaseLayout title={post.seoTitle ?? `${post.title} | ${company.name}`} description={description} image={post.cover.shareImage} type="article">
   <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
-  <PageHeader title={post.title} tagline={post.category.name} parent={{ label: 'Blog', href: '/blog/' }} />
+  <PageHeader title={post.title} tagline={post.category.name} parent={{ label: 'Blog', href: '/blog/' }} photo={blog.hero} />
 
   <div class="section">
     <div class="container layout">
@@ -73,7 +75,7 @@ const jsonLd = {
     />
   </div>
 
-  <CTABanner href={`/kontakti/?sherbimi=${post.serviceSlug}`} />
+  <CTABanner content={blog.sections.cta} href={`/kontakti/?sherbimi=${post.serviceSlug}`} />
   <Footer slot="footer" />
 </BaseLayout>
 

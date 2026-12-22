@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { PagePhoto } from '../types/page';
+import MediaImage from './MediaImage.astro';
+import StaticImage from './StaticImage.astro';
+
+/** A photo chosen in the page editor. The original photos use the copies prepared with the design. */
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height'> {
+  photo: PagePhoto | null;
+  sizes: string;
+}
+
+const { photo, alt, ...rest } = Astro.props;
+const text = alt ?? photo?.alt ?? '';
+---
+
+{photo?.prepared ? <StaticImage name={photo.prepared} alt={text} {...rest} /> : photo?.file && <MediaImage photo={{ ...photo.file, alt: text }} {...rest} />}

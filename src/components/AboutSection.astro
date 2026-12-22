@@ -1,43 +1,28 @@
 ---
+import type { Section } from '../types/page';
 import Icon from './Icon.astro';
+import PageImage from './PageImage.astro';
 import SplitTitle from './SplitTitle.astro';
-import StaticImage from './StaticImage.astro';
 
 interface Props {
-  action: string;
-  href: string;
+  content: Section<'about'>;
 }
 
-const { action, href } = Astro.props;
+const { content } = Astro.props;
 ---
 
 <section class="about">
   <div class="container">
     <div class="about-photos" data-reveal="left">
-      <div class="shine tall"><StaticImage
-        name="about-measuring"
-        alt="Matje e tensionit me multimetër në një kuadër elektrik"
-        sizes="(min-width: 62rem) 345px, 55vw"
-      /></div>
-      <p class="badge"><Icon name="certificate" size={52} /><span>Inxhinierë me Master në Energjetikë</span></p>
-      <div class="shine small"><StaticImage
-        name="about-planning"
-        alt="Inxhinier me helmetë duke punuar mbi vizatime teknike"
-        sizes="(min-width: 62rem) 258px, 40vw"
-      /></div>
+      <div class="shine tall"><PageImage photo={content.photo} sizes="(min-width: 62rem) 345px, 55vw" /></div>
+      <p class="badge"><Icon name="certificate" size={52} /><span>{content.badge}</span></p>
+      <div class="shine small"><PageImage photo={content.photoSmall} sizes="(min-width: 62rem) 258px, 40vw" /></div>
     </div>
     <div class="about-copy" data-reveal="right">
-      <p class="tagline">Rreth nesh</p>
-      <SplitTitle text="Ndërtojmë të ardhmen mbi një bazë të sigurt energjetike" />
-      <p>
-        Energo Sys udhëhiqet nga inxhinierë të diplomuar në Master të Energjetikës. Punojmë në
-        projekte rezidenciale dhe industriale, nga ideja deri te rrjeti i gatshëm për përdorim.
-      </p>
-      <p>
-        Ofrojmë projektim, ekzekutim dhe mbikëqyrje profesionale të punimeve elektrike, si dhe
-        zgjidhje Smart Home dhe sisteme sigurie.
-      </p>
-      <a class="btn btn-primary" href={href}>{action}</a>
+      <p class="tagline">{content.tagline}</p>
+      <SplitTitle text={content.title} />
+      {content.paragraphs.map((text) => <p>{text}</p>)}
+      <a class="btn btn-primary" href={content.action.href}>{content.action.label}</a>
     </div>
   </div>
 </section>

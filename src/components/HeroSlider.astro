@@ -1,56 +1,21 @@
 ---
-import type { StaticImageName } from '../data/static-images';
+import type { Section } from '../types/page';
 import Icon from './Icon.astro';
-import StaticImage from './StaticImage.astro';
+import PageImage from './PageImage.astro';
 
-interface Slide {
-  kicker: string;
-  title: string;
-  underlined: string;
-  text: string;
-  figure: StaticImageName;
-  alt: string;
-  /** Figure height and distance from the right edge, in design pixels. */
-  height: number;
-  right: number;
-  backdrop: StaticImageName;
+interface Props {
+  content: Section<'hero'>;
 }
 
-const slides: Slide[] = [
-  {
-    kicker: 'Inxhinieri elektrike & Smart Home',
-    title: 'Inxhinieri elektrike',
-    underlined: 'pa kompromis',
-    text: 'Projektojmë, instalojmë dhe matim rrjete elektrike për shtëpi, biznese dhe industri, në të gjithë Kosovën.',
-    figure: 'hero-worker',
-    alt: 'Elektricist me helmetë duke lexuar një plan elektrik',
-    height: 742,
-    right: 150,
-    backdrop: 'hero-panel',
-  },
-  {
-    kicker: 'Projektim & instalim',
-    title: 'Projektime, matje',
-    underlined: 'dhe instalime',
-    text: 'Rrjete elektrike nga fillimi në fund, për banesa, objekte afariste dhe industri.',
-    figure: 'hero-engineer',
-    alt: 'Inxhinier me helmetë duke shikuar skemën elektrike në tablet',
-    height: 690,
-    right: 70,
-    backdrop: 'hero-wiring',
-  },
-  {
-    kicker: 'Automatizim & siguri',
-    title: 'Smart Home',
-    underlined: 'dhe siguri',
-    text: 'Ndriçimi dhe pajisjet nga telefoni, bashkë me kamera, alarme dhe kontroll të hyrjeve.',
-    figure: 'hero-camera',
-    alt: 'Kamera sigurie e montuar në shtyllë',
-    height: 640,
-    right: 200,
-    backdrop: 'hero-house',
-  },
-];
+const { slides, primary, secondary } = Astro.props.content;
+
+/** Height and distance from the right edge, in design pixels, tuned for each original cut-out. */
+const placement: Record<string, { height: number; right: number }> = {
+  'elektricist-plan': { height: 742, right: 150 },
+  'inxhinier-tablet': { height: 690, right: 70 },
+  kamera: { height: 640, right: 200 },
+};
+const place = (id: string) => placement[id] ?? { height: 690, right: 100 };
 ---
 
 <hero-slider class="on-dark" role="region" aria-roledescription="karusel" aria-label="Shërbimet kryesore">
@@ -66,20 +31,25 @@ const slides: Slide[] = [
           inert={index !== 0}
         >
           <div class="art">
-            <StaticImage class="backdrop" name={slide.backdrop} alt="" sizes="66vw" loading={index ? 'lazy' : 'eager'} />
+            {slide.photo && !slide.photo.transparent ? (
+              <PageImage class="scene" photo={slide.photo} sizes="(min-width: 62rem) 62vw, 100vw" loading={index ? 'lazy' : 'eager'} fetchpriority={index ? 'auto' : 'high'} />
+            ) : (
+              <PageImage class="backdrop" photo={slide.backdrop} alt="" sizes="66vw" loading={index ? 'lazy' : 'eager'} />
+            )}
             <span class="stripe gray"></span>
             <span class="stripe blue"></span>
             <span class="stripe yellow"></span>
-            <StaticImage
-              class="figure"
-              style={`--h: ${slide.height}; --r: ${slide.right}`}
-              name={slide.figure}
-              alt={slide.alt}
-              sizes="(min-width: 62rem) 54vw, 90vw"
-              loading={index ? 'lazy' : 'eager'}
-              fetchpriority={index ? 'auto' : 'high'}
-            />
-            <span class="label">Foto ilustruese</span>
+            {slide.photo?.transparent && (
+              <PageImage
+                class="figure"
+                style={`--h: ${place(slide.photo.id).height}; --r: ${place(slide.photo.id).right}`}
+                photo={slide.photo}
+                sizes="(min-width: 62rem) 54vw, 90vw"
+                loading={index ? 'lazy' : 'eager'}
+                fetchpriority={index ? 'auto' : 'high'}
+              />
+            )}
+            {slide.photo?.illustrative && <span class="label">Foto ilustruese</span>}
           </div>
           <div class="container">
             <div class="copy">
@@ -87,8 +57,8 @@ const slides: Slide[] = [
               <Title class="headline">{slide.title} <span>{slide.underlined}</span></Title>
               <p class="text">{slide.text}</p>
               <div class="actions">
-                <a class="btn btn-primary" href="/kontakti/">Kërko ofertë</a>
-                <a class="btn btn-outline" href="/sherbimet/">Shërbimet tona</a>
+                <a class="btn btn-primary" href={primary.href}>{primary.label}</a>
+                <a class="btn btn-outline" href={secondary.href}>{secondary.label}</a>
               </div>
             </div>
           </div>
@@ -120,6 +90,7 @@ const slides: Slide[] = [
 
     connectedCallback() {
       this.#slides = [...this.querySelectorAll<HTMLElement>('.slide')];
+      if (this.#slides.length < 2) return;
       this.querySelector<HTMLElement>('.controls')!.hidden = false;
       this.querySelector('.prev')!.addEventListener('click', () => this.#go(-1));
       this.querySelector('.next')!.addEventListener('click', () => this.#go(1));
@@ -270,6 +241,15 @@ const slides: Slide[] = [
     mask-image: linear-gradient(90deg, transparent, #000 60%);
   }
 
+  .scene {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+
   .stripe {
     position: absolute;
     top: 0;
@@ -301,8 +281,10 @@ const slides: Slide[] = [
     right: calc(var(--r) * var(--u) * 0.4);
     bottom: 0;
     width: auto;
-    max-width: none;
+    max-width: calc(860 * var(--u));
     height: calc(var(--h) * var(--u) * 0.9);
+    object-fit: contain;
+    object-position: 100% 100%;
   }
 
   .label {
@@ -441,6 +423,10 @@ const slides: Slide[] = [
       position: absolute;
       inset: 0;
       height: auto;
+    }
+
+    .scene {
+      width: 62%;
     }
 
     .figure {

@@ -1,36 +1,36 @@
 ---
 import { TO_CONFIRM } from '../data/site';
+import type { Section } from '../types/page';
+import PageImage from './PageImage.astro';
 import SplitTitle from './SplitTitle.astro';
-import StaticImage from './StaticImage.astro';
+
+interface Props {
+  content: Section<'why'>;
+  labels: Section<'stats'>;
+}
+
+const { content, labels } = Astro.props;
 
 const { services, site } = Astro.locals;
 const stats = [
-  { label: 'Fusha shërbimi', value: String(services.length) },
-  { label: 'Vite përvojë', value: site.yearsExperience },
-  { label: 'Projekte të realizuara', value: site.projectsCompleted },
-  { label: 'Klientë', value: site.clients },
+  { label: labels.services, value: String(services.length) },
+  { label: labels.years, value: site.yearsExperience },
+  { label: labels.projects, value: site.projectsCompleted },
+  { label: labels.clients, value: site.clients },
 ];
 ---
 
 <section class="split">
   <div class="split-photo" data-reveal="left">
-    <StaticImage
-      name="why-plan"
-      alt="Inxhinier me helmetë duke shqyrtuar planin elektrik në objekt"
-      sizes="(min-width: 62rem) 48vw, 100vw"
-    />
+    <PageImage photo={content.photo} sizes="(min-width: 62rem) 48vw, 100vw" />
   </div>
   <div class="split-copy" data-reveal="right">
-    <p class="tagline">Pse Energo Sys</p>
-    <SplitTitle text="Çdo rrjet fillon me një projekt të saktë" />
-    <p>
-      Një instalim i mirë nis para kabllos së parë. Shqyrtojmë objektin, llogarisim nevojat dhe
-      përgatisim projektin, që puna në terren të ecë sipas planit.
-    </p>
-    <p>Në fund, matjet tregojnë gjendjen reale të rrjetit që merrni në dorëzim.</p>
+    <p class="tagline">{content.tagline}</p>
+    <SplitTitle text={content.title} />
+    {content.paragraphs.map((text) => <p>{text}</p>)}
     <div class="actions">
-      <a class="btn btn-accent" href="/kontakti/">Kërko ofertë</a>
-      <a class="btn btn-outline" href="/projektet/">Shiko projektet</a>
+      <a class="btn btn-accent" href={content.primary.href}>{content.primary.label}</a>
+      <a class="btn btn-outline" href={content.secondary.href}>{content.secondary.label}</a>
     </div>
   </div>
 </section>

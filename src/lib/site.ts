@@ -16,8 +16,6 @@ export type Site = typeof company & {
   clients: string | null;
   /** Only the profiles that have a link. */
   socials: { name: string; icon: IconName; href: string }[];
-  seoTitle: string;
-  seoDescription: string;
 };
 
 export interface Service {
@@ -93,8 +91,6 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
       projectsCompleted: fact('projects_completed'),
       clients: fact('clients'),
       socials: profiles.flatMap(({ href, ...profile }) => (href ? [{ ...profile, href }] : [])),
-      seoTitle: required('seo_title'),
-      seoDescription: required('seo_description'),
     },
     services: (services.results as ServiceRow[]).map((row) => ({
       slug: row.slug,
