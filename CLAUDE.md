@@ -68,7 +68,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 
 - Measurements: 1290 px content, 20 px card radius, 12 px button radius, 60 px buttons, about 120 px between sections
 - Hero (`HeroSlider.astro`): 793 px tall at 1521 px wide, 90/110 px title, stripes at 52°, fade between three slides every 7 s. `--u` is one design pixel and scales the whole composition. It pauses on hover, focus, hidden tab and reduced motion
-- Hero slides use only confirmed services. The figures in `src/assets/cutouts/` were cut from the existing stock photos, so keep their "Foto ilustruese" label
+- Hero slides use only confirmed services. The figures in `src/assets/cutouts/` were cut from the existing stock photos
 - Inner pages open with `PageHeader.astro` (454 px, breadcrumbs, cut-out photo)
 - Header (`Header.astro`): no "Ballina" item, the logo links home. "Shërbimet" is a button that opens the mega menu (hover, click, arrow keys, Escape); on mobile it is an accordion in the drawer. Both lists come from `services`
 - The mega menu is a ruled sheet the full width of the viewport, 70/30, in the client's own colours (set on `.mega`): index numbers, navy titles, a hairline that turns navy on hover, and a pale utility rail. No icons, cards, gradients or glow
@@ -87,7 +87,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 - Never invent facts, clients, projects, reviews, prices, certifications or statistics
 - Unknown facts are `null`, render as `TO_CONFIRM`, and stay out of structured data
 - To confirm: phone, address, hours, prices, project details, photo rights, and the old site's claims (1,200+ objects, 24/7 line, 100% safety)
-- Photos in `src/assets/photos/` come from the old site and look like stock. Never present them as real projects; keep `illustrative: true` so the label shows
+- Photos in `src/assets/photos/` come from the old site and look like stock. Never present them as real projects. The site shows no "Foto ilustruese" label on photos (the user's decision, 22 December 2026), even when `media.illustrative` is set
 - Mock projects have `isExample: true`, which shows a notice that they are types of work. Set it to `false` only for a confirmed project. Mock articles work the same way; keep every notice in Albanian
 - Service pages give general technical guidance only. Prices read "Sipas projektit"; deadlines and warranty read `TO_CONFIRM`
 - Each page needs a unique title, description, one `h1`, canonical and OpenGraph; add JSON-LD only for confirmed facts

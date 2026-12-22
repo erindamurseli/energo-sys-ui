@@ -103,7 +103,6 @@ export interface StoredPage<S extends PageSlug = PageSlug> {
 export interface PagePhoto {
   id: string;
   alt: string;
-  illustrative: boolean;
   transparent: boolean;
   /** Copies prepared with the design: used when they exist, and when the database does not answer. */
   prepared?: StaticImageName;

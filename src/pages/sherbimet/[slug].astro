@@ -66,7 +66,6 @@ const jsonLd = {
         <section>
           <div class="photo main" data-reveal>
             <MediaImage photo={service.photo} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
-            {service.photo.illustrative && <span>Foto ilustruese</span>}
           </div>
           <div data-reveal>
             <SplitTitle text={page.overviewTitle} />
@@ -99,7 +98,6 @@ const jsonLd = {
               {item.photo && (
                 <div class="photo">
                   <MediaImage photo={item.photo} sizes="(min-width: 62rem) 410px, 92vw" />
-                  {item.photo.illustrative && <span>Foto ilustruese</span>}
                 </div>
               )}
               <h3><Icon name={item.icon} size={32} />{item.title}</h3>
@@ -188,17 +186,6 @@ const jsonLd = {
 
   .photo:hover img {
     transform: scale(1.05);
-  }
-
-  .photo span {
-    position: absolute;
-    top: var(--space-4);
-    left: var(--space-4);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-sm);
-    background: rgb(23 23 23 / 0.8);
-    color: var(--white);
-    font-size: var(--text-sm);
   }
 
   .lead {

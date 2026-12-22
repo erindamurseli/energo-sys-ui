@@ -39,7 +39,6 @@ const jsonLd = {
         <div class="container">
           <div class="photo" data-reveal={index % 2 ? 'right' : 'left'}>
             <MediaImage photo={service.photo} sizes="(min-width: 62rem) 610px, 92vw" />
-            {service.photo.illustrative && <span>Foto ilustruese</span>}
           </div>
           <div class="copy" data-reveal={index % 2 ? 'left' : 'right'}>
             <p class="tagline">{service.label}</p>
@@ -101,17 +100,6 @@ const jsonLd = {
 
   .photo:hover img {
     transform: scale(1.06);
-  }
-
-  .photo span {
-    position: absolute;
-    top: var(--space-4);
-    left: var(--space-4);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-sm);
-    background: rgb(23 23 23 / 0.8);
-    color: var(--white);
-    font-size: var(--text-sm);
   }
 
   .text,

@@ -5,8 +5,6 @@ export interface Photo {
   width: number;
   height: number;
   alt: string;
-  /** Stock photo: shows the "Foto ilustruese" label. */
-  illustrative: boolean;
   /** 1200 × 630 copy for link previews. */
   shareImage: string;
 }

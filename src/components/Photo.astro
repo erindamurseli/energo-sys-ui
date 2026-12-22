@@ -13,7 +13,6 @@ const { photo, sizes, loading = 'lazy' } = Astro.props;
 
 <div class="photo">
   <MediaImage photo={photo} sizes={sizes} loading={loading} />
-  {photo.illustrative && <span>Foto ilustruese</span>}
 </div>
 
 <style>
@@ -34,16 +33,5 @@ const { photo, sizes, loading = 'lazy' } = Astro.props;
 
   .photo:hover img {
     transform: scale(1.05);
-  }
-
-  span {
-    position: absolute;
-    top: var(--space-4);
-    left: var(--space-4);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-sm);
-    background: rgb(23 23 23 / 0.8);
-    color: var(--white);
-    font-size: var(--text-sm);
   }
 </style>

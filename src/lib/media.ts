@@ -6,10 +6,9 @@ export interface MediaRow {
   height: number;
   widths: string;
   alt: string;
-  illustrative: number;
 }
 
-export const mediaColumns = 'media.id, media.width, media.height, media.widths, media.alt, media.illustrative';
+export const mediaColumns = 'media.id, media.width, media.height, media.widths, media.alt';
 
 /** Large enough for the widest slot on the site; the 2000 px copy is kept for later use. */
 const MAX_WIDTH = 1400;
@@ -25,7 +24,6 @@ export function toPhoto(row: MediaRow): Photo {
     width: row.width,
     height: row.height,
     alt: row.alt,
-    illustrative: row.illustrative === 1,
     shareImage: url('og.jpg'),
   };
 }

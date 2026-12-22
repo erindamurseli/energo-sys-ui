@@ -84,9 +84,9 @@ export async function getPage<S extends PageSlug>(slug: S, site: Site): Promise<
     const row = stored.media.get(id);
     const prepared = preparedPhotos[id];
     if (row) {
-      return { id, alt: row.alt, illustrative: row.illustrative === 1, transparent: row.transparent === 1, prepared: prepared?.name, file: toPhoto(row) };
+      return { id, alt: row.alt, transparent: row.transparent === 1, prepared: prepared?.name, file: toPhoto(row) };
     }
-    return prepared ? { id, alt: prepared.alt, illustrative: true, transparent: prepared.transparent ?? false, prepared: prepared.name } : null;
+    return prepared ? { id, alt: prepared.alt, transparent: prepared.transparent ?? false, prepared: prepared.name } : null;
   };
 
   const facts: Record<string, string | null> = {

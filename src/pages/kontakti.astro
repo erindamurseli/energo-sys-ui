@@ -83,7 +83,6 @@ const cards = [
       <div class="panel on-dark" id="formulari" data-reveal>
         <div class="photo">
           <PageImage photo={content.photo} sizes="(min-width: 62rem) 560px, 86vw" />
-          {content.photo?.illustrative && <span class="label">Foto ilustruese</span>}
           <dl>
             <div><dt><Icon name="pin" size={20} />Zona</dt><dd>{site.serviceArea}</dd></div>
             <div><dt><Icon name="clock" size={20} />Orari</dt><dd>{site.hours ?? TO_CONFIRM}</dd></div>
@@ -224,16 +223,6 @@ const cards = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  .label {
-    position: absolute;
-    top: var(--space-4);
-    left: var(--space-4);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-sm);
-    background: rgb(23 23 23 / 0.8);
-    font-size: var(--text-sm);
   }
 
   dl {
