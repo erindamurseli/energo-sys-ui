@@ -12,6 +12,7 @@ import PrevNext from '../../components/PrevNext.astro';
 import { company, TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getAllPosts, getReadingMinutes } from '../../lib/blog';
+import { organizationId } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
 
 // Banner photo and contact banner come from the main blog page.
@@ -32,7 +33,7 @@ const jsonLd = {
   articleSection: post.category.name,
   inLanguage: company.lang,
   mainEntityOfPage: url,
-  publisher: { '@type': 'Organization', name: company.name, url: Astro.site?.href },
+  publisher: { '@type': 'Organization', '@id': organizationId(Astro.site!), name: company.name, url: Astro.site?.href },
   ...(post.date && { datePublished: post.date }),
   ...(post.author && { author: { '@type': 'Person', name: post.author } }),
 };

@@ -1,20 +1,23 @@
 ---
 import { Font } from 'astro:assets';
+import JsonLd from '../components/JsonLd.astro';
 import { company } from '../data/site';
+import { defaultShareImage, organization } from '../lib/organization';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
-  /** Path or absolute URL of the share image. */
+  /** Path or absolute URL of the share image, always 1200 × 630. */
   image?: string;
   noindex?: boolean;
   type?: 'website' | 'article';
 }
 
-const { title, description, image, noindex = false, type = 'website' } = Astro.props;
+const { title, description, image = defaultShareImage, noindex = false, type = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = image && new URL(image, Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
+const { site, services } = Astro.locals;
 ---
 
 <!doctype html>
@@ -34,8 +37,12 @@ const ogImage = image && new URL(image, Astro.site).href;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {!noindex && <JsonLd data={organization(site, services, Astro.site!)} />}
     <Font cssVariable="--font-titillium" preload={[{ subset: 'latin', weight: 600 }]} />
     <Font cssVariable="--font-archivo" preload={[{ subset: 'latin' }]} />
     <script is:inline>document.documentElement.classList.add('js');</script>

@@ -1,0 +1,54 @@
+import logo from '../assets/brand/logo-dark.png';
+import shareImage from '../assets/generated/share-home.jpg';
+import { toOpeningHours } from './opening-hours';
+import type { Service, Site } from './site';
+
+/** Used when a page has no photo of its own. Every share image is 1200 × 630. */
+export const defaultShareImage = shareImage.src;
+
+/** How other structured data points to the company. */
+export const organizationId = (base: URL) => new URL('/#organization', base).href;
+
+/** "Rr. Shembull 1, 10000 Prishtinë": the street, then the city. Text without a comma stays whole. */
+function toPostalAddress(address: string) {
+  const parts = address.split(',').map((part) => part.trim()).filter((part) => part && !/^kosov[ëa]$/iu.test(part));
+  // Without a comma, only a plain name such as "Prishtinë" is a city.
+  const last = parts.length > 1 || /^[\p{L}\s]+$/u.test(address) ? (parts.at(-1) ?? '') : '';
+  const [, codeBefore, city, codeAfter] = last.match(/^(\d{5})?\s*(.*?)\s*(\d{5})?$/u) ?? [];
+  const postalCode = codeBefore ?? codeAfter;
+  const street = (city ? parts.slice(0, -1) : parts).join(', ');
+  return {
+    '@type': 'PostalAddress',
+    ...(street && { streetAddress: street }),
+    ...(city && { addressLocality: city }),
+    ...(postalCode && { postalCode }),
+    addressCountry: 'XK',
+  };
+}
+
+/**
+ * The company for search engines, from Cilësimet. Confirmed facts only: an empty fact is left out.
+ * Google needs an address for LocalBusiness, so until there is one the company is an Organization.
+ */
+export function organization(site: Site, services: Service[], base: URL) {
+  const hours = toOpeningHours(site.hours);
+  return {
+    '@context': 'https://schema.org',
+    '@type': site.address ? 'LocalBusiness' : 'Organization',
+    '@id': organizationId(base),
+    name: site.name,
+    url: base.href,
+    logo: new URL(logo.src, base).href,
+    image: new URL(defaultShareImage, base).href,
+    email: site.email,
+    ...(site.phone && { telephone: site.phone }),
+    ...(site.address && { address: toPostalAddress(site.address) }),
+    ...(site.address && hours.length > 0 && { openingHours: hours }),
+    areaServed: { '@type': 'Country', name: 'Kosovë' },
+    ...(site.socials.length > 0 && { sameAs: site.socials.map((profile) => profile.href) }),
+    makesOffer: services.map((service) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: service.title, description: service.description, url: new URL(`/sherbimet/${service.slug}/`, base).href },
+    })),
+  };
+}

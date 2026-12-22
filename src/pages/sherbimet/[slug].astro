@@ -13,6 +13,7 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
 import { TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { organizationId } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
 import { getServicePage } from '../../lib/site';
 
@@ -43,7 +44,7 @@ const jsonLd = {
   url,
   image: new URL(service.photo.shareImage, Astro.site).href,
   areaServed: { '@type': 'Place', name: 'Kosovë' },
-  provider: { '@type': 'Organization', name: site.name, url: Astro.site?.href, email: site.email },
+  provider: { '@type': 'Organization', '@id': organizationId(Astro.site!), name: site.name, url: Astro.site?.href, email: site.email },
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: page.scopeTitle,

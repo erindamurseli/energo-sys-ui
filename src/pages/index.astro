@@ -1,6 +1,4 @@
 ---
-import logo from '../assets/brand/logo-dark.png';
-import shareImage from '../assets/generated/share-home.jpg';
 import AboutSection from '../components/AboutSection.astro';
 import BlogCard from '../components/BlogCard.astro';
 import CTABanner from '../components/CTABanner.astro';
@@ -9,7 +7,6 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import HeroSlider from '../components/HeroSlider.astro';
 import Icon from '../components/Icon.astro';
-import JsonLd from '../components/JsonLd.astro';
 import ProcessSection from '../components/ProcessSection.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -30,28 +27,9 @@ const posts = allPosts.slice(0, 3);
 
 /** First item comes from the left, last from the right, the rest rise. */
 const side = (index: number, total: number) => (index === 0 ? 'left' : index === total - 1 ? 'right' : 'up');
-
-// Confirmed facts only: phone and address appear once they are filled in.
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: site.name,
-  url: Astro.site?.href,
-  logo: new URL(logo.src, Astro.site).href,
-  email: site.email,
-  ...(site.phone && { telephone: site.phone }),
-  ...(site.address && { address: site.address }),
-  areaServed: { '@type': 'Place', name: 'Kosovë' },
-  ...(site.socials.length > 0 && { sameAs: site.socials.map((profile) => profile.href) }),
-  makesOffer: services.map((service) => ({
-    '@type': 'Offer',
-    itemOffered: { '@type': 'Service', name: service.title, description: service.description },
-  })),
-};
 ---
 
-<BaseLayout title={page.seoTitle} description={page.seoDescription} image={shareImage.src}>
-  <JsonLd slot="head" data={jsonLd} />
+<BaseLayout title={page.seoTitle} description={page.seoDescription}>
   <Header slot="header" />
 
   <HeroSlider content={hero} />
