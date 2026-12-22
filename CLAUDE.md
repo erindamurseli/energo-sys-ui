@@ -104,7 +104,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 - [ ] **2: database and admin panel** (Cloudflare D1, photos in R2)
   - [x] Step 1: local D1 tables and import of the mock data
   - [x] Step 2: Cloudflare adapter; every page reads D1 on request
-  - [x] Step 3: admin panel in Albanian, in its own project `../energo-sys-admin` (own Worker, behind Cloudflare Access)
+  - [x] Step 3: admin panel in Albanian, in its own project `../energo-sys-admin` (own Worker, with its own email and password login)
   - [x] Step 4: contact form saves to `quote_requests`, with spam protection
   - [ ] Step 5: online database (EU) and storage, then deploy
 
