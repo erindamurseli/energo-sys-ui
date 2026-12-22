@@ -1,15 +1,15 @@
 import type { ImageMetadata } from 'astro';
-import type { IconName } from '../components/icons';
-import instalimeNdertim from '../assets/photos/instalime-ndertim.webp';
-import inxhinierPlane from '../assets/photos/inxhinier-plane.webp';
-import kabllimPaneli from '../assets/photos/kabllim-paneli.webp';
-import kameraSigurie from '../assets/photos/kamera-sigurie.webp';
-import kuadroIndustriale from '../assets/photos/kuadro-industriale.webp';
-import matjeMultimeter from '../assets/photos/matje-multimeter.webp';
-import ndricimDekorativ from '../assets/photos/ndricim-dekorativ.webp';
-import projektimVizatime from '../assets/photos/projektim-vizatime.webp';
-import smartHomeShtepi from '../assets/photos/smart-home-shtepi.webp';
-import smartHomeTelefon from '../assets/photos/smart-home-telefon.webp';
+import type { IconName } from '../../src/components/icons';
+import instalimeNdertim from '../../src/assets/photos/instalime-ndertim.webp';
+import inxhinierPlane from '../../src/assets/photos/inxhinier-plane.webp';
+import kabllimPaneli from '../../src/assets/photos/kabllim-paneli.webp';
+import kameraSigurie from '../../src/assets/photos/kamera-sigurie.webp';
+import kuadroIndustriale from '../../src/assets/photos/kuadro-industriale.webp';
+import matjeMultimeter from '../../src/assets/photos/matje-multimeter.webp';
+import ndricimDekorativ from '../../src/assets/photos/ndricim-dekorativ.webp';
+import projektimVizatime from '../../src/assets/photos/projektim-vizatime.webp';
+import smartHomeShtepi from '../../src/assets/photos/smart-home-shtepi.webp';
+import smartHomeTelefon from '../../src/assets/photos/smart-home-telefon.webp';
 
 interface Photo {
   src: ImageMetadata;

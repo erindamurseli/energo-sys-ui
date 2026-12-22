@@ -1,30 +1,23 @@
 ---
-import { getImage } from 'astro:assets';
 import ArticleBody from '../../components/ArticleBody.astro';
 import BlogSidebar from '../../components/BlogSidebar.astro';
 import CTABanner from '../../components/CTABanner.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
 import Icon from '../../components/Icon.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Photo from '../../components/Photo.astro';
 import PrevNext from '../../components/PrevNext.astro';
-import { site, TO_CONFIRM } from '../../data/site';
+import { company, TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, getAllPosts, getPostBySlug, getReadingMinutes } from '../../lib/blog';
+import { formatDate, getAllPosts, getReadingMinutes } from '../../lib/blog';
 
-/** Builds one static page per article. See `src/pages/projektet/[slug].astro` for on-request rendering. */
-export async function getStaticPaths() {
-  return (await getAllPosts()).map((post) => ({ params: { slug: post.slug } }));
-}
+const posts = await getAllPosts();
+const post = posts.find((item) => item.slug === Astro.params.slug);
+if (!post) return Astro.rewrite('/404/');
 
-const post = await getPostBySlug(Astro.params.slug);
-if (!post) return new Response(null, { status: 404 });
-
-const all = await getAllPosts();
-const { src } = post.cover;
-const image =
-  typeof src === 'string' ? src : (await getImage({ src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
+const description = post.seoDescription ?? post.description;
 
 // Date and author join the structured data only once they are confirmed.
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -32,19 +25,19 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: post.title,
-  description: post.description,
-  image: new URL(image, Astro.site).href,
+  description,
+  image: new URL(post.cover.shareImage, Astro.site).href,
   articleSection: post.category.name,
-  inLanguage: site.lang,
+  inLanguage: company.lang,
   mainEntityOfPage: url,
-  publisher: { '@type': 'Organization', name: site.name, url: Astro.site?.href },
+  publisher: { '@type': 'Organization', name: company.name, url: Astro.site?.href },
   ...(post.date && { datePublished: post.date }),
   ...(post.author && { author: { '@type': 'Person', name: post.author } }),
 };
 ---
 
-<BaseLayout title={`${post.title} | ${site.name}`} description={post.description} image={image} type="article">
-  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+<BaseLayout title={post.seoTitle ?? `${post.title} | ${company.name}`} description={description} image={post.cover.shareImage} type="article">
+  <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
   <PageHeader title={post.title} tagline={post.category.name} parent={{ label: 'Blog', href: '/blog/' }} />
 
@@ -69,10 +62,10 @@ const jsonLd = {
         <p class="lead" data-reveal>{post.description}</p>
         <ArticleBody blocks={post.body} />
       </article>
-      <BlogSidebar post={post} />
+      <BlogSidebar post={post} posts={posts} />
     </div>
     <PrevNext
-      items={all.map((item) => ({ title: item.title, href: `/blog/${item.slug}/` }))}
+      items={posts.map((item) => ({ title: item.title, href: `/blog/${item.slug}/` }))}
       current={Astro.url.pathname}
       label="Artikuj të tjerë"
       previousLabel="Artikulli i mëparshëm"

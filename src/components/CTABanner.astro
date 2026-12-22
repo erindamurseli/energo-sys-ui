@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
-import photo from '../assets/photos/instalim-kuadro.webp';
-import { site, TO_CONFIRM } from '../data/site';
+import { TO_CONFIRM } from '../data/site';
 import Icon from './Icon.astro';
 import SplitTitle from './SplitTitle.astro';
+import StaticImage from './StaticImage.astro';
 
 interface Props {
   title?: string;
@@ -11,6 +10,7 @@ interface Props {
 }
 
 const { title = 'Keni një projekt elektrik?', href = '/kontakti/' } = Astro.props;
+const { site } = Astro.locals;
 ---
 
 <section>
@@ -39,7 +39,7 @@ const { title = 'Keni një projekt elektrik?', href = '/kontakti/' } = Astro.pro
         </div>
       </div>
       <div class="photo" data-reveal="right">
-        <Image src={photo} alt="Elektricist me plan në dorë përballë një kuadri elektrik" widths={[480, 800, 1200]} sizes="(min-width: 62rem) 620px, 92vw" />
+        <StaticImage name="cta-electrician" alt="Elektricist me plan në dorë përballë një kuadri elektrik" sizes="(min-width: 62rem) 620px, 92vw" />
       </div>
     </div>
   </div>

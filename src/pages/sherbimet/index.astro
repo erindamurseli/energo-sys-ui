@@ -1,27 +1,17 @@
 ---
-import { Image } from 'astro:assets';
-import planning from '../../assets/photos/projektim-vizatime.webp';
-import installation from '../../assets/photos/kuadro-industriale.webp';
-import smartHome from '../../assets/photos/smart-home-telefon.webp';
-import security from '../../assets/photos/kamera-sigurie.webp';
 import CTABanner from '../../components/CTABanner.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
 import Icon from '../../components/Icon.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import MediaImage from '../../components/MediaImage.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ServiceGrid from '../../components/ServiceGrid.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
-import { services } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-/** Same order as `services`. */
-const photos = [
-  { src: planning, alt: 'Inxhinier me helmetë duke punuar mbi vizatime teknike' },
-  { src: installation, alt: 'Siguresa dhe komponentë në një kuadër elektrik industrial' },
-  { src: smartHome, alt: 'Telefon me aplikacion për kontrollin e shtëpisë inteligjente' },
-  { src: security, alt: 'Kamera sigurie e montuar në ambient të jashtëm' },
-];
+const { services } = Astro.locals;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -39,7 +29,7 @@ const jsonLd = {
   title="Shërbimet | Projektime, instalime elektrike dhe Smart Home"
   description="Shërbimet e Energo Sys: projektime dhe matje elektrike, instalime civile e industriale, Smart Home dhe sisteme sigurie. Kërkoni ofertë sipas projektit."
 >
-  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
   <PageHeader title="Shërbimet" />
   <div class="intro"><ServiceGrid /></div>
@@ -49,8 +39,8 @@ const jsonLd = {
       <section id={service.slug}>
         <div class="container">
           <div class="photo" data-reveal={index % 2 ? 'right' : 'left'}>
-            <Image src={photos[index].src} alt={photos[index].alt} widths={[480, 800, 1200]} sizes="(min-width: 62rem) 610px, 92vw" />
-            <span>Foto ilustruese</span>
+            <MediaImage photo={service.photo} sizes="(min-width: 62rem) 610px, 92vw" />
+            {service.photo.illustrative && <span>Foto ilustruese</span>}
           </div>
           <div class="copy" data-reveal={index % 2 ? 'left' : 'right'}>
             <p class="tagline">{service.label}</p>

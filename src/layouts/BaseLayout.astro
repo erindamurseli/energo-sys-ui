@@ -1,6 +1,6 @@
 ---
 import { Font } from 'astro:assets';
-import { site } from '../data/site';
+import { company } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
@@ -18,7 +18,7 @@ const ogImage = image && new URL(image, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang={site.lang}>
+<html lang={company.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,8 +29,8 @@ const ogImage = image && new URL(image, Astro.site).href;
     <meta name="theme-color" content="#171717" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content={type} />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:locale" content={site.locale} />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:locale" content={company.locale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

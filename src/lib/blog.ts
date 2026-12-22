@@ -1,43 +1,82 @@
-import { posts } from '../data/blog';
-import type { BlogCategory, BlogPost } from '../types/blog';
+import { env } from 'cloudflare:workers';
+import type { ArticleBlock, BlogCategory, BlogPost } from '../types/blog';
+import { isPhoto, mediaColumns, photoFinder, type MediaRow } from './media';
 
 /**
- * The only place that knows where articles come from. Pages call these functions and
- * already await them, so moving to an API or database changes this file alone.
- *
- * TO SWITCH TO AN API, replace the body of `loadPosts`, for example:
- *
- *   const response = await fetch(`${import.meta.env.BLOG_API_URL}/posts`);
- *   if (!response.ok) throw new Error(`Blog API answered ${response.status}`);
- *   const rows: ApiPost[] = await response.json();
- *   return rows.map(toPost); // map each row to the `BlogPost` type
- *
- * Keep keys and tokens in `.env` / `.dev.vars`, never here.
- * With the current static output, new articles appear after the next build.
+ * The only place that knows where articles come from: the D1 database that the admin panel
+ * edits. Drafts and trashed articles never leave this file.
  */
-async function loadPosts(): Promise<BlogPost[]> {
-  return posts;
+const published = "posts.status = 'published' AND posts.deleted_at IS NULL";
+
+interface PostRow {
+  slug: string;
+  title: string;
+  category_slug: string;
+  category_name: string;
+  category_description: string;
+  service_slug: string;
+  summary: string;
+  description: string;
+  is_example: number;
+  published_on: string | null;
+  author: string | null;
+  cover_media_id: string;
+  body: string;
+  seo_title: string | null;
+  seo_description: string | null;
 }
 
-/** Every article, newest first. The source must return them in that order. */
+type StoredBlock = Exclude<ArticleBlock, { type: 'photos' }> | { type: 'photos'; photos: string[] };
+
+/** Every published article, newest first; articles without a date come last. */
 export async function getAllPosts(): Promise<BlogPost[]> {
-  return loadPosts();
+  const [posts, media] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT posts.*, categories.slug AS category_slug, categories.name AS category_name,
+              categories.description AS category_description
+       FROM posts JOIN categories ON categories.id = posts.category_id
+       WHERE ${published} ORDER BY posts.published_on DESC, posts.sort_order, posts.id`,
+    ),
+    env.DB.prepare(
+      `SELECT ${mediaColumns} FROM media WHERE id IN (
+         SELECT cover_media_id FROM posts WHERE ${published}
+         UNION SELECT photo.value FROM posts, json_each(posts.body) AS block, json_each(block.value, '$.photos') AS photo
+         WHERE ${published})`,
+    ),
+  ]);
+  const findPhoto = photoFinder(media.results as MediaRow[]);
+  return (posts.results as unknown as PostRow[]).map((row) => ({
+    slug: row.slug,
+    title: row.title,
+    category: { slug: row.category_slug, name: row.category_name, description: row.category_description },
+    serviceSlug: row.service_slug,
+    summary: row.summary,
+    description: row.description,
+    isExample: row.is_example === 1,
+    date: row.published_on,
+    author: row.author,
+    cover: findPhoto(row.cover_media_id)!, // guaranteed by a foreign key
+    body: (JSON.parse(row.body) as StoredBlock[]).map((block) =>
+      block.type === 'photos' ? { type: 'photos', photos: block.photos.map(findPhoto).filter(isPhoto) } : block,
+    ),
+    seoTitle: row.seo_title,
+    seoDescription: row.seo_description,
+  }));
 }
 
-/** API version: fetch `/posts/${slug}` and return `undefined` on a 404. */
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
-  return (await loadPosts()).find((post) => post.slug === slug);
+  return (await getAllPosts()).find((post) => post.slug === slug);
 }
 
-/** `category` is the category slug. API version: fetch `/posts?category=…`. */
+/** `category` is the category slug. */
 export async function getPostsByCategory(category: string): Promise<BlogPost[]> {
-  return (await loadPosts()).filter((post) => post.category.slug === category);
+  return (await getAllPosts()).filter((post) => post.category.slug === category);
 }
 
-/** Categories that have articles, with their counts. API version: fetch `/categories`. */
-export async function getCategories(): Promise<(BlogCategory & { count: number })[]> {
+/** The categories of these articles, with their counts. */
+export function getCategories(posts: BlogPost[]): (BlogCategory & { count: number })[] {
   const found = new Map<string, BlogCategory & { count: number }>();
-  for (const { category } of await loadPosts()) {
+  for (const { category } of posts) {
     found.set(category.slug, { ...category, count: (found.get(category.slug)?.count ?? 0) + 1 });
   }
   return [...found.values()];
@@ -52,7 +91,13 @@ export function getReadingMinutes(post: BlogPost): number {
   return Math.max(1, Math.round(text.join(' ').split(/\s+/).length / 200));
 }
 
-/** For example `15 janar 2027`. */
+const months = [
+  'janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor',
+  'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor',
+];
+
+/** `2027-01-15` as `15 janar 2027`. Written out because Workers have no Albanian locale. */
 export function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString('sq', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const [year, month, day] = date.split('-').map(Number);
+  return `${day} ${months[month - 1]} ${year}`;
 }

@@ -1,20 +1,22 @@
 ---
-import { getAllPosts, getCategories } from '../lib/blog';
+import { getCategories } from '../lib/blog';
 import type { BlogPost } from '../types/blog';
 import BlogCard from './BlogCard.astro';
 import SplitTitle from './SplitTitle.astro';
 
 interface Props {
   title: string;
+  /** Every published article; `active` picks the ones to show. */
   posts: BlogPost[];
   /** Slug of the open category; none on the main blog page. */
   active?: string;
 }
 
-const { title, posts, active } = Astro.props;
+const { title, posts: all, active } = Astro.props;
+const posts = active ? all.filter((post) => post.category.slug === active) : all;
 const filters = [
-  { name: 'Të gjitha', href: '/blog/', slug: undefined, count: (await getAllPosts()).length },
-  ...(await getCategories()).map((category) => ({ ...category, href: `/blog/kategoria/${category.slug}/` })),
+  { name: 'Të gjitha', href: '/blog/', slug: undefined, count: all.length },
+  ...getCategories(all).map((category) => ({ ...category, href: `/blog/kategoria/${category.slug}/` })),
 ];
 ---
 

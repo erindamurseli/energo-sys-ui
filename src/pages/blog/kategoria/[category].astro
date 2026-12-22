@@ -5,15 +5,12 @@ import Footer from '../../../components/Footer.astro';
 import Header from '../../../components/Header.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getCategories, getPostsByCategory } from '../../../lib/blog';
+import { getAllPosts } from '../../../lib/blog';
 
-export async function getStaticPaths() {
-  return (await getCategories()).map((category) => ({ params: { category: category.slug } }));
-}
-
-const posts = await getPostsByCategory(Astro.params.category);
-const category = posts[0]?.category;
-if (!category) return new Response(null, { status: 404 });
+// A category without published articles has no page.
+const posts = await getAllPosts();
+const category = posts.find((post) => post.category.slug === Astro.params.category)?.category;
+if (!category) return Astro.rewrite('/404/');
 ---
 
 <BaseLayout title={`${category.name}: këshilla | Blog, Energo Sys`} description={category.description}>

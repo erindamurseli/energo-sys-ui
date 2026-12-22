@@ -1,19 +1,19 @@
 import type { ImageMetadata } from 'astro';
-import type { Photo } from '../types/photo';
-import instalimeNdertim from '../assets/photos/instalime-ndertim.webp';
-import inxhinierPlane from '../assets/photos/inxhinier-plane.webp';
-import kabllimPaneli from '../assets/photos/kabllim-paneli.webp';
-import kablloTeNgaterruara from '../assets/photos/kabllo-te-ngaterruara.webp';
-import kameraSigurie from '../assets/photos/kamera-sigurie.webp';
-import kuadroIndustriale from '../assets/photos/kuadro-industriale.webp';
-import matjeMultimeter from '../assets/photos/matje-multimeter.webp';
-import ndricimDekorativ from '../assets/photos/ndricim-dekorativ.webp';
-import ndricimTavani from '../assets/photos/ndricim-tavani.webp';
-import projektimVizatime from '../assets/photos/projektim-vizatime.webp';
-import smartHomeShtepi from '../assets/photos/smart-home-shtepi.webp';
-import smartHomeTelefon from '../assets/photos/smart-home-telefon.webp';
+import type { MockPhoto } from './types';
+import instalimeNdertim from '../../src/assets/photos/instalime-ndertim.webp';
+import inxhinierPlane from '../../src/assets/photos/inxhinier-plane.webp';
+import kabllimPaneli from '../../src/assets/photos/kabllim-paneli.webp';
+import kablloTeNgaterruara from '../../src/assets/photos/kabllo-te-ngaterruara.webp';
+import kameraSigurie from '../../src/assets/photos/kamera-sigurie.webp';
+import kuadroIndustriale from '../../src/assets/photos/kuadro-industriale.webp';
+import matjeMultimeter from '../../src/assets/photos/matje-multimeter.webp';
+import ndricimDekorativ from '../../src/assets/photos/ndricim-dekorativ.webp';
+import ndricimTavani from '../../src/assets/photos/ndricim-tavani.webp';
+import projektimVizatime from '../../src/assets/photos/projektim-vizatime.webp';
+import smartHomeShtepi from '../../src/assets/photos/smart-home-shtepi.webp';
+import smartHomeTelefon from '../../src/assets/photos/smart-home-telefon.webp';
 
-const stock = (src: ImageMetadata, alt: string): Photo => ({ src, alt, illustrative: true });
+const stock = (src: ImageMetadata, alt: string): MockPhoto => ({ src, alt, illustrative: true });
 
 /** Stock photos from the old site. Every one shows the "Foto ilustruese" label. */
 export const photos = {

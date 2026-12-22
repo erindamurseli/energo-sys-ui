@@ -1,37 +1,81 @@
-import { projects } from '../data/projects';
+import { env } from 'cloudflare:workers';
 import type { Project } from '../types/project';
+import { isPhoto, mediaColumns, photoFinder, type MediaRow } from './media';
 
 /**
- * The only place that knows where projects come from. Pages call these functions and
- * already await them, so moving to an API or database changes this file alone.
- *
- * TO SWITCH TO AN API, replace the body of `loadProjects`, for example:
- *
- *   const response = await fetch(`${import.meta.env.PROJECTS_API_URL}/projects`);
- *   if (!response.ok) throw new Error(`Projects API answered ${response.status}`);
- *   const rows: ApiProject[] = await response.json();
- *   return rows.map(toProject); // map each row to the `Project` type
- *
- * Keep keys and tokens in `.env` / `.dev.vars`, never here.
- *
- * With the current static output, new projects appear after the next build. To show them
- * without a build, see the note in `src/pages/projektet/[slug].astro`.
+ * The only place that knows where projects come from: the D1 database that the admin panel
+ * edits. Drafts and trashed projects never leave this file.
  */
-async function loadProjects(): Promise<Project[]> {
-  return projects;
+const published = "projects.status = 'published' AND projects.deleted_at IS NULL";
+
+interface ProjectRow {
+  slug: string;
+  title: string;
+  category: string;
+  service_slug: string;
+  summary: string;
+  is_example: number;
+  client: string | null;
+  location: string | null;
+  year: string | null;
+  cover_media_id: string;
+  overview: string;
+  challenge: string;
+  solution: string;
+  steps: string;
+  specs: string;
+  gallery: string;
+  seo_title: string | null;
+  seo_description: string | null;
 }
 
-/** Every project, in display order. */
+/** Every published project, in the order set in the admin panel. */
 export async function getAllProjects(): Promise<Project[]> {
-  return loadProjects();
+  const [projects, media] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT projects.*, categories.name AS category FROM projects
+       JOIN categories ON categories.id = projects.category_id
+       WHERE ${published} ORDER BY projects.sort_order, projects.id`,
+    ),
+    env.DB.prepare(
+      `SELECT ${mediaColumns} FROM media WHERE id IN (
+         SELECT cover_media_id FROM projects WHERE ${published}
+         UNION SELECT challenge ->> '$.photo' FROM projects WHERE ${published}
+         UNION SELECT solution ->> '$.photo' FROM projects WHERE ${published}
+         UNION SELECT photo.value FROM projects, json_each(projects.gallery) AS photo WHERE ${published})`,
+    ),
+  ]);
+  const findPhoto = photoFinder(media.results as MediaRow[]);
+  return (projects.results as unknown as ProjectRow[]).map((row) => {
+    const challenge = JSON.parse(row.challenge);
+    const solution = JSON.parse(row.solution);
+    return {
+      slug: row.slug,
+      title: row.title,
+      category: row.category,
+      serviceSlug: row.service_slug,
+      summary: row.summary,
+      isExample: row.is_example === 1,
+      client: row.client,
+      location: row.location,
+      year: row.year,
+      cover: findPhoto(row.cover_media_id)!, // guaranteed by a foreign key
+      overview: JSON.parse(row.overview),
+      challenge: { ...challenge, photo: findPhoto(challenge.photo) },
+      solution: { ...solution, photo: findPhoto(solution.photo) },
+      steps: JSON.parse(row.steps),
+      specs: JSON.parse(row.specs),
+      gallery: (JSON.parse(row.gallery) as string[]).map(findPhoto).filter(isPhoto),
+      seoTitle: row.seo_title,
+      seoDescription: row.seo_description,
+    };
+  });
 }
 
-/** API version: fetch `/projects/${slug}` and return `undefined` on a 404. */
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
-  return (await loadProjects()).find((project) => project.slug === slug);
+  return (await getAllProjects()).find((project) => project.slug === slug);
 }
 
-/** API version: fetch `/projects?category=…`. */
 export async function getProjectsByCategory(category: string): Promise<Project[]> {
-  return (await loadProjects()).filter((project) => project.category === category);
+  return (await getAllProjects()).filter((project) => project.category === category);
 }

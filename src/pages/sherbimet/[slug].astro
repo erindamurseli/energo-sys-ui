@@ -1,29 +1,26 @@
 ---
-import { getImage, Image } from 'astro:assets';
 import CTABanner from '../../components/CTABanner.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
 import Icon from '../../components/Icon.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import MediaImage from '../../components/MediaImage.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ProcessSection from '../../components/ProcessSection.astro';
 import QuoteBox from '../../components/QuoteBox.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
-import { servicePages } from '../../data/service-pages';
-import { services, site, TO_CONFIRM } from '../../data/site';
+import { TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getServicePage } from '../../lib/site';
 
-export function getStaticPaths() {
-  return services.map((service) => ({
-    params: { slug: service.slug },
-    props: { service, page: servicePages[service.slug] },
-  }));
-}
+const { services, site } = Astro.locals;
+const service = services.find((item) => item.slug === Astro.params.slug);
+const page = service && (await getServicePage(service.slug));
+if (!service || !page) return Astro.rewrite('/404/');
 
-const { service, page } = Astro.props;
 const quote = `/kontakti/?sherbimi=${service.slug}`;
-const image = await getImage({ src: page.photo.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 
 const terms = [
   { label: 'Çmimi', value: 'Sipas projektit' },
@@ -41,7 +38,7 @@ const jsonLd = {
   serviceType: service.title,
   description: page.metaDescription,
   url,
-  image: new URL(image.src, Astro.site).href,
+  image: new URL(service.photo.shareImage, Astro.site).href,
   areaServed: { '@type': 'Place', name: 'Kosovë' },
   provider: { '@type': 'Organization', name: site.name, url: Astro.site?.href, email: site.email },
   hasOfferCatalog: {
@@ -55,8 +52,8 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={page.metaTitle} description={page.metaDescription} image={image.src}>
-  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+<BaseLayout title={page.metaTitle} description={page.metaDescription} image={service.photo.shareImage}>
+  <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
   <PageHeader title={service.title} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} />
 
@@ -65,8 +62,8 @@ const jsonLd = {
       <div class="content">
         <section>
           <div class="photo main" data-reveal>
-            <Image src={page.photo.src} alt={page.photo.alt} widths={[480, 850, 1400]} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
-            <span>Foto ilustruese</span>
+            <MediaImage photo={service.photo} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
+            {service.photo.illustrative && <span>Foto ilustruese</span>}
           </div>
           <div data-reveal>
             <SplitTitle text={page.overviewTitle} />
@@ -96,10 +93,12 @@ const jsonLd = {
         <section class="highlights" aria-label="Si punojmë në terren">
           {page.highlights.map((item, index) => (
             <article data-reveal={index ? 'right' : 'left'}>
-              <div class="photo">
-                <Image src={item.photo.src} alt={item.photo.alt} widths={[400, 640, 900]} sizes="(min-width: 62rem) 410px, 92vw" />
-                <span>Foto ilustruese</span>
-              </div>
+              {item.photo && (
+                <div class="photo">
+                  <MediaImage photo={item.photo} sizes="(min-width: 62rem) 410px, 92vw" />
+                  {item.photo.illustrative && <span>Foto ilustruese</span>}
+                </div>
+              )}
               <h3><Icon name={item.icon} size={32} />{item.title}</h3>
               <p class="text">{item.text}</p>
             </article>

@@ -1,0 +1,27 @@
+---
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={`Faqja nuk u gjet | ${Astro.locals.site.name}`} description="Faqja që kërkuat nuk ekziston ose është zhvendosur." noindex>
+  <Header slot="header" />
+  <PageHeader title="Faqja nuk u gjet" />
+  <section class="section">
+    <div class="container">
+      <p>Faqja që kërkuat nuk ekziston ose është zhvendosur.</p>
+      <p><a class="btn btn-primary" href="/">Kthehu në ballinë</a></p>
+    </div>
+  </section>
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .container {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-6);
+    text-align: center;
+  }
+</style>

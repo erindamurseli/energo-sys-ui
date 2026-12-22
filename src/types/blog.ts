@@ -17,8 +17,8 @@ export type ArticleBlock =
   | { type: 'photos'; photos: Photo[] };
 
 /**
- * One article, as the pages need it. An API or database row must be mapped to this shape
- * in `src/lib/blog.ts`; no page or component reads any other source.
+ * One article, as the pages need it. Database rows are mapped to this shape in
+ * `src/lib/blog.ts`; no page or component reads any other source.
  * `null` means not confirmed and renders as "Për t’u konfirmuar".
  */
 export interface BlogPost {
@@ -26,7 +26,7 @@ export interface BlogPost {
   slug: string;
   title: string;
   category: BlogCategory;
-  /** Slug from `services` in `src/data/site.ts`; preselects the quote form. */
+  /** Slug from the services list; preselects the quote form. */
   serviceSlug: string;
   /** One line for the card. */
   summary: string;
@@ -39,4 +39,7 @@ export interface BlogPost {
   author: string | null;
   cover: Photo;
   body: ArticleBlock[];
+  /** Overrides for search engines; `null` uses the title and the text above. */
+  seoTitle: string | null;
+  seoDescription: string | null;
 }

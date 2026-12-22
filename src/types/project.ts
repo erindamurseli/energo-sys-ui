@@ -1,8 +1,8 @@
 import type { Photo } from './photo';
 
 /**
- * One project, as the pages need it. An API or database row must be mapped to this shape
- * in `src/lib/projects.ts`; no page or component reads any other source.
+ * One project, as the pages need it. Database rows are mapped to this shape in
+ * `src/lib/projects.ts`; no page or component reads any other source.
  * `null` means not confirmed and renders as "Për t’u konfirmuar".
  */
 export interface Project {
@@ -10,7 +10,7 @@ export interface Project {
   slug: string;
   title: string;
   category: string;
-  /** Slug from `services` in `src/data/site.ts`; preselects the quote form. */
+  /** Slug from the services list; preselects the quote form. */
   serviceSlug: string;
   /** One or two sentences, 120–155 characters. Also the meta description. */
   summary: string;
@@ -26,4 +26,7 @@ export interface Project {
   steps: { title: string; text: string }[];
   specs: { label: string; value: string | null }[];
   gallery: Photo[];
+  /** Overrides for search engines; `null` uses the title and the text above. */
+  seoTitle: string | null;
+  seoDescription: string | null;
 }

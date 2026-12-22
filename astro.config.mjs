@@ -1,9 +1,19 @@
+import cloudflare from '@astrojs/cloudflare';
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
   site: 'https://energo-sys.com',
   trailingSlash: 'always',
-  output: 'static',
+  // Pages read the database on every request, so edits show without a new build.
+  output: 'server',
+  adapter: cloudflare({
+    // Every image is already resized: see src/data/static-images.ts and src/lib/media.ts.
+    imageService: 'passthrough',
+    // Shared with ../energo-sys-admin. LOCAL_STATE points tests at a copy of the data.
+    persistState: { path: process.env.LOCAL_STATE ?? './db/.wrangler/state' },
+    inspectorPort: false,
+  }),
+  session: false,
   fonts: [
     {
       provider: fontProviders.fontsource(),

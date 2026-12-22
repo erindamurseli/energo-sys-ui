@@ -1,5 +1,5 @@
 ---
-import { site, TO_CONFIRM } from '../data/site';
+import { TO_CONFIRM } from '../data/site';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { href, terms = [] } = Astro.props;
+const { site } = Astro.locals;
 
 const contacts = [
   { icon: 'phone', label: 'Telefoni', value: site.phone },

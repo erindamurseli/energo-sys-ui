@@ -1,5 +1,5 @@
 ---
-import { faqs } from '../data/site';
+import { getFaqs } from '../data/site';
 import SplitTitle from './SplitTitle.astro';
 
 interface Props {
@@ -8,7 +8,11 @@ interface Props {
   href?: string;
 }
 
-const { title = 'Çfarë duhet të dini para se të nisni punën', items = faqs, href = '/kontakti/' } = Astro.props;
+const {
+  title = 'Çfarë duhet të dini para se të nisni punën',
+  items = getFaqs(Astro.locals.site.emergency),
+  href = '/kontakti/',
+} = Astro.props;
 ---
 
 <section class="faq">

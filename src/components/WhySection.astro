@@ -1,16 +1,22 @@
 ---
-import { Image } from 'astro:assets';
-import splitPhoto from '../assets/photos/inxhinier-plane.webp';
-import { stats, TO_CONFIRM } from '../data/site';
+import { TO_CONFIRM } from '../data/site';
 import SplitTitle from './SplitTitle.astro';
+import StaticImage from './StaticImage.astro';
+
+const { services, site } = Astro.locals;
+const stats = [
+  { label: 'Fusha shërbimi', value: String(services.length) },
+  { label: 'Vite përvojë', value: site.yearsExperience },
+  { label: 'Projekte të realizuara', value: site.projectsCompleted },
+  { label: 'Klientë', value: site.clients },
+];
 ---
 
 <section class="split">
   <div class="split-photo" data-reveal="left">
-    <Image
-      src={splitPhoto}
+    <StaticImage
+      name="why-plan"
       alt="Inxhinier me helmetë duke shqyrtuar planin elektrik në objekt"
-      widths={[640, 1000, 1400]}
       sizes="(min-width: 62rem) 48vw, 100vw"
     />
   </div>

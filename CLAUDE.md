@@ -2,11 +2,11 @@
 
 Public website for Energo Sys, an electrical engineering company in Kosovo. All visitor-facing copy is in Albanian (`lang="sq"`).
 
-**Current scope is UI/UX only.** `/admin`, a backend, a database and authentication are deferred until the client approves the UI/UX. Do not scaffold or stub them.
+**Current phase:** database and admin panel, see Phases. The panel is its own project, `../energo-sys-admin`; never build `/admin` here.
 
 ## Stack
 
-- Astro 7, static output, TypeScript strict
+- Astro 7, rendered on request by the Cloudflare adapter; TypeScript strict
 - Plain CSS with custom properties; no Tailwind or UI framework
 - Titillium Web (headings) and Archivo (body) through Astro's Fonts API (downloaded at build, self-hosted)
 - Links between pages end with a slash (`trailingSlash: 'always'`)
@@ -16,25 +16,31 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 
 - `npm run dev`: local server
 - `npm run check`: Astro and TypeScript diagnostics
-- `npm run build`: production build to `dist/`
+- `npm run build`: production build to `.cloudflare/output/`
 - `npm run preview`: serve the build
-- `npm run deploy`: check, build and deploy to the Worker `energo-sys` (only when asked)
+- `npm run db:migrate`, then `npm run db:seed`: create and fill the local database (`db/.wrangler/`, not in Git)
+- `npm run images`: prepare the design photos listed in `src/data/static-images.ts`
+- `npm run deploy`: check, build and deploy to the Worker `energo-sys` (only when asked). It uses the `cf` tool, which has its own login
 
 ## Structure
 
 - `src/pages/`: routes
 - `src/layouts/BaseLayout.astro`: document shell, SEO and OpenGraph tags, `header` / `footer` / `head` slots
 - `src/components/`: reusable components and shared page sections (`*Section.astro`, `ProjectGrid`, `ServiceGrid`); icons live in `icons.ts` and render through `Icon.astro`
-- `src/data/site.ts`: company facts and the service list; never hardcode these in pages
+- `src/lib/site.ts`: company facts and services from the database. The middleware loads them once per request into `Astro.locals.site` and `Astro.locals.services`; never hardcode them
+- `src/data/site.ts`: what the panel does not edit (name, menu, team, general FAQs)
 - `src/types/project.ts`: the `Project` type every project page and card uses
-- `src/lib/projects.ts`: the only source of projects (`getAllProjects`, `getProjectBySlug`, `getProjectsByCategory`). Pages never import `src/data/projects.ts`, which is mock data
-- `src/types/blog.ts` and `src/lib/blog.ts`: the same boundary for articles (`getAllPosts`, `getPostBySlug`, `getPostsByCategory`, `getCategories`). `src/data/blog.ts` is mock data
-- `src/data/stock-photos.ts`: labelled stock photos used by the mock data
-- `src/data/service-pages.ts`: long copy, SEO titles and FAQs for each service, keyed by slug; `src/pages/sherbimet/[slug].astro` renders them
+- `src/lib/projects.ts`: the only source of projects (`getAllProjects`, `getProjectBySlug`, `getProjectsByCategory`). Drafts and trash never leave it
+- `src/types/blog.ts` and `src/lib/blog.ts`: the same boundary for articles (`getAllPosts`, `getPostBySlug`, `getPostsByCategory`, `getCategories`)
+- `db/mock/`: the first content. Only `npm run db:seed` reads it
+- Photos: `Photo.astro` / `MediaImage.astro` for the media library (R2, served by `src/pages/media/`), `StaticImage.astro` for design photos. Nothing resizes images on request
+- `JsonLd.astro`: always use it for structured data; it escapes text from the panel
+- `db/migrations/`: D1 tables, shared with `../energo-sys-admin`. Once the online database exists, never edit a file; add a new one
+- `db/build-seed.mjs`: turns the mock data into the first database rows. `db/wrangler.jsonc` is for the local database only
 - `src/styles/tokens.css`: design tokens
 - `src/styles/global.css`: reset and shared utilities
 - `src/assets/brand/`: logos
-- `wrangler.jsonc`, `public/_headers`: Cloudflare static hosting; `workers.dev` addresses are `noindex` while the content has examples
+- `cloudflare.config.ts`: Worker and bindings; the database id is a placeholder until step 5. `src/middleware.ts` sets security headers and `noindex` on `workers.dev`; `public/_headers` covers static files only
 
 ## Design tokens
 
@@ -72,7 +78,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 
 - Source copy: https://energo-sys.com/. Rewrite it as natural Albanian SEO copy; skip its lorem ipsum
 - Never invent facts, clients, projects, reviews, prices, certifications or statistics
-- Unknown facts are `null` in `site.ts`, render as `TO_CONFIRM`, and stay out of structured data
+- Unknown facts are `null`, render as `TO_CONFIRM`, and stay out of structured data
 - To confirm: phone, address, hours, prices, project details, photo rights, and the old site's claims (1,200+ objects, 24/7 line, 100% safety)
 - Photos in `src/assets/photos/` come from the old site and look like stock. Never present them as real projects; keep `illustrative: true` so the label shows
 - Mock projects have `isExample: true`, which shows a notice that they are types of work. Set it to `false` only for a confirmed project. Mock articles work the same way; keep every notice in Albanian
@@ -89,10 +95,13 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 ## Phases
 
 - [x] **Task 1:** this file, Astro base, tokens
-- [ ] **1A (built, awaiting approval):** home page
-- [ ] **1B (built, awaiting approval):** `/rreth-nesh/`, `/sherbimet/`, `/sherbimet/<slug>/`, `/projektet/`, `/projektet/<slug>/`, `/blog/`, `/blog/<slug>/`, `/kontakti/`. The contact form has no backend: it opens a prepared email
-- [ ] **Gate:** user approval, then commit to GitHub when asked
-- [ ] **2 (separate, after UI/UX approval):** admin panel
+- [x] **1A and 1B:** all public pages, live on the `energo-sys` Worker. The contact form has no backend: it opens a prepared email
+- [ ] **2: database and admin panel** (Cloudflare D1, photos in R2)
+  - [x] Step 1: local D1 tables and import of the mock data
+  - [x] Step 2: Cloudflare adapter; every page reads D1 on request
+  - [x] Step 3: admin panel in Albanian, in its own project `../energo-sys-admin` (own Worker, behind Cloudflare Access)
+  - [ ] Step 4: contact form saves to `quote_requests`, with spam protection
+  - [ ] Step 5: online database (EU) and storage, then deploy
 
 Finish one phase and get approval before starting the next.
 

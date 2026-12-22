@@ -1,0 +1,34 @@
+---
+// Shown when the database cannot be read, so it uses nothing from it.
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Gabim i përkohshëm | Energo Sys</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main>
+      <h1>Faqja nuk u hap dot</h1>
+      <p>Ka një problem të përkohshëm. Provoni përsëri pas pak minutash.</p>
+      <a class="btn btn-primary" href="">Provo përsëri</a>
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-4);
+    min-height: 100dvh;
+    padding: var(--space-6);
+    text-align: center;
+  }
+</style>

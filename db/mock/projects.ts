@@ -1,14 +1,15 @@
-import type { Project } from '../types/project';
+import type { Project } from '../../src/types/project';
 import { photos } from './stock-photos';
+import type { Mock } from './types';
 
 /** Facts nobody has confirmed. Real projects replace these with values. */
 const unconfirmed = { isExample: true, client: null, location: null, year: null } as const;
 
 /**
  * MOCK DATA. Types of work with general technical text, not client projects.
- * Read it only through `src/lib/projects.ts`, and delete this file once real data arrives.
+ * `npm run db:seed` imports it into the local database. The site never reads this file.
  */
-export const projects: Project[] = [
+export const projects: Mock<Project>[] = [
   {
     ...unconfirmed,
     slug: 'kuadro-elektrike-industriale',

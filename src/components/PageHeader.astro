@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import worker from '../assets/cutouts/elektricist-plan-ngjyra.webp';
 import Icon from './Icon.astro';
+import JsonLd from './JsonLd.astro';
+import StaticImage from './StaticImage.astro';
 
 interface Props {
   title: string;
@@ -51,11 +51,11 @@ const breadcrumbs = {
       </nav>
     </div>
     <div class="photo">
-      <Image src={worker} alt="Elektricist me helmetë duke lexuar një plan elektrik" widths={[300, 480, 800]} sizes="(min-width: 62rem) 400px, 60vw" loading="eager" />
+      <StaticImage name="page-worker" alt="Elektricist me helmetë duke lexuar një plan elektrik" sizes="(min-width: 62rem) 400px, 60vw" loading="eager" />
       <span>Foto ilustruese</span>
     </div>
   </div>
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbs)} />
+  <JsonLd data={breadcrumbs} />
 </section>
 
 <style>

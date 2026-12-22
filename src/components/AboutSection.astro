@@ -1,9 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import aboutPhoto from '../assets/photos/matje-multimeter.webp';
-import aboutPhotoSmall from '../assets/photos/projektim-vizatime.webp';
 import Icon from './Icon.astro';
 import SplitTitle from './SplitTitle.astro';
+import StaticImage from './StaticImage.astro';
 
 interface Props {
   action: string;
@@ -16,17 +14,15 @@ const { action, href } = Astro.props;
 <section class="about">
   <div class="container">
     <div class="about-photos" data-reveal="left">
-      <div class="shine tall"><Image
-        src={aboutPhoto}
+      <div class="shine tall"><StaticImage
+        name="about-measuring"
         alt="Matje e tensionit me multimetër në një kuadër elektrik"
-        widths={[400, 700, 1000]}
         sizes="(min-width: 62rem) 345px, 55vw"
       /></div>
       <p class="badge"><Icon name="certificate" size={52} /><span>Inxhinierë me Master në Energjetikë</span></p>
-      <div class="shine small"><Image
-        src={aboutPhotoSmall}
+      <div class="shine small"><StaticImage
+        name="about-planning"
         alt="Inxhinier me helmetë duke punuar mbi vizatime teknike"
-        widths={[300, 520, 800]}
         sizes="(min-width: 62rem) 258px, 40vw"
       /></div>
     </div>

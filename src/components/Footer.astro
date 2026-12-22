@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/brand/logo-light.png';
-import { nav, services, site, TO_CONFIRM } from '../data/site';
+import { nav, TO_CONFIRM } from '../data/site';
 import Icon from './Icon.astro';
+import StaticImage from './StaticImage.astro';
+
+const { services, site } = Astro.locals;
 ---
 
 <footer class="on-dark">
@@ -11,9 +12,13 @@ import Icon from './Icon.astro';
   </svg>
   <div class="container grid">
     <div data-reveal>
-      <Image src={logo} alt="Energo Sys" width={120} densities={[1, 2]} />
+      <StaticImage name="logo-footer" alt="Energo Sys" width={120} />
       <p>Projektim, instalim dhe mbikëqyrje e punimeve elektrike në të gjithë Kosovën.</p>
-      <a class="social" href={site.facebook} rel="noopener" aria-label="Energo Sys në Facebook"><Icon name="facebook" size={18} /></a>
+      <div class="socials">
+        {site.socials.map((profile) => (
+          <a class="social" href={profile.href} rel="noopener" aria-label={`Energo Sys në ${profile.name}`}><Icon name={profile.icon} size={18} /></a>
+        ))}
+      </div>
     </div>
     <div data-reveal style="--delay: 100ms">
       <h2>Kompania</h2>
@@ -70,6 +75,11 @@ import Icon from './Icon.astro';
   p {
     max-width: 22rem;
     margin-block: var(--space-6);
+  }
+
+  .socials {
+    display: flex;
+    gap: var(--space-2);
   }
 
   .social {

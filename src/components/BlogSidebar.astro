@@ -1,5 +1,5 @@
 ---
-import { formatDate, getAllPosts, getCategories } from '../lib/blog';
+import { formatDate, getCategories } from '../lib/blog';
 import type { BlogPost } from '../types/blog';
 import { TO_CONFIRM } from '../data/site';
 import Photo from './Photo.astro';
@@ -7,11 +7,13 @@ import QuoteBox from './QuoteBox.astro';
 
 interface Props {
   post: BlogPost;
+  /** Every published article. */
+  posts: BlogPost[];
 }
 
-const { post } = Astro.props;
-const categories = await getCategories();
-const recent = (await getAllPosts()).filter((item) => item.slug !== post.slug).slice(0, 3);
+const { post, posts } = Astro.props;
+const categories = getCategories(posts);
+const recent = posts.filter((item) => item.slug !== post.slug).slice(0, 3);
 ---
 
 <aside>

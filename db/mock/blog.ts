@@ -1,5 +1,6 @@
-import type { BlogPost } from '../types/blog';
+import type { BlogPost } from '../../src/types/blog';
 import { photos } from './stock-photos';
+import type { Mock } from './types';
 
 const categories = {
   installations: {
@@ -29,9 +30,9 @@ const unconfirmed = { isExample: true, date: null, author: null } as const;
 
 /**
  * MOCK DATA. Example articles with general technical guidance, not published advice.
- * Read them only through `src/lib/blog.ts`, and delete this file once real data arrives.
+ * `npm run db:seed` imports them into the local database. The site never reads this file.
  */
-export const posts: BlogPost[] = [
+export const posts: Mock<BlogPost>[] = [
   {
     ...unconfirmed,
     slug: 'kur-duhet-kontrolluar-instalimi-elektrik',

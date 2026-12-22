@@ -1,0 +1,35 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+import type { StaticImageName } from '../data/static-images';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height'> {
+  name: StaticImageName;
+  alt: string;
+  /** Fixed display width: offers 1x and 2x copies instead of a width list. */
+  width?: number;
+}
+
+const files = import.meta.glob<ImageMetadata>('../assets/generated/*.webp', { eager: true, import: 'default' });
+
+const { name, width, loading = 'lazy', decoding = 'async', ...rest } = Astro.props;
+const copies = Object.entries(files)
+  .filter(([path]) => path.replace(/^.*\/(.+)-\d+\.webp$/, '$1') === name)
+  .map(([, file]) => file)
+  .sort((a, b) => a.width - b.width);
+const largest = copies.at(-1);
+if (!largest) throw new Error(`No prepared sizes for "${name}". Run "npm run images".`);
+
+const ratio = largest.height / largest.width;
+const srcset = copies.map((copy) => `${copy.src} ${width ? `${copy.width / width}x` : `${copy.width}w`}`).join(', ');
+---
+
+<img
+  src={width ? copies[0].src : largest.src}
+  srcset={srcset}
+  width={width ?? largest.width}
+  height={Math.round((width ?? largest.width) * ratio)}
+  loading={loading}
+  decoding={decoding}
+  {...rest}
+/>

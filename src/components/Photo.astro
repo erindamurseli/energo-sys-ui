@@ -1,6 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import type { Photo } from '../types/photo';
+import MediaImage from './MediaImage.astro';
 
 interface Props {
   photo: Photo;
@@ -12,9 +12,7 @@ const { photo, sizes, loading = 'lazy' } = Astro.props;
 ---
 
 <div class="photo">
-  {typeof photo.src === 'string'
-    ? <img src={photo.src} alt={photo.alt} loading={loading} decoding="async" />
-    : <Image src={photo.src} alt={photo.alt} widths={[480, 850, 1400]} sizes={sizes} loading={loading} />}
+  <MediaImage photo={photo} sizes={sizes} loading={loading} />
   {photo.illustrative && <span>Foto ilustruese</span>}
 </div>
 

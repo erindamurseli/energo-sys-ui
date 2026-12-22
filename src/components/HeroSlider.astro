@@ -1,25 +1,19 @@
 ---
-import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
-import camera from '../assets/cutouts/kamera.webp';
-import engineer from '../assets/cutouts/inxhinier-tablet.webp';
-import worker from '../assets/cutouts/elektricist-plan.webp';
-import panel from '../assets/photos/kuadro-industriale.webp';
-import wiring from '../assets/photos/kabllim-paneli.webp';
-import house from '../assets/photos/smart-home-shtepi.webp';
+import type { StaticImageName } from '../data/static-images';
 import Icon from './Icon.astro';
+import StaticImage from './StaticImage.astro';
 
 interface Slide {
   kicker: string;
   title: string;
   underlined: string;
   text: string;
-  figure: ImageMetadata;
+  figure: StaticImageName;
   alt: string;
   /** Figure height and distance from the right edge, in design pixels. */
   height: number;
   right: number;
-  backdrop: ImageMetadata;
+  backdrop: StaticImageName;
 }
 
 const slides: Slide[] = [
@@ -28,33 +22,33 @@ const slides: Slide[] = [
     title: 'Inxhinieri elektrike',
     underlined: 'pa kompromis',
     text: 'Projektojmë, instalojmë dhe matim rrjete elektrike për shtëpi, biznese dhe industri, në të gjithë Kosovën.',
-    figure: worker,
+    figure: 'hero-worker',
     alt: 'Elektricist me helmetë duke lexuar një plan elektrik',
     height: 742,
     right: 150,
-    backdrop: panel,
+    backdrop: 'hero-panel',
   },
   {
     kicker: 'Projektim & instalim',
     title: 'Projektime, matje',
     underlined: 'dhe instalime',
     text: 'Rrjete elektrike nga fillimi në fund, për banesa, objekte afariste dhe industri.',
-    figure: engineer,
+    figure: 'hero-engineer',
     alt: 'Inxhinier me helmetë duke shikuar skemën elektrike në tablet',
     height: 690,
     right: 70,
-    backdrop: wiring,
+    backdrop: 'hero-wiring',
   },
   {
     kicker: 'Automatizim & siguri',
     title: 'Smart Home',
     underlined: 'dhe siguri',
     text: 'Ndriçimi dhe pajisjet nga telefoni, bashkë me kamera, alarme dhe kontroll të hyrjeve.',
-    figure: camera,
+    figure: 'hero-camera',
     alt: 'Kamera sigurie e montuar në shtyllë',
     height: 640,
     right: 200,
-    backdrop: house,
+    backdrop: 'hero-house',
   },
 ];
 ---
@@ -72,16 +66,15 @@ const slides: Slide[] = [
           inert={index !== 0}
         >
           <div class="art">
-            <Image class="backdrop" src={slide.backdrop} alt="" widths={[640, 1000]} sizes="66vw" loading={index ? 'lazy' : 'eager'} />
+            <StaticImage class="backdrop" name={slide.backdrop} alt="" sizes="66vw" loading={index ? 'lazy' : 'eager'} />
             <span class="stripe gray"></span>
             <span class="stripe blue"></span>
             <span class="stripe yellow"></span>
-            <Image
+            <StaticImage
               class="figure"
               style={`--h: ${slide.height}; --r: ${slide.right}`}
-              src={slide.figure}
+              name={slide.figure}
               alt={slide.alt}
-              widths={[420, 720, slide.figure.width]}
               sizes="(min-width: 62rem) 54vw, 90vw"
               loading={index ? 'lazy' : 'eager'}
               fetchpriority={index ? 'auto' : 'high'}

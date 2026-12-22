@@ -1,13 +1,14 @@
 ---
-import { Image } from 'astro:assets';
-import photo from '../assets/photos/instalime-ndertim.webp';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
 import PageHeader from '../components/PageHeader.astro';
 import SplitTitle from '../components/SplitTitle.astro';
-import { services, site, TO_CONFIRM } from '../data/site';
+import StaticImage from '../components/StaticImage.astro';
+import { TO_CONFIRM } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { services, site } = Astro.locals;
 
 const cards = [
   { icon: 'phone', label: 'Na telefononi', value: site.phone, href: site.phone && `tel:${site.phone.replace(/\s/g, '')}` },
@@ -38,7 +39,7 @@ const cards = [
 
       <div class="panel on-dark" data-reveal>
         <div class="photo">
-          <Image src={photo} alt="Inxhinier me laptop duke kontrolluar instalimet në një objekt në ndërtim" widths={[480, 800, 1200]} sizes="(min-width: 62rem) 560px, 86vw" />
+          <StaticImage name="contact-site" alt="Inxhinier me laptop duke kontrolluar instalimet në një objekt në ndërtim" sizes="(min-width: 62rem) 560px, 86vw" />
           <span class="label">Foto ilustruese</span>
           <dl>
             <div><dt><Icon name="pin" size={20} />Zona</dt><dd>{site.serviceArea}</dd></div>

@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
 import { team, TO_CONFIRM } from '../data/site';
 import SectionHeading from './SectionHeading.astro';
+import StaticImage from './StaticImage.astro';
 ---
 
 <section class="team">
@@ -13,7 +13,7 @@ import SectionHeading from './SectionHeading.astro';
           <article>
             <div class="portrait">
               {member.photo ? (
-                <Image src={member.photo} alt={member.name} widths={[340, 680]} sizes="340px" />
+                <StaticImage name={member.photo} alt={member.name} sizes="340px" />
               ) : (
                 <>
                   <svg viewBox="0 0 200 180" aria-hidden="true">

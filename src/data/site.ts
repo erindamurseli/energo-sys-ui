@@ -1,21 +1,14 @@
-import type { ImageMetadata } from 'astro';
-import type { IconName } from '../components/icons';
+import type { StaticImageName } from './static-images';
 
 /** Shown wherever the client has not confirmed a fact yet. */
 export const TO_CONFIRM = 'Për t’u konfirmuar';
 
-/** `null` = not confirmed. Render TO_CONFIRM, and leave it out of structured data. */
-export const site = {
+/** Facts that never change. The rest is edited in the admin panel: see `src/lib/site.ts`. */
+export const company = {
   name: 'Energo Sys',
   locale: 'sq_XK',
   lang: 'sq',
-  email: 'info@energo-sys.com',
   serviceArea: 'Mbulim i plotë në të gjithë Kosovën',
-  facebook: 'https://www.facebook.com/profile.php?id=61551859161334',
-  phone: null as string | null,
-  address: null as string | null,
-  hours: null as string | null,
-  emergency: null as string | null,
 };
 
 export const nav = [
@@ -26,69 +19,11 @@ export const nav = [
   { label: 'Kontakti', href: '/kontakti/' },
 ];
 
-export interface Service {
-  /** One short line for the mega menu. */
-  menuText: string;
-  slug: string;
-  label: string;
-  icon: IconName;
-  title: string;
-  description: string;
-  items: string[];
-}
-
-export const services: Service[] = [
-  {
-    slug: 'projektime-matje-elektrike',
-    menuText: 'Projekte, skema dhe matje në terren',
-    label: 'Projektim',
-    icon: 'plan',
-    title: 'Projektime & Matje elektrike',
-    description: 'Projekte elektrike dhe matje të sakta që tregojnë gjendjen reale të rrjetit tuaj.',
-    items: ['Projekte për çdo lloj objekti', 'Matje dhe vlerësim i rrjetit', 'Mbikëqyrje e punimeve'],
-  },
-  {
-    slug: 'instalime-elektrike',
-    menuText: 'Kuadro, kabllim, ndriçim dhe tokëzim',
-    label: 'Instalim',
-    icon: 'panel',
-    title: 'Instalime elektrike Civile & Industriale',
-    description: 'Rrjete elektrike nga fillimi në fund, për banesa, objekte afariste dhe industri.',
-    items: ['Instalime në banesa e objekte', 'Kuadro elektrike', 'Infrastrukturë industriale'],
-  },
-  {
-    slug: 'smart-home',
-    menuText: 'Ndriçim dhe ngrohje nga telefoni',
-    label: 'Automatizim',
-    icon: 'home',
-    title: 'Smart Home',
-    description: 'Ndriçimi, temperatura dhe pajisjet e shtëpisë, të kontrolluara nga telefoni.',
-    items: ['Ndriçim inteligjent', 'Kontroll i temperaturës', 'Komandim nga telefoni'],
-  },
-  {
-    slug: 'sisteme-te-sigurise',
-    menuText: 'Kamera, alarme dhe kontroll i hyrjeve',
-    label: 'Siguri',
-    icon: 'shield',
-    title: 'Sisteme të sigurisë',
-    description: 'Mbrojtje për shtëpinë dhe biznesin, nga kamerat deri te kontrolli i hyrjeve.',
-    items: ['Kamera sigurie (CCTV)', 'Alarme dhe detektim zjarri', 'Kontroll i hyrjeve'],
-  },
-];
-
-/** `null` = the client has not confirmed the figure. */
-export const stats: { label: string; value: string | null }[] = [
-  { label: 'Fusha shërbimi', value: String(services.length) },
-  { label: 'Vite përvojë', value: null },
-  { label: 'Projekte të realizuara', value: null },
-  { label: 'Klientë', value: null },
-];
-
 export interface TeamMember {
   name: string;
   role: string;
   /** `null` shows a drawn placeholder until the client sends a portrait. */
-  photo: ImageMetadata | null;
+  photo: StaticImageName | null;
 }
 
 /** Names and titles as published on energo-sys.com. */
@@ -97,7 +32,8 @@ export const team: TeamMember[] = [
   { name: 'Alban Jupolli', role: 'Inxhinier i Energjetikës (MSc)', photo: null },
 ];
 
-export const faqs = [
+/** `emergency` is the confirmed emergency line, if there is one. */
+export const getFaqs = (emergency: string | null) => [
   {
     question: 'Çfarë përfshin projektimi elektrik?',
     answer:
@@ -119,6 +55,8 @@ export const faqs = [
   },
   {
     question: 'A keni shërbim emergjent?',
-    answer: `Linja emergjente dhe orari: ${TO_CONFIRM.toLowerCase()}. Ndërkohë, na shkruani me email.`,
+    answer: emergency
+      ? `Linja emergjente: ${emergency}.`
+      : `Linja emergjente dhe orari: ${TO_CONFIRM.toLowerCase()}. Ndërkohë, na shkruani me email.`,
   },
 ];

@@ -1,5 +1,4 @@
 ---
-import { getImage } from 'astro:assets';
 import CTABanner from '../../components/CTABanner.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
@@ -9,33 +8,19 @@ import Photo from '../../components/Photo.astro';
 import PrevNext from '../../components/PrevNext.astro';
 import QuoteBox from '../../components/QuoteBox.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
-import { site, TO_CONFIRM } from '../../data/site';
+import { company, TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAllProjects, getProjectBySlug } from '../../lib/projects';
+import { getAllProjects } from '../../lib/projects';
 
-/**
- * Builds one static page per project. To render on request instead (new projects without a
- * build), delete `getStaticPaths`, add `export const prerender = false`, and install the
- * Cloudflare adapter. Everything below already works both ways.
- */
-export async function getStaticPaths() {
-  return (await getAllProjects()).map((project) => ({ params: { slug: project.slug } }));
-}
-
-const project = await getProjectBySlug(Astro.params.slug);
-if (!project) return new Response(null, { status: 404 });
-
-const all = await getAllProjects();
+const projects = await getAllProjects();
+const project = projects.find((item) => item.slug === Astro.params.slug);
+if (!project) return Astro.rewrite('/404/');
 
 const quote = `/kontakti/?${new URLSearchParams({
   sherbimi: project.serviceSlug,
   projekti: project.title,
   kategoria: project.category,
 })}`;
-
-const { src } = project.cover;
-const image =
-  typeof src === 'string' ? src : (await getImage({ src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
 
 const information = [
   { label: 'Kategoria', value: project.category },
@@ -46,7 +31,11 @@ const information = [
 ];
 ---
 
-<BaseLayout title={`${project.title} | Projekte, ${site.name}`} description={project.summary} image={image}>
+<BaseLayout
+  title={project.seoTitle ?? `${project.title} | Projekte, ${company.name}`}
+  description={project.seoDescription ?? project.summary}
+  image={project.cover.shareImage}
+>
   <Header slot="header" />
   <PageHeader title={project.title} tagline={project.category} parent={{ label: 'Projektet', href: '/projektet/' }} />
 
@@ -139,7 +128,7 @@ const information = [
     </div>
 
     <PrevNext
-      items={all.map((item) => ({ title: item.title, href: `/projektet/${item.slug}/` }))}
+      items={projects.map((item) => ({ title: item.title, href: `/projektet/${item.slug}/` }))}
       current={Astro.url.pathname}
       label="Projekte të tjera"
       previousLabel="Projekti i mëparshëm"

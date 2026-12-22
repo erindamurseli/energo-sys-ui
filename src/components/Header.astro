@@ -1,9 +1,9 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/brand/logo-dark.png';
-import { nav, services, site } from '../data/site';
+import { nav } from '../data/site';
 import Icon from './Icon.astro';
+import StaticImage from './StaticImage.astro';
 
+const { services, site } = Astro.locals;
 const path = Astro.url.pathname;
 const current = (href: string) => (href === path ? 'page' : undefined);
 /** Also marks the section a detail page belongs to. */
@@ -15,13 +15,17 @@ const inServices = path.startsWith('/sherbimet/');
   <div class="container">
     <a href={`mailto:${site.email}`}><Icon name="mail" size={18} />{site.email}</a>
     <span><Icon name="pin" size={18} />{site.serviceArea}</span>
-    <a class="social" href={site.facebook} rel="noopener" aria-label="Energo Sys në Facebook"><Icon name="facebook" size={16} /></a>
+    <div class="socials">
+      {site.socials.map((profile) => (
+        <a class="social" href={profile.href} rel="noopener" aria-label={`Energo Sys në ${profile.name}`}><Icon name={profile.icon} size={16} /></a>
+      ))}
+    </div>
   </div>
 </div>
 <header>
   <div class="container bar">
     <a class="logo" href="/" aria-label="Energo Sys, ballina" aria-current={current('/')}>
-      <Image src={logo} alt="" width={92} densities={[1, 2]} loading="eager" />
+      <StaticImage name="logo-header" alt="" width={92} loading="eager" />
     </a>
     <nav class="desktop" aria-label="Menuja kryesore">
       <ul class="links">
@@ -194,12 +198,17 @@ const inServices = path.startsWith('/sherbimet/');
     color: var(--accent);
   }
 
-  .topbar .social {
+  .topbar .socials {
     display: none;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+
+  .topbar .social {
+    display: inline-flex;
     justify-content: center;
     width: 2.125rem;
     height: 2.125rem;
-    margin-left: auto;
     border: 1px solid rgb(255 255 255 / 0.25);
     border-radius: 50%;
   }
@@ -593,8 +602,8 @@ const inServices = path.startsWith('/sherbimet/');
   }
 
   @media (min-width: 40rem) {
-    .topbar .social {
-      display: inline-flex;
+    .topbar .socials {
+      display: flex;
     }
   }
 
