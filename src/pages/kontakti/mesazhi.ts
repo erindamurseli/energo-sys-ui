@@ -10,7 +10,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   Object.assign(values, contact.includes('@') ? { email: contact, phone: '' } : { email: '', phone: contact });
 
   const visitor = request.headers.get('CF-Connecting-IP') ?? 'local';
-  const result = await submitQuote(form, values, locals.services, visitor, { phoneIsEnough: true });
+  const result = await submitQuote(form, values, locals.services, visitor, { action: 'chat', phoneIsEnough: true });
   if (result.status === 200) return Response.json({});
 
   const { name, email, phone, message } = result.errors;

@@ -1,5 +1,6 @@
 ---
 import Footer from '../components/Footer.astro';
+import FormGuard from '../components/FormGuard.astro';
 import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
 import PageHeader from '../components/PageHeader.astro';
@@ -9,7 +10,7 @@ import SplitTitle from '../components/SplitTitle.astro';
 import { TO_CONFIRM } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPage } from '../lib/pages';
-import { limits, readQuote, submitQuote, TRAP, type QuoteErrors, type QuoteValues } from '../lib/quote-form';
+import { limits, readQuote, STARTED, submitQuote, type QuoteErrors, type QuoteValues } from '../lib/quote-form';
 
 const { services, site } = Astro.locals;
 const page = await getPage('kontakti', site);
@@ -30,18 +31,21 @@ let values: QuoteValues = {
 let errors: QuoteErrors = {};
 let problem: string | undefined;
 let canRetryByEmail = false;
+let started: string | undefined;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   values = readQuote(form);
-  const result = await submitQuote(form, values, services, Astro.request.headers.get('CF-Connecting-IP') ?? 'local');
+  const result = await submitQuote(form, values, services, Astro.request.headers.get('CF-Connecting-IP') ?? 'local', { action: 'contact' });
   // The redirect keeps a page refresh from sending the request twice.
   if (result.status === 200) return Astro.redirect('/kontakti/?derguar#formulari', 303);
   Astro.response.status = result.status;
   errors = result.errors;
+  started = String(form.get(STARTED) || Date.now());
   canRetryByEmail = result.status !== 422;
   problem = {
     422: 'Kërkesa nuk u dërgua. Kontrolloni fushat e shënuara.',
+    403: 'Nuk arritëm të vërtetojmë se kërkesën po e dërgon një person. Provoni përsëri ose na shkruani te',
     429: 'Keni dërguar disa kërkesa njëra pas tjetrës. Provoni përsëri pas një minute ose na shkruani te',
     500: 'Kërkesa nuk u dërgua për shkak të një problemi teknik. Provoni përsëri ose na shkruani te',
   }[result.status];
@@ -120,8 +124,8 @@ const cards = [
                 <textarea name="message" rows="5" required maxlength={limits.message} {...invalid('message')} set:text={values.message} />
                 {errors.message && <small id="gabim-message">{errors.message}</small>}
               </label>
-              <div class="trap" aria-hidden="true"><input name={TRAP} tabindex="-1" autocomplete="off" /></div>
               <div class="wide">
+                <FormGuard action="contact" theme="dark" started={started} />
                 <button class="btn btn-primary" type="submit">{content.button}</button>
                 <p class="hint"><RichText text={content.note} /></p>
               </div>
@@ -136,13 +140,24 @@ const cards = [
 </BaseLayout>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('main form button');
-  // One click, one request.
-  button?.form?.addEventListener('submit', () => (button.disabled = true));
+  import { guard } from '../lib/turnstile-client';
 
-  addEventListener('pageshow', () => {
+  const button = document.querySelector<HTMLButtonElement>('main form button');
+  const form = button?.form;
+  const turnstile = form && guard(form);
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    // One click, one request.
+    if (button!.disabled) return;
+    button!.disabled = true;
+    await turnstile!.ready();
+    form.submit();
+  });
+
+  addEventListener('pageshow', ({ persisted }) => {
     // The visitor may come back to this page with the browser's Back button.
     if (button) button.disabled = false;
+    if (persisted) turnstile?.reset();
     // Jumping to the form's anchor clears the focus, so the field to correct is focused after it.
     setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid]')?.focus());
   });
@@ -309,15 +324,6 @@ const cards = [
     padding: var(--space-3) var(--space-4);
     border: 1px solid currentColor;
     border-radius: var(--radius-md);
-  }
-
-  /* Out of sight, but not display: none, which some bots look for. */
-  .trap {
-    position: absolute;
-    left: -100vw;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
   }
 
   .sent {

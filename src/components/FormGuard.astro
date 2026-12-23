@@ -1,0 +1,33 @@
+---
+import { env } from 'cloudflare:workers';
+import { STARTED, TRAP } from '../lib/quote-form';
+import type { TurnstileAction } from '../lib/turnstile';
+
+/** Spam protection inside a form, checked by `submitQuote`. Invisible unless Cloudflare wants a click. */
+interface Props {
+  action: TurnstileAction;
+  theme: 'light' | 'dark';
+  /** When the visitor first got the form. A form shown again with errors keeps it. */
+  started?: string;
+}
+const { action, theme, started = String(Date.now()) } = Astro.props;
+---
+
+<div class="trap" aria-hidden="true"><input name={TRAP} tabindex="-1" autocomplete="off" /></div>
+<input type="hidden" name={STARTED} value={started} />
+<div class="turnstile" data-sitekey={env.TURNSTILE_SITE_KEY} data-action={action} data-theme={theme}></div>
+
+<style>
+  /* Out of sight, but not display: none, which some bots look for. */
+  .trap {
+    position: absolute;
+    left: -100vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .turnstile[data-open] {
+    margin-bottom: var(--space-4);
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import { chat } from '../data/site';
-import { limits, TRAP } from '../lib/quote-form';
+import { limits } from '../lib/quote-form';
+import FormGuard from './FormGuard.astro';
 import StaticImage from './StaticImage.astro';
 
 // The form goes to src/pages/kontakti/mesazhi.ts, which saves and emails it like the contact page.
@@ -39,8 +40,8 @@ const { email } = Astro.locals.site;
           <textarea name="message" rows="3" required maxlength={limits.message} aria-describedby="chat-gabim-message"></textarea>
           <small id="chat-gabim-message"></small>
         </label>
-        <div class="trap" aria-hidden="true"><input name={TRAP} tabindex="-1" autocomplete="off" /></div>
         <div>
+          <FormGuard action="chat" theme="light" />
           <button class="btn btn-primary" type="submit">{chat.button}</button>
           <div role="status" data-sent={chat.sent}></div>
           <p class="problem" role="alert" hidden>Mesazhi nuk u dërgua. Provoni përsëri pas një minute ose na shkruani te <a href={`mailto:${email}`}>{email}</a>.</p>
@@ -52,11 +53,14 @@ const { email } = Astro.locals.site;
 </div>
 
 <script>
+  import { guard } from '../lib/turnstile-client';
+
   const root = document.querySelector<HTMLElement>('.chat')!;
   const launcher = root.querySelector<HTMLButtonElement>('.launcher')!;
   const card = root.querySelector<HTMLElement>('.card')!;
   const form = root.querySelector('form')!;
   const send = form.querySelector('button')!;
+  const turnstile = guard(form);
   const status = form.querySelector<HTMLElement>('[role="status"]')!;
   const problem = form.querySelector<HTMLElement>('.problem')!;
   type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -90,7 +94,6 @@ const { email } = Astro.locals.site;
     event.preventDefault();
     // One click, one message.
     if (send.disabled) return;
-    const data = new FormData(form);
     send.disabled = true;
     status.textContent = '';
     problem.hidden = true;
@@ -98,7 +101,8 @@ const { email } = Astro.locals.site;
 
     let focus: HTMLElement = send;
     try {
-      const response = await fetch(form.action, { method: 'POST', body: data });
+      await turnstile.ready();
+      const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
       if (response.ok) {
         form.reset();
         status.textContent = status.dataset.sent!;
@@ -110,6 +114,7 @@ const { email } = Astro.locals.site;
     } catch {
       problem.hidden = false;
     }
+    turnstile.reset();
     send.disabled = false;
     // Leaves the visitor alone if they closed the card or moved on while it was sending.
     // Safari focuses the card, not the button, on a click.
@@ -324,15 +329,6 @@ const { email } = Astro.locals.site;
     justify-self: center;
     color: var(--gray-600);
     font-size: var(--text-sm);
-  }
-
-  /* Out of sight, but not display: none, which some bots look for. */
-  .trap {
-    position: absolute;
-    left: -100vw;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
   }
 
   @keyframes open {

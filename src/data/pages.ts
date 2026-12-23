@@ -333,7 +333,7 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
           { type: 'subheading', text: 'Kur vizitoni faqen' },
           {
             type: 'paragraph',
-            text: 'Që faqja të hapet, serveri përpunon të dhëna teknike, si adresa IP dhe lloji i shfletuesit. Kur dërgoni formularin, adresa IP përdoret edhe për të kufizuar dërgimet e përsëritura. Ne nuk e ruajmë atë bashkë me kërkesën tuaj. Baza ligjore është interesi ynë legjitim për ta mbajtur faqen të sigurt dhe pa mesazhe të padëshiruara (neni 5, nën-paragrafi 1.6).',
+            text: 'Që faqja të hapet, serveri përpunon të dhëna teknike, si adresa IP dhe lloji i shfletuesit. Kur dërgoni formularin, adresa IP përdoret edhe për të kufizuar dërgimet e përsëritura. Për të dalluar njerëzit nga programet automatike përdorim Cloudflare Turnstile: kur filloni të plotësoni një formular, Cloudflare kontrollon adresën IP dhe të dhëna teknike të shfletuesit. Ne nuk e ruajmë atë bashkë me kërkesën tuaj. Baza ligjore është interesi ynë legjitim për ta mbajtur faqen të sigurt dhe pa mesazhe të padëshiruara (neni 5, nën-paragrafi 1.6).',
           },
           { type: 'paragraph', text: 'Nuk i përdorim të dhënat për reklama, nuk i shesim dhe nuk marrim vendime automatike për ju.' },
           { type: 'heading', text: 'Cookies' },

@@ -21,8 +21,12 @@ export default defineConfig(({ mode }) => ({
       // Only a production build opens the online database (EU). The zeros are the local database,
       // shared with db/wrangler.jsonc and ../energo-sys-admin.
       DB: bindings.d1({ id: mode === 'production' ? 'e2764d9a-320c-4923-8d26-e09c8e143537' : '00000000-0000-0000-0000-000000000000', name: 'energo-sys' }),
-      // Quote requests one visitor can send per minute.
+      // Times one visitor can press send per minute, in all forms together.
       QUOTE_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 5, period: 60 } }),
+      // Turnstile on the forms (src/lib/turnstile.ts), widget "energo-sys forms". The online secret is stored in the
+      // Worker, never here. Local servers use Cloudflare's public test keys, which always pass.
+      TURNSTILE_SITE_KEY: bindings.text(mode === 'production' ? '0x4AAAAAAG-vfeRmXTUiYuc2' : '1x00000000000000000000AA'),
+      TURNSTILE_SECRET: mode === 'production' ? bindings.secret() : bindings.text('1x0000000000000000000000000000000AA'),
       // Email about a new request (src/lib/quote-alert.ts). It can only go from and to these addresses.
       ALERT_EMAIL: bindings.sendEmail({ destinationAddress: ALERT_TO, allowedSenderAddresses: [ALERT_FROM] }),
       ALERT_FROM: bindings.text(ALERT_FROM),
