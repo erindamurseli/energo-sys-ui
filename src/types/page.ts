@@ -83,7 +83,7 @@ export interface PageSections {
     blog: HeadingAction;
     cta: Cta;
   };
-  'rreth-nesh': { about: About; process: Process; why: Why; stats: Stats; offers: Heading; cta: Cta };
+  'rreth-nesh': { about: About; process: Process; why: Why; stats: Stats; offers: Heading; faq: Faq; cta: Cta };
   sherbimet: { services: Heading; faq: Faq; cta: Cta };
   projektet: { gallery: HeadingAction; cta: Cta };
   blog: { listing: { title: string }; cta: Cta };

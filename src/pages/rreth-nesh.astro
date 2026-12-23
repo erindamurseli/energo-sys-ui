@@ -1,6 +1,7 @@
 ---
 import AboutSection from '../components/AboutSection.astro';
 import CTABanner from '../components/CTABanner.astro';
+import FaqSection from '../components/FaqSection.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import PageHeader from '../components/PageHeader.astro';
@@ -13,7 +14,7 @@ import { getPage } from '../lib/pages';
 
 const { services, site } = Astro.locals;
 const page = await getPage('rreth-nesh', site);
-const { about, process, why, stats, offers, cta } = page.sections;
+const { about, process, why, stats, offers, faq, cta } = page.sections;
 ---
 
 <BaseLayout title={page.seoTitle} description={page.seoDescription}>
@@ -28,6 +29,7 @@ const { about, process, why, stats, offers, cta } = page.sections;
       <ServiceCarousel services={services} />
     </div>
   </section>
+  <FaqSection content={faq} />
   <CTABanner content={cta} />
   <Footer slot="footer" />
 </BaseLayout>

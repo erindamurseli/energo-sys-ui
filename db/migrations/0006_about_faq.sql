@@ -1,0 +1,8 @@
+-- Questions about the company on Rreth nesh. An unpublished edit gets the section too, or the panel could not save it.
+INSERT OR IGNORE INTO page_sections (page_slug, key, content)
+SELECT slug, 'faq', '{"tagline":"Pyetje të shpeshta","title":"Pyetje për Energo Sys","text":"Nuk e gjeni përgjigjen? Na shkruani dhe ju përgjigjet një inxhinier.","action":{"label":"Bëni një pyetje","href":"/kontakti/"},"items":[{"question":"Çfarë është Energo Sys L.L.C.?","answer":"Energo Sys L.L.C. është kompani e inxhinierisë elektrike në Prishtinë, e themeluar më 6 maj 2025 dhe e drejtuar nga Arton Aliu."},{"question":"Cilat shërbime ofron Energo Sys?","answer":"[Projektime dhe matje elektrike](/sherbimet/projektime-matje-elektrike/), [instalime elektrike dhe mirëmbajtje](/sherbimet/instalime-elektrike/), [Smart Home](/sherbimet/smart-home/), si dhe [kamera sigurie dhe sisteme alarmi](/sherbimet/sisteme-te-sigurise/)."},{"question":"Kush i udhëheq punimet?","answer":"Punimet i udhëheqin inxhinierë elektrikë me Master në Energjetikë."},{"question":"Kur mund t’ju kontaktoj?","answer":"Orari ynë: {orari}. Na telefononi në {telefoni} ose na shkruani në {emaili}."},{"question":"Cili është ndryshimi mes inxhinierit elektrik dhe elektricistit?","answer":"Inxhinieri elektrik projekton rrjetin dhe llogarit ngarkesat, ndërsa elektricisti kryen instalimin. Energo Sys i ofron të dyja."}]}'
+FROM pages WHERE slug = 'rreth-nesh';
+
+UPDATE pages
+SET draft = json_insert(draft, '$.sections.faq', json((SELECT content FROM page_sections WHERE page_slug = 'rreth-nesh' AND key = 'faq')))
+WHERE slug = 'rreth-nesh' AND draft IS NOT NULL;

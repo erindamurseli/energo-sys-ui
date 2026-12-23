@@ -111,6 +111,40 @@ const faq = {
   ],
 };
 
+const aboutFaq: PageSections['rreth-nesh']['faq'] = {
+  tagline: 'Pyetje të shpeshta',
+  title: 'Pyetje për Energo Sys',
+  text: faq.text,
+  action: faq.action,
+  items: [
+    {
+      question: 'Çfarë është Energo Sys L.L.C.?',
+      answer:
+        'Energo Sys L.L.C. është kompani e inxhinierisë elektrike në Prishtinë, e themeluar më 6 maj 2025 dhe e drejtuar nga Arton Aliu.',
+    },
+    {
+      question: 'Cilat shërbime ofron Energo Sys?',
+      answer:
+        '[Projektime dhe matje elektrike](/sherbimet/projektime-matje-elektrike/), [instalime elektrike dhe mirëmbajtje](/sherbimet/instalime-elektrike/), [Smart Home](/sherbimet/smart-home/), si dhe [kamera sigurie dhe sisteme alarmi](/sherbimet/sisteme-te-sigurise/).',
+    },
+    {
+      question: 'Kush i udhëheq punimet?',
+      answer:
+        'Punimet i udhëheqin inxhinierë elektrikë me Master në Energjetikë.',
+    },
+    {
+      question: 'Kur mund t’ju kontaktoj?',
+      answer:
+        'Orari ynë: {orari}. Na telefononi në {telefoni} ose na shkruani në {emaili}.',
+    },
+    {
+      question: 'Cili është ndryshimi mes inxhinierit elektrik dhe elektricistit?',
+      answer:
+        'Inxhinieri elektrik projekton rrjetin dhe llogarit ngarkesat, ndërsa elektricisti kryen instalimin. Energo Sys i ofron të dyja.',
+    },
+  ],
+};
+
 const cta = {
   tagline: 'Kontakti',
   title: 'Keni një projekt elektrik?',
@@ -209,7 +243,7 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
     seoTitle: 'Rreth nesh | Energo Sys, inxhinierë elektrikë në Kosovë',
     seoDescription:
       'Energo Sys udhëhiqet nga inxhinierë me Master në Energjetikë. Projektim, ekzekutim dhe mbikëqyrje e punimeve elektrike në të gjithë Kosovën.',
-    sections: { about: about(quote('Na kontaktoni')), process, why, stats, offers, cta },
+    sections: { about: about(quote('Na kontaktoni')), process, why, stats, offers, faq: aboutFaq, cta },
   },
   sherbimet: {
     path: '/sherbimet/',
