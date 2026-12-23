@@ -16,7 +16,7 @@ export const onRequest = defineMiddleware(async ({ url, locals, request }, next)
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   // An answer to a submitted form repeats what the visitor typed, so it is never stored.
-  if (isPage) response.headers.set('Cache-Control', request.method === 'GET' ? 'public, max-age=0, must-revalidate' : 'no-store');
+  if (isPage) response.headers.set('Cache-Control', request.method === 'POST' ? 'no-store' : 'public, max-age=0, must-revalidate');
   // The preview address is a copy of the site, so it always stays out.
   if (url.hostname.endsWith('.workers.dev')) response.headers.set('X-Robots-Tag', 'noindex');
   return response;

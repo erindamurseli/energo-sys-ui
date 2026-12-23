@@ -45,7 +45,7 @@ ${[
 
 ## Notes
 
-- The pages under /projektet/ marked as examples describe types of work, not completed client projects.
+- Pages under /projektet/ that name no client, location or year describe types of work, not completed client projects.
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };
