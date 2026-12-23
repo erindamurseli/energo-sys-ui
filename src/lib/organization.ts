@@ -75,6 +75,7 @@ export function organization(site: Site, services: Service[], base: URL) {
     name: site.legalName,
     legalName: site.legalName,
     alternateName: site.name,
+    identifier: { '@type': 'PropertyValue', propertyID: 'NUI', name: 'Numri unik identifikues (ARBK)', value: site.businessNumber },
     description: site.description,
     url: base.href,
     logo: new URL(logo.src, base).href,

@@ -5,6 +5,7 @@ export const GET: APIRoute = ({ locals: { site, services }, site: base }) => {
   const link = (label: string, path: string, text: string) => `- [${label}](${new URL(path, base).href}): ${text}`;
   const facts: [string, string | null][] = [
     ['Legal name', site.legalName],
+    ['Business number (NUI, Kosovo business register)', site.businessNumber],
     ['Type of business', 'Electrical engineering and electrical installation company (inxhinieri elektrike, elektricist)'],
     ['Service area', 'Prishtinë (Pristina) and all of Kosovo'],
     ['Address', site.address && `${site.address}, Kosovo`],

@@ -93,7 +93,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 - Source copy: https://energo-sys.com/. Rewrite it as natural Albanian SEO copy; skip its lorem ipsum
 - Never invent facts, clients, projects, reviews, prices, certifications or statistics
 - Unknown facts are `null`, render as `TO_CONFIRM`, and stay out of structured data
-- Confirmed by the user on 23 December 2026: phone, address and hours (Cilësimet); legal name "Energo Sys L.L.C.", founding date 6 May 2025, team of 2 and managing director Arton Aliu (`src/data/site.ts`). Name, address and phone must stay identical to the Google Business Profile
+- Confirmed by the user on 23 December 2026: phone, address and hours (Cilësimet); legal name "Energo Sys L.L.C.", business number (NUI) 812276576, founding date 6 May 2025, team of 2 and managing director Arton Aliu (`src/data/site.ts`). Name, address and phone must stay identical to the Google Business Profile
 - The emergency line and the figures in `WhySection.astro` are hidden while empty, not `TO_CONFIRM` (the user's decision, 23 December 2026)
 - To confirm: prices, project details, photo rights, and the old site's claims (1,200+ objects, 24/7 line, 100% safety)
 - Photos in `src/assets/photos/` come from the old site and look like stock. Never present them as real projects. The site shows no "Foto ilustruese" label on photos (the user's decision, 22 December 2026), even when `media.illustrative` is set

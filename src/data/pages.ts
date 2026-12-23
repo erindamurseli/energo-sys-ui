@@ -313,7 +313,7 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
           {
             type: 'table',
             items: [
-              { label: 'Emri ligjor dhe numri i biznesit', value: 'Për t’u konfirmuar' },
+              { label: 'Emri ligjor dhe numri i biznesit', value: 'Energo Sys L.L.C. NUI: 812276576' },
               { label: 'Adresa', value: '{adresa}' },
               { label: 'Telefoni', value: '{telefoni}' },
             ],

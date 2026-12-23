@@ -6,6 +6,8 @@ export const company = {
   name: 'Energo Sys',
   /** Must match the Google Business Profile letter for letter. */
   legalName: 'Energo Sys L.L.C.',
+  /** NUI in the Kosovo business register (ARBK). */
+  businessNumber: '812276576',
   /** ISO date. */
   founded: '2025-05-06',
   teamSize: 2,
