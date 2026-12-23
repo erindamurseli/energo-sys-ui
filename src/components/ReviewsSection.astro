@@ -1,0 +1,136 @@
+---
+import type { Section } from '../types/page';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props {
+  content: Section<'reviews'>;
+}
+
+const { content } = Astro.props;
+const STARS = [1, 2, 3, 4, 5];
+const { label, href } = content.action;
+const newTab = href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
+/** Only cards with a client's name and words. Without one, the whole section stays hidden. */
+const reviews = content.items.filter((item) => item.name.trim() !== '' && item.quote.trim() !== '');
+---
+
+{reviews.length > 0 && (
+  <section class="reviews section">
+    <div class="container">
+      <SectionHeading tagline={content.tagline} title={content.title} align="center" />
+      <ul>
+        {reviews.map((review, index) => (
+          <li data-reveal style={`--delay: ${(index % 3) * 100}ms`}>
+            <figure>
+              <div class="stars" role="img" aria-label={`Vlerësimi: ${review.rating} nga 5 yje`}>
+                {STARS.map((star) => (
+                  <svg class:list={{ on: star <= review.rating }} viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path d="M12 2.8l2.8 5.9 6.400.8-4.700 4.500 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400L2.800 9.500l6.400-.8z"></path>
+                  </svg>
+                ))}
+              </div>
+              <blockquote>“{review.quote}”</blockquote>
+              <figcaption>
+                <strong>{review.name}</strong>
+                {review.service && <span>{review.service}</span>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <p class="more" data-reveal>
+        <a class="btn btn-outline" href={href} {...newTab}>{label}{newTab.target && <span class="visually-hidden"> (hapet në dritare të re)</span>}</a>
+      </p>
+    </div>
+  </section>
+)}
+
+<style>
+  /* One or two cards stay centred. */
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.875rem;
+  }
+
+  li {
+    width: 100%;
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    transition: transform 400ms var(--ease);
+  }
+
+  .stars {
+    display: flex;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+  }
+
+  .stars path {
+    fill: none;
+    stroke: var(--gray-400);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .stars .on path {
+    fill: var(--yellow);
+    stroke: #d9ae1c;
+  }
+
+  blockquote {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-lg);
+    overflow-wrap: anywhere;
+  }
+
+  figcaption {
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--hairline);
+  }
+
+  strong,
+  figcaption span {
+    display: block;
+  }
+
+  strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  figcaption span {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .more {
+    margin-top: var(--space-12);
+    text-align: center;
+  }
+
+  @media (min-width: 62rem) {
+    li {
+      width: calc((100% - 2 * 1.875rem) / 3);
+    }
+  }
+
+  @media (hover: hover) {
+    figure:hover {
+      transform: translateY(-6px);
+    }
+  }
+</style>

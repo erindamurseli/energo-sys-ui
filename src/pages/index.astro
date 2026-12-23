@@ -10,6 +10,7 @@ import Icon from '../components/Icon.astro';
 import JsonLd from '../components/JsonLd.astro';
 import ProcessSection from '../components/ProcessSection.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
+import ReviewsSection from '../components/ReviewsSection.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ServiceCarousel from '../components/ServiceCarousel.astro';
 import ServiceGrid from '../components/ServiceGrid.astro';
@@ -23,7 +24,7 @@ import { getAllProjects } from '../lib/projects';
 
 const { services, site } = Astro.locals;
 const [page, allProjects, allPosts] = await Promise.all([getPage('home', site), getAllProjects(), getAllPosts()]);
-const { hero, features, about, services: servicesHeading, process, why, stats, projects: projectsHeading, team, offers, faq, blog, cta } = page.sections;
+const { hero, features, about, services: servicesHeading, process, why, stats, projects: projectsHeading, team, offers, reviews, faq, blog, cta } = page.sections;
 const projects = allProjects.slice(0, 6);
 const posts = allPosts.slice(0, 3);
 
@@ -74,6 +75,8 @@ const side = (index: number, total: number) => (index === 0 ? 'left' : index ===
       <ServiceCarousel services={services} />
     </div>
   </section>
+
+  <ReviewsSection content={reviews} />
 
   <FaqSection content={faq} />
 

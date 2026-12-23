@@ -79,7 +79,8 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 - Service pages follow Erepair's service detail page: 850 px content beside a 410 px sidebar with the service list and a quote box. Quote links carry `?sherbimi=<slug>` to preselect the form
 - Project pages follow Erepair's project detail page: 850 px content beside a 410 px sidebar (information, quote box). Quote links also carry `projekti` and `kategoria`, which prefill the message
 - Section titles use `SplitTitle.astro`, which reveals them word by word
-- Left out because we have no real content: testimonials, client logos, contact map
+- Reviews (`ReviewsSection.astro`, home page, the user's wish of 23 December 2026): up to nine cards, edited in the panel. A card without a client's name and words is not shown, and the section stays hidden until there is one. Never write a review ourselves, and never add review structured data (Google does not accept a company's reviews of itself)
+- Left out because we have no real content: client logos, contact map
 - Team (`TeamSection.astro`, home page): names and titles come from energo-sys.com. Portraits are drawn placeholders until real ones arrive; never use stock people here. Its social icons had no links, so they are left out
 - Blog posts follow Erepair's blog detail page: 850 px article beside a 410 px sidebar (categories, recent posts, quote box). Filters are real pages, `/blog/kategoria/<slug>/`, so they work without JavaScript
 - `PrevNext.astro` and `Photo.astro` are shared by projects and blog

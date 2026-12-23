@@ -56,6 +56,10 @@ interface Cta extends Heading {
   action: Action;
 }
 type HeadingAction = Heading & { action: Action };
+/** Real reviews only. A card without a name or a quote is not shown. */
+interface Reviews extends HeadingAction {
+  items: { name: string; service: string; rating: number; quote: string }[];
+}
 
 export type TextBlock =
   | { type: 'heading' | 'subheading' | 'paragraph'; text: string }
@@ -74,6 +78,7 @@ export interface PageSections {
     projects: HeadingAction;
     team: Heading & { members: { name: string; role: string; photo: string | null }[] };
     offers: Heading;
+    reviews: Reviews;
     faq: Faq;
     blog: HeadingAction;
     cta: Cta;

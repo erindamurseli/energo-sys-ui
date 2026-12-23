@@ -185,6 +185,14 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
         ],
       },
       offers,
+      reviews: {
+        tagline: 'Vlerësime',
+        title: 'Çfarë thonë klientët tanë',
+        // Empty until a client gives a real review.
+        items: Array.from({ length: 3 }, () => ({ name: '', service: '', rating: 5, quote: '' })),
+        // The company's Google Business Profile.
+        action: { label: 'Vlerësimet në Google', href: 'https://g.page/r/CYi4fHUmMV57EBM/' },
+      },
       faq,
       blog: {
         tagline: 'Blog',
