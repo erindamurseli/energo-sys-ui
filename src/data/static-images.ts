@@ -13,11 +13,11 @@ export const staticImages = {
   'hero-wiring': { file: 'photos/kabllim-paneli.webp', widths: [640, 1000] },
   'hero-house': { file: 'photos/smart-home-shtepi.webp', widths: [640, 1000] },
   'about-measuring': { file: 'photos/matje-multimeter.webp', widths: [400, 700, 1000] },
-  'about-planning': { file: 'photos/projektim-vizatime.webp', widths: [300, 520, 800] },
+  'about-planning': { file: 'photos/projektim-vizatime.webp', widths: [300, 520, 800, 1600] },
   'cta-electrician': { file: 'photos/instalim-kuadro.webp', widths: [480, 800, 1200] },
   'why-plan': { file: 'photos/inxhinier-plane.webp', widths: [640, 1000, 1400] },
   'page-worker': { file: 'cutouts/elektricist-plan-ngjyra.webp', widths: [300, 480, 800] },
-  'contact-site': { file: 'photos/instalime-ndertim.webp', widths: [480, 800, 1200] },
+  'contact-site': { file: 'photos/instalime-ndertim.webp', widths: [480, 800, 1200, 1600] },
 } as const satisfies Record<string, { file: string; widths: readonly (number | 'original')[] }>;
 
 export type StaticImageName = keyof typeof staticImages;

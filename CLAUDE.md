@@ -75,7 +75,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 - Measurements: 1290 px content, 20 px card radius, 12 px button radius, 60 px buttons, about 120 px between sections
 - Hero (`HeroSlider.astro`): 793 px tall at 1521 px wide, 90/110 px title, stripes at 52°, fade between three slides every 7 s. `--u` is one design pixel and scales the whole composition. It pauses on hover, focus, hidden tab and reduced motion
 - Hero slides use only confirmed services. The figures in `src/assets/cutouts/` were cut from the existing stock photos
-- Inner pages open with `PageHeader.astro` (454 px, breadcrumbs, cut-out photo)
+- Inner pages open with `PageHeader.astro` (454 px, white title and breadcrumbs). An ordinary photo covers the whole banner under a dark blue overlay (the user's wish, 23 December 2026); a cut-out stands on the plain dark blue
 - Header (`Header.astro`): no "Ballina" item, the logo links home. "Shërbimet" is a link to `/sherbimet/` (the user's wish, for Google sitelinks) that also opens the mega menu (hover, first tap on touch screens, arrow down, Escape); on mobile it is an accordion in the drawer. Both lists come from `services`
 - The mega menu is a ruled sheet the full width of the viewport, 70/30, in the client's own colours (set on `.mega`): index numbers, navy titles, a hairline that turns navy on hover, and a pale utility rail. No icons, cards, gradients or glow
 - Service pages follow Erepair's service detail page: 850 px content beside a 410 px sidebar with the service list and a quote box. Quote links carry `?sherbimi=<slug>` to preselect the form

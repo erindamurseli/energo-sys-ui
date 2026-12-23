@@ -21,6 +21,9 @@ const { name: prepared, alt } = preparedPhotos['elektricist-plan-ngjyra'];
 const original: PagePhoto = { id: 'elektricist-plan-ngjyra', prepared, alt, transparent: true };
 
 const { title, heading = title, tagline, parent, photo = original } = Astro.props;
+/** An ordinary photo covers the whole banner; a cut-out cannot, so it stands on the plain dark blue. */
+const scene = photo?.transparent ? null : photo;
+const cutout = photo?.transparent ? photo : null;
 const trail = [{ label: 'Ballina', href: '/' }, ...(parent ? [parent] : []), { label: title, href: Astro.url.pathname }];
 
 const breadcrumbs = {
@@ -35,15 +38,12 @@ const breadcrumbs = {
 };
 ---
 
-<section>
-  <svg class="circuit" viewBox="0 0 760 450" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-    <path d="M0 70h120l60-60M0 130h170l90-90h110M0 190h90l50 50h120l110-110h130M0 330h150l70-70h140l80-80h170M60 450l90-90h170l90-90h110M230 450l60-60h150l110-110h90M430 450l70-70h120l60-60"></path>
-    <g fill="currentColor" stroke="none">
-      <circle cx="180" cy="10" r="8"></circle><circle cx="370" cy="40" r="8"></circle><circle cx="500" cy="130" r="8"></circle>
-      <circle cx="610" cy="180" r="8"></circle><circle cx="520" cy="270" r="8"></circle><circle cx="640" cy="280" r="8"></circle>
-      <circle cx="680" cy="320" r="8"></circle>
-    </g>
-  </svg>
+<section class="on-dark">
+  {scene && (
+    <div class="scene">
+      <PageImage photo={scene} sizes="(min-width: 48rem) 100vw, 160vw" loading="eager" fetchpriority="high" />
+    </div>
+  )}
   <div class="container">
     <div class="copy">
       {tagline && <p class="tagline">{tagline}</p>}
@@ -59,9 +59,9 @@ const breadcrumbs = {
         </ol>
       </nav>
     </div>
-    {photo && (
-      <div class:list={['photo', { scene: !photo.transparent }]}>
-        <PageImage photo={photo} sizes={photo.transparent ? '(min-width: 62rem) 400px, 60vw' : '(min-width: 48rem) 50vw, 92vw'} loading="eager" />
+    {cutout && (
+      <div class="cutout">
+        <PageImage photo={cutout} sizes="(min-width: 62rem) 400px, 60vw" loading="eager" />
       </div>
     )}
   </div>
@@ -70,26 +70,52 @@ const breadcrumbs = {
 
 <style>
   section {
+    --focus: var(--white);
+    /* Strong enough for white text on any photo; lighter only where no text reaches. */
+    --overlay: linear-gradient(90deg, rgb(12 30 48 / 0.92), rgb(15 74 117 / 0.76));
     position: relative;
     overflow: hidden;
-    background: var(--surface-raised);
+    background: linear-gradient(90deg, var(--navy), var(--blue-800));
   }
 
-  .circuit {
+  .scene,
+  .scene::after {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 47.5rem;
+    inset: 0;
+  }
+
+  .scene::after {
+    background: var(--overlay);
+    content: '';
+  }
+
+  .scene img {
+    display: block;
+    width: 100%;
+    max-width: none;
     height: 100%;
-    color: #e3edf3;
-    mask-image: linear-gradient(90deg, #000 40%, transparent);
+    object-fit: cover;
+    object-position: center;
   }
 
   .container {
     position: relative;
     display: grid;
     align-items: center;
-    padding-block: var(--space-12) 0;
+    min-height: 17.5rem;
+    padding-block: var(--space-12);
+  }
+
+  .container:has(.cutout) {
+    padding-bottom: 0;
+  }
+
+  .copy {
+    max-width: 48rem;
+  }
+
+  .tagline {
+    color: var(--white);
   }
 
   h1 {
@@ -121,38 +147,24 @@ const breadcrumbs = {
     gap: 0.625rem;
   }
 
-  li :global(svg) {
-    color: var(--accent);
-  }
-
   a {
     text-decoration: none;
   }
 
   a:hover {
-    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
-  .photo {
-    position: relative;
+  .cutout {
     justify-self: end;
     margin-top: var(--space-6);
   }
 
-  .photo img {
+  .cutout img {
     display: block;
     width: auto;
     height: 14rem;
-  }
-
-  /* An ordinary photo fills its side of the banner; a cut-out stands on the bottom edge. */
-  .scene {
-    justify-self: stretch;
-  }
-
-  .scene img {
-    width: 100%;
-    object-fit: cover;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -165,7 +177,7 @@ const breadcrumbs = {
       animation-delay: 150ms;
     }
 
-    .photo {
+    .cutout {
       --from: 8rem 0;
       animation: reveal 1s var(--ease) 200ms backwards;
     }
@@ -175,36 +187,28 @@ const breadcrumbs = {
     .container {
       grid-template-columns: 1fr auto;
       min-height: 28.375rem;
+    }
+
+    .container:has(.cutout) {
       padding-top: 0;
     }
 
-    .photo {
+    .cutout {
       align-self: end;
       margin: 0 clamp(0rem, 7vw, 6.25rem) 0 0;
     }
 
-    .photo img {
+    .cutout img {
       height: clamp(20rem, 36vw, 26.5rem);
       max-width: 45vw;
       object-fit: contain;
       object-position: 50% 100%;
     }
+  }
 
-    .scene {
-      align-self: stretch;
-      width: clamp(18rem, 48vw, 50rem);
-      /* Reaches the edge of the screen; the section clips what a scrollbar adds. */
-      margin: 0 calc((min(100vw, var(--container) + 2 * var(--gutter)) - 100vw) / 2 - var(--gutter)) 0 0;
-    }
-
-    .scene img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      max-width: none;
-      height: 100%;
-      object-fit: cover;
-      mask-image: linear-gradient(90deg, transparent, #000 30%);
+  @media (min-width: 75rem) {
+    section {
+      --overlay: linear-gradient(90deg, rgb(12 30 48 / 0.92), rgb(15 52 84 / 0.8) 60%, rgb(15 74 117 / 0.55));
     }
   }
 </style>
