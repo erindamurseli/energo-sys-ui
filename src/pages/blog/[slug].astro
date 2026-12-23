@@ -12,7 +12,7 @@ import PrevNext from '../../components/PrevNext.astro';
 import { company, TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getAllPosts, getReadingMinutes } from '../../lib/blog';
-import { organizationId } from '../../lib/organization';
+import { organizationReference } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
 
 // Banner photo and contact banner come from the main blog page.
@@ -20,6 +20,7 @@ const [posts, blog] = await Promise.all([getAllPosts(), getPage('blog', Astro.lo
 const post = posts.find((item) => item.slug === Astro.params.slug);
 if (!post) return Astro.rewrite('/404/');
 
+const service = Astro.locals.services.find((item) => item.slug === post.serviceSlug);
 const description = post.seoDescription ?? post.description;
 
 // Date and author join the structured data only once they are confirmed.
@@ -33,7 +34,7 @@ const jsonLd = {
   articleSection: post.category.name,
   inLanguage: company.lang,
   mainEntityOfPage: url,
-  publisher: { '@type': 'Organization', '@id': organizationId(Astro.site!), name: company.name, url: Astro.site?.href },
+  publisher: organizationReference(Astro.locals.site, Astro.site!),
   ...(post.date && { datePublished: post.date }),
   ...(post.author && { author: { '@type': 'Person', name: post.author } }),
 };
@@ -64,6 +65,7 @@ const jsonLd = {
         )}
         <p class="lead" data-reveal>{post.description}</p>
         <ArticleBody blocks={post.body} />
+        {service && <p class="related">Shërbimi përkatës: <a href={`/sherbimet/${service.slug}/`}>{service.title}</a></p>}
       </article>
       <BlogSidebar post={post} posts={posts} />
     </div>
@@ -136,6 +138,11 @@ const jsonLd = {
     border-left: 2px solid var(--navy);
     font-weight: 500;
     line-height: 1.6;
+  }
+
+  .related {
+    margin-top: var(--space-6);
+    font-weight: 500;
   }
 
   .lead {

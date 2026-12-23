@@ -24,6 +24,7 @@ interface PostRow {
   body: string;
   seo_title: string | null;
   seo_description: string | null;
+  updated_at: string;
 }
 
 type StoredBlock = Exclude<ArticleBlock, { type: 'photos' }> | { type: 'photos'; photos: string[] };
@@ -61,6 +62,7 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     ),
     seoTitle: row.seo_title,
     seoDescription: row.seo_description,
+    updatedAt: row.updated_at,
   }));
 }
 

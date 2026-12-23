@@ -14,8 +14,12 @@ export default defineConfig({
     inspectorPort: false,
   }),
   session: false,
-  // The address used by the previous website.
-  redirects: { '/kontakt/': '/kontakti/' },
+  // Addresses of the previous website that Google still knows (Search Console, December 2026).
+  redirects: {
+    '/kontakt/': '/kontakti/',
+    '/uber-uns/': '/rreth-nesh/',
+    '/leistungen/': '/sherbimet/',
+  },
   fonts: [
     {
       provider: fontProviders.fontsource(),

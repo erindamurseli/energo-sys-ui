@@ -10,16 +10,19 @@ export const GET: APIRoute = async ({ locals, site }) => {
     getAllPosts(),
     getPage('privatesia', locals.site),
   ]);
-  const paths = [
-    ...['/', '/rreth-nesh/', '/sherbimet/', '/projektet/', '/blog/', '/kontakti/'],
+  // `lastmod` only where the panel records the change of that very page; Google ignores dates it cannot trust.
+  const pages: { path: string; updatedAt?: string }[] = [
+    ...['/', '/rreth-nesh/', '/sherbimet/', '/projektet/', '/blog/', '/kontakti/'].map((path) => ({ path })),
     // The privacy page is `noindex` while it is a draft.
-    ...(privacy.sections.content.notice === '' ? ['/privatesia/'] : []),
-    ...locals.services.map(({ slug }) => `/sherbimet/${slug}/`),
-    ...projects.map(({ slug }) => `/projektet/${slug}/`),
-    ...getCategories(posts).map(({ slug }) => `/blog/kategoria/${slug}/`),
-    ...posts.map(({ slug }) => `/blog/${slug}/`),
+    ...(privacy.sections.content.notice === '' ? [{ path: '/privatesia/' }] : []),
+    ...locals.services.map(({ slug, updatedAt }) => ({ path: `/sherbimet/${slug}/`, updatedAt })),
+    ...projects.map(({ slug, updatedAt }) => ({ path: `/projektet/${slug}/`, updatedAt })),
+    ...getCategories(posts).map(({ slug }) => ({ path: `/blog/kategoria/${slug}/` })),
+    ...posts.map(({ slug, updatedAt }) => ({ path: `/blog/${slug}/`, updatedAt })),
   ];
-  const urls = paths.map((path) => `<url><loc>${new URL(path, site).href}</loc></url>`).join('');
+  const urls = pages
+    .map(({ path, updatedAt }) => `<url><loc>${new URL(path, site).href}</loc>${updatedAt ? `<lastmod>${updatedAt}</lastmod>` : ''}</url>`)
+    .join('');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, {
     headers: { 'Content-Type': 'application/xml; charset=utf-8' },
   });

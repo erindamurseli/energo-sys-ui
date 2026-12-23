@@ -9,6 +9,29 @@ export const defaultShareImage = shareImage.src;
 /** How other structured data points to the company. */
 export const organizationId = (base: URL) => new URL('/#organization', base).href;
 
+/** `Electrician` is schema.org's LocalBusiness type for electrical companies. Google needs an address for it. */
+const organizationType = (site: Site) => (site.address ? 'Electrician' : 'Organization');
+
+/** The company inside other structured data. The type must match the full entry, because they share one `@id`. */
+export const organizationReference = (site: Site, base: URL) => ({
+  '@type': organizationType(site),
+  '@id': organizationId(base),
+  name: site.name,
+  url: base.href,
+  ...(site.address && { address: toPostalAddress(site.address) }),
+});
+
+/** The name Google shows above results. Only for the home page. */
+export const website = (site: Site, base: URL) => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': new URL('/#website', base).href,
+  name: site.name,
+  url: base.href,
+  inLanguage: site.lang,
+  publisher: { '@id': organizationId(base) },
+});
+
 /** "Rr. Shembull 1, 10000 Prishtinë": the street, then the city. Text without a comma stays whole. */
 function toPostalAddress(address: string) {
   const parts = address.split(',').map((part) => part.trim()).filter((part) => part && !/^kosov[ëa]$/iu.test(part));
@@ -28,13 +51,13 @@ function toPostalAddress(address: string) {
 
 /**
  * The company for search engines, from Cilësimet. Confirmed facts only: an empty fact is left out.
- * Google needs an address for LocalBusiness, so until there is one the company is an Organization.
+ * Until there is an address the company is an Organization: see `organizationType`.
  */
 export function organization(site: Site, services: Service[], base: URL) {
   const hours = toOpeningHours(site.hours);
   return {
     '@context': 'https://schema.org',
-    '@type': site.address ? 'LocalBusiness' : 'Organization',
+    '@type': organizationType(site),
     '@id': organizationId(base),
     name: site.name,
     url: base.href,

@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import HeroSlider from '../components/HeroSlider.astro';
 import Icon from '../components/Icon.astro';
+import JsonLd from '../components/JsonLd.astro';
 import ProcessSection from '../components/ProcessSection.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -16,6 +17,7 @@ import TeamSection from '../components/TeamSection.astro';
 import WhySection from '../components/WhySection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllPosts } from '../lib/blog';
+import { website } from '../lib/organization';
 import { getPage } from '../lib/pages';
 import { getAllProjects } from '../lib/projects';
 
@@ -30,6 +32,7 @@ const side = (index: number, total: number) => (index === 0 ? 'left' : index ===
 ---
 
 <BaseLayout title={page.seoTitle} description={page.seoDescription}>
+  <JsonLd slot="head" data={website(site, Astro.site!)} />
   <Header slot="header" />
 
   <HeroSlider content={hero} />

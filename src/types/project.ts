@@ -29,4 +29,6 @@ export interface Project {
   /** Overrides for search engines; `null` uses the title and the text above. */
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Last change in the panel, ISO date and time. For the sitemap. */
+  updatedAt: string;
 }

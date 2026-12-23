@@ -28,6 +28,8 @@ export interface Service {
   description: string;
   items: string[];
   photo: Photo;
+  /** Last change in the panel, ISO date and time. For the sitemap. */
+  updatedAt: string;
 }
 
 export interface ServicePage {
@@ -55,6 +57,7 @@ type ServiceRow = MediaRow & {
   icon: IconName;
   description: string;
   items: string;
+  updated_at: string;
 };
 
 /** What every page needs. Called once per request, by the middleware. */
@@ -62,7 +65,7 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
   const [settings, services] = await env.DB.batch([
     env.DB.prepare('SELECT key, value FROM settings'),
     env.DB.prepare(
-      `SELECT slug, title, menu_text, label, icon, description, items, ${mediaColumns}
+      `SELECT slug, title, menu_text, label, icon, description, items, services.updated_at, ${mediaColumns}
        FROM services JOIN media ON media.id = services.photo_media_id ORDER BY services.sort_order`,
     ),
   ]);
@@ -101,6 +104,7 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
       description: row.description,
       items: JSON.parse(row.items),
       photo: toPhoto(row),
+      updatedAt: row.updated_at,
     })),
   };
 }

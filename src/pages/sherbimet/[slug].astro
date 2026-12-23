@@ -13,7 +13,7 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
 import { TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { organizationId } from '../../lib/organization';
+import { organizationReference } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
 import { getServicePage } from '../../lib/site';
 
@@ -32,7 +32,7 @@ const terms = [
   { label: 'Garancia', value: TO_CONFIRM },
 ];
 
-// Confirmed facts only: no price, rating, phone or address.
+// Confirmed facts only: no price or rating.
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -44,7 +44,7 @@ const jsonLd = {
   url,
   image: new URL(service.photo.shareImage, Astro.site).href,
   areaServed: { '@type': 'Place', name: 'Kosovë' },
-  provider: { '@type': 'Organization', '@id': organizationId(Astro.site!), name: site.name, url: Astro.site?.href, email: site.email },
+  provider: organizationReference(site, Astro.site!),
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: page.scopeTitle,

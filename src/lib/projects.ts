@@ -27,6 +27,7 @@ interface ProjectRow {
   gallery: string;
   seo_title: string | null;
   seo_description: string | null;
+  updated_at: string;
 }
 
 /** Every published project, in the order set in the admin panel. */
@@ -68,6 +69,7 @@ export async function getAllProjects(): Promise<Project[]> {
       gallery: (JSON.parse(row.gallery) as string[]).map(findPhoto).filter(isPhoto),
       seoTitle: row.seo_title,
       seoDescription: row.seo_description,
+      updatedAt: row.updated_at,
     };
   });
 }
