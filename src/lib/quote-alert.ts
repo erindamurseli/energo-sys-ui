@@ -24,6 +24,8 @@ function compose({ id, name, email, phone, service, message }: QuoteAlert) {
   return {
     from: { email: env.ALERT_FROM, name: 'Energo Sys' },
     to: env.ALERT_TO,
+    // Reply writes to the client.
+    replyTo: email,
     subject: `Kërkesë e re: ${service ?? 'shërbim i pacaktuar'}`,
     text: [
       'Keni një kërkesë të re nga faqja.',
@@ -41,7 +43,7 @@ function compose({ id, name, email, phone, service, message }: QuoteAlert) {
   };
 }
 
-/** Errors that mean "not sent, try later". Only these are repeated, so nobody gets the email twice. */
+/** Errors that mean "not sent, try later". Only these and a refused address are repeated, so nobody gets the email twice. */
 const TRY_LATER = ['E_RATE_LIMIT_EXCEEDED', 'E_EMAIL_SENDING_NOT_READY'];
 
 const errorCode = (error: unknown) =>
@@ -61,9 +63,15 @@ export async function sendQuoteAlert(quote: QuoteAlert): Promise<void> {
     try {
       await env.ALERT_EMAIL.send(email);
     } catch (error) {
-      if (!TRY_LATER.includes(errorCode(error))) throw error;
-      await scheduler.wait(2_000);
-      await env.ALERT_EMAIL.send(email);
+      const code = errorCode(error);
+      if (code === 'E_VALIDATION_ERROR') {
+        // Nothing was sent, most likely because of the client's address. The alert matters more than Reply.
+        const { replyTo, ...withoutReply } = email;
+        await env.ALERT_EMAIL.send(withoutReply);
+      } else if (TRY_LATER.includes(code)) {
+        await scheduler.wait(2_000);
+        await env.ALERT_EMAIL.send(email);
+      } else throw error;
     }
   } catch (error) {
     console.error(`Alert for request ${quote.id} not sent: ${errorCode(error)}`);
