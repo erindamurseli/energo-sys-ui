@@ -12,6 +12,11 @@ export const company = {
   director: { name: 'Arton Aliu', role: 'Drejtor menaxhues' },
   locale: 'sq_XK',
   lang: 'sq',
+  /** For structured data and llms.txt. Facts only. */
+  description:
+    'Energo Sys L.L.C. është kompani e inxhinierisë elektrike në Prishtinë. Ofron projektime dhe matje elektrike, instalime elektrike dhe mirëmbajtje, Smart Home, kamera sigurie dhe sisteme alarmi në Prishtinë dhe në gjithë Kosovën.',
+  /** The Google Business Profile. */
+  googleProfile: 'https://g.page/r/CYi4fHUmMV57EBM/',
   serviceArea: 'Mbulim i plotë në të gjithë Kosovën',
 };
 

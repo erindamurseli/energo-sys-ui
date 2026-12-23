@@ -57,7 +57,7 @@ const jsonLd = {
     ))}
   </div>
 
-  <FaqSection content={page.sections.faq} />
+  <FaqSection structured={false} content={page.sections.faq} />
   <div class="cta"><CTABanner content={page.sections.cta} /></div>
   <Footer slot="footer" />
 </BaseLayout>

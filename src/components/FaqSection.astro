@@ -1,5 +1,7 @@
 ---
 import type { Section } from '../types/page';
+import { TO_CONFIRM } from '../data/site';
+import JsonLd from './JsonLd.astro';
 import RichText from './RichText.astro';
 import SplitTitle from './SplitTitle.astro';
 
@@ -7,9 +9,20 @@ interface Props {
   content: Section<'faq'>;
   /** Replaces the button's address, to keep the service the visitor was reading about. */
   href?: string;
+  /** `false` where the same questions already have structured data on another page. */
+  structured?: boolean;
 }
 
-const { content, href = Astro.props.content.action.href } = Astro.props;
+const { content, href = Astro.props.content.action.href, structured = true } = Astro.props;
+
+/** The same questions and answers as on the page, with `[text](address)` as plain text. Unconfirmed answers stay out. */
+const questions = content.items
+  .filter(({ answer }) => !answer.toLowerCase().includes(TO_CONFIRM.toLowerCase()))
+  .map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') },
+  }));
 ---
 
 <section class="faq">
@@ -29,6 +42,9 @@ const { content, href = Astro.props.content.action.href } = Astro.props;
       ))}
     </div>
   </div>
+  {structured && questions.length > 0 && (
+    <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'sq', mainEntity: questions }} />
+  )}
 </section>
 
 <style>

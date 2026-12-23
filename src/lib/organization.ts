@@ -14,12 +14,15 @@ const organizationType = (site: Site) => (site.address ? 'Electrician' : 'Organi
 
 /** Where the company works. English names, because search engines match places by them. */
 export const areaServed = [
-  { '@type': 'City', name: 'Prishtinë', alternateName: 'Pristina' },
-  { '@type': 'Country', name: 'Kosovo', alternateName: 'Kosovë' },
+  { '@type': 'City', name: 'Prishtinë', alternateName: 'Pristina', sameAs: 'https://www.wikidata.org/wiki/Q25270' },
+  { '@type': 'Country', name: 'Kosovo', alternateName: 'Kosovë', sameAs: 'https://www.wikidata.org/wiki/Q1246' },
 ];
 
 /** The service and the kinds of work in it, as listed in the panel. */
 export const serviceTypes = (service: Service) => [...new Set([service.title, ...service.items])];
+
+/** How the company's list of services points to the service pages. */
+export const serviceId = (slug: string, base: URL) => new URL(`/sherbimet/${slug}/#service`, base).href;
 
 /** The company inside other structured data. The type must match the full entry, because they share one `@id`. */
 export const organizationReference = (site: Site, base: URL) => ({
@@ -72,6 +75,7 @@ export function organization(site: Site, services: Service[], base: URL) {
     name: site.legalName,
     legalName: site.legalName,
     alternateName: site.name,
+    description: site.description,
     url: base.href,
     logo: new URL(logo.src, base).href,
     image: new URL(defaultShareImage, base).href,
@@ -79,6 +83,16 @@ export function organization(site: Site, services: Service[], base: URL) {
     ...(site.phone && { telephone: site.phone }),
     ...(site.address && { address: toPostalAddress(site.address) }),
     ...(site.address && hours.length > 0 && { openingHoursSpecification: hours }),
+    ...(site.address && { hasMap: site.googleProfile }),
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      email: site.email,
+      ...(site.phone && { telephone: site.phone }),
+      areaServed: 'XK',
+      availableLanguage: site.lang,
+    },
+    knowsAbout: services.map((service) => service.title),
     foundingDate: site.founded,
     numberOfEmployees: { '@type': 'QuantitativeValue', value: site.teamSize },
     employee: { '@type': 'Person', name: site.director.name, jobTitle: site.director.role },
@@ -88,6 +102,7 @@ export function organization(site: Site, services: Service[], base: URL) {
       '@type': 'Offer',
       itemOffered: {
         '@type': 'Service',
+        '@id': serviceId(service.slug, base),
         name: service.title,
         serviceType: serviceTypes(service),
         description: service.description,

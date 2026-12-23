@@ -14,7 +14,7 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
 import { serviceHeadings, TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { areaServed, organizationReference, serviceTypes } from '../../lib/organization';
+import { areaServed, organizationReference, serviceId, serviceTypes } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
 import { getServicePage } from '../../lib/site';
 
@@ -38,7 +38,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Service',
-  '@id': `${url}#service`,
+  '@id': serviceId(service.slug, Astro.site!),
   name: service.title,
   serviceType: serviceTypes(service),
   description: page.metaDescription,
