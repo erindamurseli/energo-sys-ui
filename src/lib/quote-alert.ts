@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { company } from '../data/site';
 
 /** Everything the visitor sent, with the service as its title. Add new form fields here and in `compose`. */
 export interface QuoteAlert {
@@ -14,52 +15,65 @@ export interface QuoteAlert {
 /** Strangers type these values, so a short field must not be able to add its own lines to the email. */
 const oneLine = (value: string) => value.replace(/\s+/g, ' ').trim();
 
-/** Strangers type these values, so none of them may become HTML. */
+/**
+ * Removes HTML tags, but keeps other uses of < and >, such as "Arta <arta@shembull.com>" or "5 < 10".
+ * Repeats, because removing one tag can leave another. The panel keeps the original text.
+ */
+function stripTags(value: string): string {
+  const stripped = value.replace(/<!--[\s\S]*?-->|<\/?[a-z][a-z0-9-]*(?:[\s/][^<>]*)?>/gi, '');
+  return stripped === value ? value : stripTags(stripped);
+}
+
+/** Strangers type these values, so whatever is left after `stripTags` still must not become HTML. */
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
-/** One line of the email's table. `value` is already HTML. */
-const row = (label: string, value: string) =>
-  `<tr><td style="padding:6px 20px 6px 0;color:#636c72;vertical-align:top;white-space:nowrap">${label}</td><td style="padding:6px 0;font-weight:bold;vertical-align:top;word-break:break-word">${value}</td></tr>`;
+/** Letters such as ë and ç as HTML codes, so they show correctly whatever encoding a mail program assumes. */
+const asciiOnly = (html: string) => html.replace(/[^\x00-\x7f]/gu, (character) => `&#${character.codePointAt(0)};`);
+
+const MUTED = '#6b7280';
+const DIVIDER = '1px solid #e5e7eb';
+
+/** Tables and inline styles, because Outlook ignores most other CSS. Normal weight everywhere (the user's wish). */
+const layout = (intro: string, details: [label: string, value: string][], message: string, footer: string[]) => `<!doctype html>
+<html lang="sq">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:400;line-height:1.6;color:#1f2937">
+<tr><td style="padding:24px 24px 16px">${intro}</td></tr>
+<tr><td style="padding:0 24px 20px">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;font-weight:400;line-height:1.6;color:#1f2937">
+${details.map(([label, value]) => `<tr><td style="padding:4px 24px 4px 0;color:${MUTED};vertical-align:top;white-space:nowrap">${label}:</td><td style="padding:4px 0;vertical-align:top;word-break:break-word">${escapeHtml(value)}</td></tr>`).join('\n')}
+</table>
+</td></tr>
+<tr><td style="padding:0 24px"><div style="border-top:${DIVIDER};padding:20px 0 4px;color:${MUTED}">Mesazhi:</div></td></tr>
+<tr><td style="padding:0 24px 28px;word-break:break-word">${escapeHtml(message).replaceAll('\n', '<br>')}</td></tr>
+<tr><td style="padding:0 24px 24px"><div style="border-top:${DIVIDER};padding-top:16px;font-size:12px;color:${MUTED}">${footer.join('<br>')}</div></td></tr>
+</table>
+</body>
+</html>`;
 
 function compose(quote: QuoteAlert) {
-  const { service, message } = quote;
+  const { service } = quote;
+  const clean = (value: string) => oneLine(stripTags(value)) || '-';
   // The order the company asked for. A service nobody chose is left out: the chat card does not ask for it.
   const details: [label: string, value: string][] = [
-    ['Emri', oneLine(quote.name)],
-    ['Telefoni', oneLine(quote.phone) || '-'],
-    ['Email', oneLine(quote.email) || '-'],
+    ['Emri', clean(quote.name)],
+    ['Telefoni', clean(quote.phone)],
+    ['Email', clean(quote.email)],
     ...(service ? [['Shërbimi', service] as [string, string]] : []),
   ];
+  const intro = 'Keni një kërkesë të re nga faqja.';
+  const message = stripTags(quote.message).trim() || '-';
+  const footer = [company.legalName, 'Prishtinë', env.ALERT_TO];
   return {
     from: { email: env.ALERT_FROM, name: 'Energo Sys' },
     to: env.ALERT_TO,
     // Reply writes to the client.
     ...(quote.email ? { replyTo: quote.email } : {}),
     subject: `Kërkesë e re: ${service ?? 'shërbim i pacaktuar'}`,
-    // The message comes last, so everything after its label is the visitor's own words.
-    text: [
-      'Keni një kërkesë të re nga faqja.',
-      '',
-      ...details.map(([label, value]) => `${label}: ${value}`),
-      '',
-      'Mesazhi:',
-      '',
-      message,
-    ].join('\n'),
-    // Tables and inline styles, because Outlook ignores most other CSS.
-    html: `<!doctype html>
-<html lang="sq">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:24px;background:#ffffff;color:#171717;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5">
-<p style="margin:0 0 16px">Keni një kërkesë të re nga faqja.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:16px;line-height:1.5">
-${details.map(([label, value]) => row(`${label}:`, escapeHtml(value))).join('\n')}
-</table>
-<p style="margin:24px 0 8px;color:#636c72">Mesazhi:</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-size:16px;line-height:1.5"><tr><td style="padding:16px;background:#f4f9fc;word-break:break-word">${escapeHtml(message).replaceAll('\n', '<br>')}</td></tr></table>
-</body>
-</html>`,
+    text: [intro, '', ...details.map(([label, value]) => `${label}: ${value}`), '', 'Mesazhi:', message, '', '--', ...footer].join('\n'),
+    html: asciiOnly(layout(intro, details, message, footer)),
   };
 }
 
