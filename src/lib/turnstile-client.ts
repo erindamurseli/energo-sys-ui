@@ -17,6 +17,10 @@ declare global {
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 /** How long a form waits for a token when no click is needed. */
 const PATIENCE = 20_000;
+/** How long it waits for Cloudflare's script. On some phones and networks it neither loads nor fails. */
+const LOADING = 10_000;
+
+const pause = (time: number) => new Promise<void>((resolve) => setTimeout(resolve, time));
 
 let library: Promise<Turnstile> | undefined;
 const load = () =>
@@ -68,7 +72,9 @@ export function guard(form: HTMLFormElement) {
     /** Resolves once the form holds a token, or when there is no hope of one: the server then refuses it. */
     async ready(): Promise<void> {
       try {
-        const { api, id } = await start();
+        const started = await Promise.race([start(), pause(LOADING)]);
+        if (!started) return;
+        const { api, id } = started;
         const end = Date.now() + PATIENCE;
         let hasScrolled = false;
         while (!api.getResponse(id) && (needsClick || Date.now() < end)) {
@@ -76,7 +82,7 @@ export function guard(form: HTMLFormElement) {
             hasScrolled = true;
             box.scrollIntoView({ block: 'center' });
           }
-          await new Promise((resolve) => setTimeout(resolve, 100));
+          await pause(100);
         }
       } catch {
         // Blocked or offline.
