@@ -61,7 +61,7 @@ export async function submitQuote(form: FormData, values: QuoteValues, services:
       .bind(values.name, values.email, values.phone || null, values.service || null, values.message)
       .run();
     // The visitor does not wait for the email, and does not see it fail.
-    waitUntil(sendQuoteAlert({ id: meta.last_row_id, name: values.name, service: services.find(({ slug }) => slug === values.service)?.title }));
+    waitUntil(sendQuoteAlert({ ...values, id: meta.last_row_id, service: services.find(({ slug }) => slug === values.service)?.title }));
     return { status: 200 };
   } catch (error) {
     console.error('Quote request not saved:', error instanceof Error ? error.message : 'unknown error');

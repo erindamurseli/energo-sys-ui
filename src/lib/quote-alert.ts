@@ -1,21 +1,26 @@
 import { env } from 'cloudflare:workers';
 
-/** What the alert needs to know. The phone, email address and message stay in the panel. */
+/** Everything the visitor sent, with the service as its title. Add new form fields here and in `compose`. */
 export interface QuoteAlert {
   id: number;
   name: string;
+  email: string;
+  phone: string;
   service: string | undefined;
+  message: string;
 }
 
-/** The name is typed by a stranger, so it must not be able to put a link or extra lines in the email. */
-const safeName = (name: string) =>
-  name
-    .replace(/[^\p{L}\p{M}\p{N}\s.'’-]/gu, ' ')
-    .replace(/\.(?=\S)/g, '. ')
-    .replace(/\s+/g, ' ')
-    .trim() || 'Pa emër';
+/** Strangers type these values, so a short field must not be able to add its own lines to the email. */
+const oneLine = (value: string) => value.replace(/\s+/g, ' ').trim();
 
-function compose({ id, name, service }: QuoteAlert) {
+/** The mark on each line shows where the visitor's words end and ours begin. */
+const quoted = (message: string) =>
+  message
+    .split(/[\n\v\f\u0085\u2028\u2029]/)
+    .map((line) => `> ${line}`.trimEnd())
+    .join('\n');
+
+function compose({ id, name, email, phone, service, message }: QuoteAlert) {
   return {
     from: { email: env.ALERT_FROM, name: 'Energo Sys' },
     to: env.ALERT_TO,
@@ -23,13 +28,18 @@ function compose({ id, name, service }: QuoteAlert) {
     text: [
       'Keni një kërkesë të re nga faqja.',
       '',
-      `Emri: ${safeName(name)}`,
+      `Emri: ${oneLine(name)}`,
+      `Email: ${oneLine(email)}`,
+      `Telefoni: ${oneLine(phone) || 'Nuk e ka shkruar'}`,
       `Shërbimi: ${service ?? 'Nuk e ka zgjedhur'}`,
       '',
-      'Kontaktin dhe mesazhin i gjeni në panel:',
-      `${env.PANEL_URL}/kerkesat/${id}`,
+      'Mesazhi:',
+      quoted(message),
       '',
-      'Ky email dërgohet automatikisht. Mos iu përgjigjni.',
+      '--------',
+      'Ky email dërgohet automatikisht. Mos iu përgjigjni; shkruani te emaili i klientit më sipër.',
+      '',
+      `Shikojeni edhe në panel: ${env.PANEL_URL}/kerkesat/${id}`,
     ].join('\n'),
   };
 }
