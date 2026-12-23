@@ -3,9 +3,10 @@ import { messenger } from '../data/site';
 import StaticImage from './StaticImage.astro';
 
 // Only links to Messenger: nothing loads from Facebook, so the site still sets no cookies.
-const { url, title, greeting, questions, button } = messenger;
+const { url, computerUrl, title, greeting, questions, button } = messenger;
 const newTab = { target: '_blank', rel: 'noopener noreferrer' };
-// Asks Messenger to open with the question typed. Its login page on computers drops the text; the chat still opens.
+// Asks Messenger to open with the question typed. Facebook's address for computers has no such option.
+// Each button is two links, and the styles show the one for the device.
 const ask = (question: string) => `${url}?text=${encodeURIComponent(question)}`;
 ---
 
@@ -26,10 +27,16 @@ const ask = (question: string) => `${url}?text=${encodeURIComponent(question)}`;
     <div class="chat">
       <p>{greeting}</p>
       <ul>
-        {questions.map((question) => <li><a href={ask(question)} {...newTab}>{question}<span class="visually-hidden"> (hapet Messenger)</span></a></li>)}
+        {questions.map((question) => (
+          <li>
+            <a class="on-phone" href={ask(question)} {...newTab}>{question}<span class="visually-hidden"> (hapet Messenger)</span></a>
+            <a class="on-computer" href={computerUrl} {...newTab}>{question}<span class="visually-hidden"> (hapet Messenger)</span></a>
+          </li>
+        ))}
       </ul>
     </div>
-    <a class="open" href={url} {...newTab}>{button}</a>
+    <a class="open on-phone" href={url} {...newTab}>{button}</a>
+    <a class="open on-computer" href={computerUrl} {...newTab}>{button}</a>
   </div>
 </div>
 
@@ -216,6 +223,25 @@ const ask = (question: string) => `${url}?text=${encodeURIComponent(question)}`;
 
   .open:hover {
     background: #0559e0;
+  }
+
+  .card .on-computer {
+    display: none;
+  }
+
+  /* A mouse or trackpad means a computer. */
+  @media (hover: hover) and (pointer: fine) {
+    .card .on-phone {
+      display: none;
+    }
+
+    .card li .on-computer {
+      display: flex;
+    }
+
+    .card .open.on-computer {
+      display: block;
+    }
   }
 
   @keyframes open {
