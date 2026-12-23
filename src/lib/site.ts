@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import type { IconName } from '../components/icons';
 import { company } from '../data/site';
+import type { PagePhoto } from '../types/page';
 import type { Photo } from '../types/photo';
 import { mediaColumns, photoFinder, toPhoto, type MediaRow } from './media';
 
@@ -27,7 +28,10 @@ export interface Service {
   icon: IconName;
   description: string;
   items: string[];
+  /** "Fotoja kryesore" in the panel, which requires one. */
   photo: Photo;
+  /** The same photo, as the banner of the service page. */
+  banner: PagePhoto;
   /** Last change in the panel, ISO date and time. For the sitemap. */
   updatedAt: string;
 }
@@ -57,6 +61,7 @@ type ServiceRow = MediaRow & {
   icon: IconName;
   description: string;
   items: string;
+  transparent: number;
   updated_at: string;
 };
 
@@ -65,7 +70,7 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
   const [settings, services] = await env.DB.batch([
     env.DB.prepare('SELECT key, value FROM settings'),
     env.DB.prepare(
-      `SELECT slug, title, menu_text, label, icon, description, items, services.updated_at, ${mediaColumns}
+      `SELECT slug, title, menu_text, label, icon, description, items, services.updated_at, ${mediaColumns}, media.transparent
        FROM services JOIN media ON media.id = services.photo_media_id ORDER BY services.sort_order`,
     ),
   ]);
@@ -104,6 +109,7 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
       description: row.description,
       items: JSON.parse(row.items),
       photo: toPhoto(row),
+      banner: { id: row.id, alt: row.alt, transparent: row.transparent === 1, file: toPhoto(row) },
       updatedAt: row.updated_at,
     })),
   };

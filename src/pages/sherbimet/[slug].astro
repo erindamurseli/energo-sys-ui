@@ -22,7 +22,7 @@ const { services, site } = Astro.locals;
 const service = services.find((item) => item.slug === Astro.params.slug);
 const page = service && (await getServicePage(service.slug));
 if (!service || !page) return Astro.rewrite('/404/');
-// Banner photo, question box and contact banner come from the main services page.
+// Question box and contact banner come from the main services page.
 const main = await getPage('sherbimet', site);
 
 const quote = `/kontakti/?sherbimi=${service.slug}`;
@@ -60,7 +60,7 @@ const jsonLd = {
 <BaseLayout title={page.metaTitle} description={page.metaDescription} image={service.photo.shareImage}>
   <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
-  <PageHeader title={service.title} heading={serviceHeadings[service.slug]} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} photo={main.hero} />
+  <PageHeader title={service.title} heading={serviceHeadings[service.slug]} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} photo={service.banner} />
 
   <div class="section">
     <div class="container layout">
