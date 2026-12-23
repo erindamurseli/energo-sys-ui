@@ -56,6 +56,40 @@ const ask = (question: string) => `${url}?text=${encodeURIComponent(question)}`;
   root.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !card.hidden) toggle(false);
   });
+
+  // iPhones open m.me links in the Messenger app by themselves. On Android, Chrome and its relatives are
+  // asked for the app by name, with the same m.me link if it is missing. Browsers inside other apps
+  // often cannot do that, so they keep the normal link, like everything else.
+  const { userAgent } = navigator;
+  if (/Android/.test(userAgent) && /Chrome\//.test(userAgent) && !/; wv\)|FBA[NV]|Instagram/.test(userAgent)) {
+    root.querySelectorAll<HTMLAnchorElement>('.on-phone').forEach((link) =>
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        openApp(link.href);
+      }),
+    );
+  }
+
+  function openApp(url: string) {
+    // For a browser that ignores the request. The same tab, because a late new tab would be blocked as a popup.
+    const timer = setTimeout(() => {
+      stop();
+      location.href = url;
+    }, 2_000);
+    // Leaving the page, or a question from the browser, means the request was heard.
+    const stop = () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', stop);
+      removeEventListener('pagehide', stop);
+      removeEventListener('blur', stop);
+    };
+    document.addEventListener('visibilitychange', stop);
+    addEventListener('pagehide', stop);
+    addEventListener('blur', stop);
+    const address = url.replace('https://', '');
+    location.href = `intent://${address}#Intent;scheme=https;package=com.facebook.orca;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  }
 </script>
 
 <style>

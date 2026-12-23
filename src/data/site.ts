@@ -11,7 +11,7 @@ export const company = {
 
 /** The chat button on every page. Its links open the company's Facebook page in Messenger. */
 export const messenger = {
-  /** Phones: opens the Messenger app. */
+  /** Phones: opens the Messenger app, or the browser without it. */
   url: 'https://m.me/61551859161334',
   /** Computers: m.me still leads to messenger.com there, which Meta is closing and which stops at a login screen. */
   computerUrl: 'https://www.facebook.com/messages/t/61551859161334',
