@@ -1,0 +1,247 @@
+---
+import { messenger } from '../data/site';
+import StaticImage from './StaticImage.astro';
+
+// Only links to Messenger: nothing loads from Facebook, so the site still sets no cookies.
+const { url, title, greeting, questions, button } = messenger;
+const link = { href: url, target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<div class="messenger">
+  <button class="launcher" type="button" aria-label="Bisedoni me ne në Messenger" aria-expanded="false" aria-controls="messenger-card">
+    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+      <path fill="currentColor" fill-rule="evenodd" d="M12 2C6.400 2 2 6.100 2 11.500c0 2.900 1.200 5.400 3.200 7.100.2.200.3.400.3.600l.1 1.800c0 .6.600.9 1.100.7l2-.9c.2-.1.400-.1.500 0 .9.200 1.800.4 2.800.4 5.600 0 10-4.100 10-9.600S17.600 2 12 2zM6 14.300l2.900-4.700c.5-.7 1.500-.9 2.200-.4l2.300 1.800c.2.200.5.200.7 0l3.200-2.400c.4-.3 1 .2.7.6L15.100 14c-.5.700-1.500.9-2.200.4l-2.300-1.800a.6.6 0 0 0-.7 0l-3.200 2.400c-.4.300-1-.2-.7-.7z"/>
+    </svg>
+  </button>
+  <div class="card" id="messenger-card" role="dialog" aria-labelledby="messenger-title" tabindex="-1" hidden>
+    <div class="head">
+      <span class="avatar"><StaticImage name="logo-footer" alt="" width={34} /></span>
+      <h2 id="messenger-title">{title}</h2>
+      <button class="close" type="button" aria-label="Mbyll bisedën">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="chat">
+      <p>{greeting}</p>
+      <ul>
+        {questions.map((question) => <li><a {...link}>{question}<span class="visually-hidden"> (hapet Messenger)</span></a></li>)}
+      </ul>
+    </div>
+    <a class="open" {...link}>{button}</a>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.messenger')!;
+  const launcher = root.querySelector<HTMLButtonElement>('.launcher')!;
+  const card = root.querySelector<HTMLElement>('.card')!;
+
+  function toggle(open: boolean) {
+    card.hidden = !open;
+    launcher.setAttribute('aria-expanded', String(open));
+    (open ? card : launcher).focus({ preventScroll: true });
+  }
+
+  launcher.addEventListener('click', () => toggle(Boolean(card.hidden)));
+  root.querySelector('.close')!.addEventListener('click', () => toggle(false));
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !card.hidden) toggle(false);
+  });
+</script>
+
+<style>
+  .messenger {
+    --messenger: #0866ff; /* white text on it passes AA */
+    --size: 3.5rem;
+    --edge: max(1rem, env(safe-area-inset-right));
+    --base: max(1rem, env(safe-area-inset-bottom));
+    position: fixed;
+    right: var(--edge);
+    bottom: var(--base);
+    /* Above the page, below the header. */
+    z-index: 6;
+  }
+
+  /* The open card may need the header's space on a low screen. */
+  .messenger:has(.card:not([hidden])) {
+    z-index: 11;
+  }
+
+  /* The button needs the script. */
+  :global(html:not(.js)) .messenger {
+    display: none;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .launcher {
+    width: var(--size);
+    height: var(--size);
+    background: var(--messenger);
+    color: var(--white);
+    box-shadow: 0 4px 16px rgb(23 23 23 / 0.28);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .launcher:hover {
+    transform: scale(1.06);
+  }
+
+  .card {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--size) + 0.75rem);
+    display: flex;
+    flex-direction: column;
+    width: min(21rem, 100vw - 2 * var(--edge));
+    max-height: calc(100dvh - var(--size) - var(--base) - 1.75rem);
+    overflow: auto;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--ink-950);
+    box-shadow: 0 12px 40px rgb(23 23 23 / 0.25);
+    line-height: 1.45;
+    animation: open 220ms var(--ease);
+  }
+
+  .card[hidden] {
+    display: none;
+  }
+
+  .card:focus {
+    outline: none;
+  }
+
+  .head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--hairline);
+    background: var(--white);
+  }
+
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--ink-950);
+  }
+
+  h2 {
+    flex: 1;
+    font-size: var(--text-lg);
+    letter-spacing: 0;
+  }
+
+  .close {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: none;
+    color: var(--messenger);
+  }
+
+  .close:hover {
+    background: var(--tint);
+  }
+
+  .chat {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  p {
+    justify-self: start;
+    max-width: 88%;
+    padding: var(--space-3) var(--space-4);
+    border-radius: 1.125rem 1.125rem 1.125rem 0.25rem;
+    background: #f0f0f0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  li a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--messenger);
+    border-radius: var(--radius-pill);
+    color: #0559e0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  li a:hover {
+    background: var(--tint);
+  }
+
+  .open {
+    flex: none;
+    margin: 0 var(--space-4) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--messenger);
+    color: var(--white);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .open:hover {
+    background: #0559e0;
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  /* On small screens the button steps aside while someone fills in the contact form. */
+  @media (max-width: 62rem) {
+    :global(body:has(main :is(input, select, textarea):focus)) .messenger {
+      display: none;
+    }
+  }
+
+  /* A phone held sideways: the card stands beside the button. */
+  @media (max-height: 28rem) and (min-width: 30rem) {
+    .card {
+      right: calc(var(--size) + 0.75rem);
+      bottom: 0;
+      max-height: calc(100dvh - 2 * var(--base));
+    }
+  }
+
+  @media print {
+    .messenger {
+      display: none;
+    }
+  }
+</style>
