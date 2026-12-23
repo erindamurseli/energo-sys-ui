@@ -1,3 +1,4 @@
+import type { PagePhoto } from './page';
 import type { Photo } from './photo';
 
 /**
@@ -20,6 +21,8 @@ export interface Project {
   location: string | null;
   year: string | null;
   cover: Photo;
+  /** The same photo, as the banner of the page. */
+  banner: PagePhoto;
   overview: string[];
   challenge: { text: string[]; photo: Photo | null };
   solution: { text: string[]; points: string[]; photo: Photo | null };

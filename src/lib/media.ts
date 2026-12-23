@@ -1,3 +1,4 @@
+import type { PagePhoto } from '../types/page';
 import type { Photo } from '../types/photo';
 
 export interface MediaRow {
@@ -6,9 +7,10 @@ export interface MediaRow {
   height: number;
   widths: string;
   alt: string;
+  transparent: number;
 }
 
-export const mediaColumns = 'media.id, media.width, media.height, media.widths, media.alt';
+export const mediaColumns = 'media.id, media.width, media.height, media.widths, media.alt, media.transparent';
 
 /** Large enough for the widest slot on the site; the 2000 px copy is kept for later use. */
 const MAX_WIDTH = 1400;
@@ -27,6 +29,14 @@ export function toPhoto(row: MediaRow): Photo {
     shareImage: url('og.jpg'),
   };
 }
+
+/** "Fotoja kryesore" of a service, project or article, as the banner of its page. */
+export const toBanner = (row: MediaRow): PagePhoto => ({
+  id: row.id,
+  alt: row.alt,
+  transparent: row.transparent === 1,
+  file: toPhoto(row),
+});
 
 /** Content stores photos as media ids; this turns an id into the photo. */
 export function photoFinder(rows: MediaRow[]) {

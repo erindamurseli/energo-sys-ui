@@ -3,7 +3,7 @@ import type { IconName } from '../components/icons';
 import { company } from '../data/site';
 import type { PagePhoto } from '../types/page';
 import type { Photo } from '../types/photo';
-import { mediaColumns, photoFinder, toPhoto, type MediaRow } from './media';
+import { mediaColumns, photoFinder, toBanner, toPhoto, type MediaRow } from './media';
 
 /** Company facts. `null` = not confirmed: render TO_CONFIRM, and leave it out of structured data. */
 export type Site = typeof company & {
@@ -61,7 +61,6 @@ type ServiceRow = MediaRow & {
   icon: IconName;
   description: string;
   items: string;
-  transparent: number;
   updated_at: string;
 };
 
@@ -70,7 +69,7 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
   const [settings, services] = await env.DB.batch([
     env.DB.prepare('SELECT key, value FROM settings'),
     env.DB.prepare(
-      `SELECT slug, title, menu_text, label, icon, description, items, services.updated_at, ${mediaColumns}, media.transparent
+      `SELECT slug, title, menu_text, label, icon, description, items, services.updated_at, ${mediaColumns}
        FROM services JOIN media ON media.id = services.photo_media_id ORDER BY services.sort_order`,
     ),
   ]);
@@ -109,7 +108,7 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
       description: row.description,
       items: JSON.parse(row.items),
       photo: toPhoto(row),
-      banner: { id: row.id, alt: row.alt, transparent: row.transparent === 1, file: toPhoto(row) },
+      banner: toBanner(row),
       updatedAt: row.updated_at,
     })),
   };

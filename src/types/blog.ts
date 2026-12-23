@@ -1,3 +1,4 @@
+import type { PagePhoto } from './page';
 import type { Photo } from './photo';
 
 export interface BlogCategory {
@@ -38,6 +39,8 @@ export interface BlogPost {
   date: string | null;
   author: string | null;
   cover: Photo;
+  /** The same photo, as the banner of the page. */
+  banner: PagePhoto;
   body: ArticleBlock[];
   /** Overrides for search engines; `null` uses the title and the text above. */
   seoTitle: string | null;

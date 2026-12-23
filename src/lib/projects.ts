@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import type { Project } from '../types/project';
-import { isPhoto, mediaColumns, photoFinder, type MediaRow } from './media';
+import { isPhoto, mediaColumns, photoFinder, toBanner, type MediaRow } from './media';
 
 /**
  * The only place that knows where projects come from: the D1 database that the admin panel
@@ -46,7 +46,8 @@ export async function getAllProjects(): Promise<Project[]> {
          UNION SELECT photo.value FROM projects, json_each(projects.gallery) AS photo WHERE ${published})`,
     ),
   ]);
-  const findPhoto = photoFinder(media.results as MediaRow[]);
+  const rows = media.results as MediaRow[];
+  const findPhoto = photoFinder(rows);
   return (projects.results as unknown as ProjectRow[]).map((row) => {
     const challenge = JSON.parse(row.challenge);
     const solution = JSON.parse(row.solution);
@@ -61,6 +62,7 @@ export async function getAllProjects(): Promise<Project[]> {
       location: row.location,
       year: row.year,
       cover: findPhoto(row.cover_media_id)!, // guaranteed by a foreign key
+      banner: toBanner(rows.find(({ id }) => id === row.cover_media_id)!),
       overview: JSON.parse(row.overview),
       challenge: { ...challenge, photo: findPhoto(challenge.photo) },
       solution: { ...solution, photo: findPhoto(solution.photo) },

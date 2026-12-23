@@ -13,7 +13,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPage } from '../../lib/pages';
 import { getAllProjects } from '../../lib/projects';
 
-// Banner photo and contact banner come from the main projects page.
+// The contact banner comes from the main projects page.
 const [projects, gallery] = await Promise.all([getAllProjects(), getPage('projektet', Astro.locals.site)]);
 const project = projects.find((item) => item.slug === Astro.params.slug);
 if (!project) return Astro.rewrite('/404/');
@@ -41,7 +41,7 @@ const information = [
   image={project.cover.shareImage}
 >
   <Header slot="header" />
-  <PageHeader title={project.title} tagline={project.category} parent={{ label: 'Projektet', href: '/projektet/' }} photo={gallery.hero} />
+  <PageHeader title={project.title} tagline={project.category} parent={{ label: 'Projektet', href: '/projektet/' }} photo={project.banner} />
 
   <div class="section">
     <div class="container layout">

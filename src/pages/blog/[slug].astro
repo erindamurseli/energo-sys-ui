@@ -15,7 +15,7 @@ import { formatDate, getAllPosts, getReadingMinutes } from '../../lib/blog';
 import { organizationReference } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
 
-// Banner photo and contact banner come from the main blog page.
+// The contact banner comes from the main blog page.
 const [posts, blog] = await Promise.all([getAllPosts(), getPage('blog', Astro.locals.site)]);
 const post = posts.find((item) => item.slug === Astro.params.slug);
 if (!post) return Astro.rewrite('/404/');
@@ -43,7 +43,7 @@ const jsonLd = {
 <BaseLayout title={post.seoTitle ?? `${post.title} | ${company.name}`} description={description} image={post.cover.shareImage} type="article">
   <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
-  <PageHeader title={post.title} tagline={post.category.name} parent={{ label: 'Blog', href: '/blog/' }} photo={blog.hero} />
+  <PageHeader title={post.title} tagline={post.category.name} parent={{ label: 'Blog', href: '/blog/' }} photo={post.banner} />
 
   <div class="section">
     <div class="container layout">

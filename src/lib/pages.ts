@@ -33,7 +33,6 @@ function isTextBlock(block: unknown): boolean {
   return ['heading', 'subheading', 'paragraph'].includes(block.type as string) && typeof block.text === 'string';
 }
 
-type PhotoRow = MediaRow & { transparent: number };
 interface PageRow {
   title: string;
   hero_media_id: string | null;
@@ -46,7 +45,7 @@ async function readPage(slug: PageSlug) {
     env.DB.prepare('SELECT title, hero_media_id, seo_title, seo_description FROM pages WHERE slug = ?').bind(slug),
     env.DB.prepare('SELECT key, content FROM page_sections WHERE page_slug = ?').bind(slug),
     env.DB.prepare(
-      `SELECT ${mediaColumns}, media.transparent FROM media WHERE id IN (
+      `SELECT ${mediaColumns} FROM media WHERE id IN (
          SELECT hero_media_id FROM pages WHERE slug = ?1
          UNION SELECT field.atom FROM page_sections, json_tree(page_sections.content) AS field
          WHERE page_slug = ?1 AND field.key IN (${PHOTO_FIELDS.map((name) => `'${name}'`).join(', ')}))`,
@@ -55,7 +54,7 @@ async function readPage(slug: PageSlug) {
   return {
     row: pages.results[0] as PageRow | undefined,
     sections: new Map((sections.results as { key: string; content: string }[]).map(({ key, content }) => [key, content])),
-    media: new Map((media.results as PhotoRow[]).map((photo) => [photo.id, photo])),
+    media: new Map((media.results as MediaRow[]).map((photo) => [photo.id, photo])),
   };
 }
 
@@ -76,7 +75,7 @@ export async function getPage<S extends PageSlug>(slug: S, site: Site): Promise<
   const original: StoredPage = defaultPages[slug];
   const stored = await readPage(slug).catch((error: unknown) => {
     console.error(`Page "${slug}" not read, showing the original text:`, error instanceof Error ? error.message : 'unknown error');
-    return { row: undefined, sections: new Map<string, string>(), media: new Map<string, PhotoRow>() };
+    return { row: undefined, sections: new Map<string, string>(), media: new Map<string, MediaRow>() };
   });
 
   const findPhoto = (id: string | null): PagePhoto | null => {

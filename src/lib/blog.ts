@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import type { ArticleBlock, BlogCategory, BlogPost } from '../types/blog';
-import { isPhoto, mediaColumns, photoFinder, type MediaRow } from './media';
+import { isPhoto, mediaColumns, photoFinder, toBanner, type MediaRow } from './media';
 
 /**
  * The only place that knows where articles come from: the D1 database that the admin panel
@@ -45,7 +45,8 @@ export async function getAllPosts(): Promise<BlogPost[]> {
          WHERE ${published})`,
     ),
   ]);
-  const findPhoto = photoFinder(media.results as MediaRow[]);
+  const rows = media.results as MediaRow[];
+  const findPhoto = photoFinder(rows);
   return (posts.results as unknown as PostRow[]).map((row) => ({
     slug: row.slug,
     title: row.title,
@@ -57,6 +58,7 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     date: row.published_on,
     author: row.author,
     cover: findPhoto(row.cover_media_id)!, // guaranteed by a foreign key
+    banner: toBanner(rows.find(({ id }) => id === row.cover_media_id)!),
     body: (JSON.parse(row.body) as StoredBlock[]).map((block) =>
       block.type === 'photos' ? { type: 'photos', photos: block.photos.map(findPhoto).filter(isPhoto) } : block,
     ),
