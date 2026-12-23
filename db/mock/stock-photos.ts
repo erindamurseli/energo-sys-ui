@@ -15,7 +15,7 @@ import smartHomeTelefon from '../../src/assets/photos/smart-home-telefon.webp';
 
 const stock = (src: ImageMetadata, alt: string): MockPhoto => ({ src, alt, illustrative: true });
 
-/** Stock photos from the old site. Every one shows the "Foto ilustruese" label. */
+/** Stock photos from the old site. */
 export const photos = {
   construction: stock(instalimeNdertim, 'Inxhinier me laptop duke kontrolluar instalimet në një objekt në ndërtim'),
   engineer: stock(inxhinierPlane, 'Inxhinier me helmetë duke shqyrtuar planin elektrik në objekt'),

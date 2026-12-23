@@ -1,5 +1,4 @@
 ---
-import { TO_CONFIRM } from '../data/site';
 import { formatDate, getReadingMinutes } from '../lib/blog';
 import type { BlogPost } from '../types/blog';
 import Icon from './Icon.astro';
@@ -19,7 +18,7 @@ const { post } = Astro.props;
     <h3>{post.title}</h3>
     <p class="summary">{post.summary}</p>
     <p class="meta">
-      <span>{post.date ? formatDate(post.date) : `Data: ${TO_CONFIRM}`}</span>
+      {post.date && <span>{formatDate(post.date)}</span>}
       <span>{getReadingMinutes(post)} min lexim</span>
     </p>
     <a href={`/blog/${post.slug}/`}><span>Lexo më shumë<span class="visually-hidden">: {post.title}</span></span> <Icon name="arrow" size={18} /></a>

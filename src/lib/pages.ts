@@ -1,7 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { icons } from '../components/icons';
 import { defaultPages, preparedPhotos } from '../data/pages';
-import { TO_CONFIRM } from '../data/site';
 import { PHOTO_FIELDS, type Page, type PagePhoto, type PageSlug, type StoredPage } from '../types/page';
 import { mediaColumns, toPhoto, type MediaRow } from './media';
 import type { Site } from './site';
@@ -95,16 +94,17 @@ export async function getPage<S extends PageSlug>(slug: S, site: Site): Promise<
     orari: site.hours,
     emergjenca: site.emergency,
   };
-  const fill = (text: string) =>
-    text.replace(/\{(\w+)\}/g, (whole, name: string) => {
-      if (!(name in facts)) return whole;
-      return facts[name] ?? (whole === text ? TO_CONFIRM : TO_CONFIRM.toLowerCase());
-    });
+  const fill = (text: string) => text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in facts ? (facts[name] ?? '') : whole));
+  /** Does a text of this list item need a fact that has no value? Such an item is left out. */
+  const lacksFact = (item: Json) =>
+    (isRecord(item) ? Object.values(item) : [item]).some(
+      (text) => typeof text === 'string' && [...text.matchAll(/\{(\w+)\}/g)].some(([, name]) => facts[name] === null),
+    );
 
   const prepare = (value: Json, key = ''): unknown => {
     if ((PHOTO_FIELDS as readonly string[]).includes(key)) return findPhoto(value as string | null);
     if (typeof value === 'string') return fill(value);
-    if (Array.isArray(value)) return value.map((item) => prepare(item));
+    if (Array.isArray(value)) return value.filter((item) => !lacksFact(item)).map((item) => prepare(item));
     if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, prepare(item as Json, name)]));
     return value;
   };

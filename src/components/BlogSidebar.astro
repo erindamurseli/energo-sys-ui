@@ -1,7 +1,6 @@
 ---
 import { formatDate, getCategories } from '../lib/blog';
 import type { BlogPost } from '../types/blog';
-import { TO_CONFIRM } from '../data/site';
 import Photo from './Photo.astro';
 import QuoteBox from './QuoteBox.astro';
 
@@ -38,7 +37,7 @@ const recent = posts.filter((item) => item.slug !== post.slug).slice(0, 3);
             <a class="recent" href={`/blog/${item.slug}/`}>
               <span class="thumb"><Photo photo={{ ...item.cover, alt: '' }} sizes="110px" /></span>
               <span class="about">
-                <span class="date">{item.date ? formatDate(item.date) : `Data: ${TO_CONFIRM}`}</span>
+                {item.date && <span class="date">{formatDate(item.date)}</span>}
                 <strong>{item.title}</strong>
               </span>
             </a>

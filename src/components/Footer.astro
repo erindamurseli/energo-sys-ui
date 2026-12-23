@@ -1,5 +1,5 @@
 ---
-import { nav, TO_CONFIRM } from '../data/site';
+import { nav } from '../data/site';
 import Icon from './Icon.astro';
 import StaticImage from './StaticImage.astro';
 
@@ -36,12 +36,11 @@ const { services, site } = Astro.locals;
       <h2>Na kontaktoni</h2>
       <dl>
         <dt>{site.legalName}</dt>
-        <dd>{site.address ?? TO_CONFIRM}</dd>
+        {site.address && <dd>{site.address}</dd>}
         <dt>Kontakti</dt>
-        <dd>{site.phone ? <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a> : `Telefoni: ${TO_CONFIRM}`}</dd>
+        {site.phone && <dd><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></dd>}
         <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-        <dt>Orari</dt>
-        <dd>{site.hours ?? TO_CONFIRM}</dd>
+        {site.hours && <><dt>Orari</dt><dd>{site.hours}</dd></>}
       </dl>
     </div>
   </div>

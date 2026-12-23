@@ -9,7 +9,7 @@ import JsonLd from '../../components/JsonLd.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Photo from '../../components/Photo.astro';
 import PrevNext from '../../components/PrevNext.astro';
-import { company, TO_CONFIRM } from '../../data/site';
+import { company } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getAllPosts, getReadingMinutes } from '../../lib/blog';
 import { organizationReference } from '../../lib/organization';
@@ -53,16 +53,10 @@ const jsonLd = {
         </div>
         <ul class="meta" data-reveal>
           <li><a href={`/blog/kategoria/${post.category.slug}/`}>{post.category.name}</a></li>
-          <li>
-            <Icon name="calendar" size={18} />
-            {post.date ? <time datetime={post.date}>{formatDate(post.date)}</time> : `Data: ${TO_CONFIRM}`}
-          </li>
-          <li><Icon name="user" size={18} />Autori: {post.author ?? TO_CONFIRM}</li>
+          {post.date && <li><Icon name="calendar" size={18} /><time datetime={post.date}>{formatDate(post.date)}</time></li>}
+          {post.author && <li><Icon name="user" size={18} />Autori: {post.author}</li>}
           <li><Icon name="clock" size={18} />{getReadingMinutes(post)} min lexim</li>
         </ul>
-        {post.isExample && (
-          <p class="notice" data-reveal>Artikull shembull. Përmbajtja, data dhe autori: për t’u konfirmuar.</p>
-        )}
         <p class="lead" data-reveal>{post.description}</p>
         <ArticleBody blocks={post.body} />
         {service && <p class="related">Shërbimi përkatës: <a href={`/sherbimet/${service.slug}/`}>{service.title}</a></p>}
@@ -130,14 +124,6 @@ const jsonLd = {
 
   .meta a:hover {
     background: var(--ink-950);
-  }
-
-  .notice {
-    margin-bottom: var(--space-6);
-    padding-left: var(--space-4);
-    border-left: 2px solid var(--navy);
-    font-weight: 500;
-    line-height: 1.6;
   }
 
   .related {

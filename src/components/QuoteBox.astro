@@ -1,5 +1,4 @@
 ---
-import { TO_CONFIRM } from '../data/site';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -26,11 +25,11 @@ const contacts = [
     </dl>
   )}
   <ul>
-    {contacts.map((contact) => (
+    {contacts.filter((contact) => contact.value).map((contact) => (
       <li>
         <Icon name={contact.icon} size={22} />
         <span class="visually-hidden">{contact.label}:</span>
-        {contact.href ? <a href={contact.href}>{contact.value}</a> : (contact.value ?? TO_CONFIRM)}
+        {contact.href ? <a href={contact.href}>{contact.value}</a> : contact.value}
       </li>
     ))}
   </ul>

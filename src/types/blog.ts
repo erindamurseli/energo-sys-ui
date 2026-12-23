@@ -20,7 +20,7 @@ export type ArticleBlock =
 /**
  * One article, as the pages need it. Database rows are mapped to this shape in
  * `src/lib/blog.ts`; no page or component reads any other source.
- * `null` means not confirmed and renders as "Për t’u konfirmuar".
+ * `null` means not confirmed and is left out of the page.
  */
 export interface BlogPost {
   /** URL part: /blog/<slug>/. Lowercase, no diacritics, never changed after launch. */

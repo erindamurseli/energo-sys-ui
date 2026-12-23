@@ -5,7 +5,7 @@ import type { PagePhoto } from '../types/page';
 import type { Photo } from '../types/photo';
 import { mediaColumns, photoFinder, toBanner, toPhoto, type MediaRow } from './media';
 
-/** Company facts. `null` = not confirmed: render TO_CONFIRM, and leave it out of structured data. */
+/** Company facts. `null` = not confirmed: leave it out of the page and the structured data. */
 export type Site = typeof company & {
   email: string;
   phone: string | null;

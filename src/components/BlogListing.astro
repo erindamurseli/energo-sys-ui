@@ -41,9 +41,6 @@ const filters = [
         <div data-reveal style={`--delay: ${(index % 3) * 100}ms`}><BlogCard post={post} /></div>
       ))}
     </div>
-    {posts.some((post) => post.isExample) && (
-      <p class="note">Artikujt janë shembuj dhe fotot janë ilustruese. Përmbajtja, datat dhe autorët: për t’u konfirmuar.</p>
-    )}
   </div>
 </section>
 

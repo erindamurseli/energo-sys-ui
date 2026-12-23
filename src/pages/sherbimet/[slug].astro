@@ -12,7 +12,7 @@ import QuoteBox from '../../components/QuoteBox.astro';
 import RichText from '../../components/RichText.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
-import { serviceHeadings, TO_CONFIRM } from '../../data/site';
+import { serviceHeadings } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { areaServed, organizationReference, serviceId, serviceTypes } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
@@ -27,11 +27,7 @@ const main = await getPage('sherbimet', site);
 
 const quote = `/kontakti/?sherbimi=${service.slug}`;
 
-const terms = [
-  { label: 'Çmimi', value: 'Sipas projektit' },
-  { label: 'Afati', value: TO_CONFIRM },
-  { label: 'Garancia', value: TO_CONFIRM },
-];
+const terms = [{ label: 'Çmimi', value: 'Sipas projektit' }];
 
 // Confirmed facts only: no price or rating.
 const url = new URL(Astro.url.pathname, Astro.site).href;

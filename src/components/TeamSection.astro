@@ -1,5 +1,4 @@
 ---
-import { TO_CONFIRM } from '../data/site';
 import type { Section } from '../types/page';
 import PageImage from './PageImage.astro';
 import SectionHeading from './SectionHeading.astro';
@@ -22,16 +21,13 @@ const { content } = Astro.props;
               {member.photo ? (
                 <PageImage photo={member.photo} alt={member.name} sizes="340px" />
               ) : (
-                <>
-                  <svg viewBox="0 0 200 180" aria-hidden="true">
-                    <path class="body" d="M22 180c2-36 24-52 56-58h44c32 6 54 22 56 58z"></path>
-                    <path class="skin" d="M84 100h32v24c0 9-7 15-16 15s-16-6-16-15z"></path>
-                    <path class="skin" d="M69 62h62v20c0 20-13 33-31 33S69 102 69 82z"></path>
-                    <path class="helmet" d="M66 60c0-22 14-36 34-36s34 14 34 36h6c3 0 5 2 5 4s-2 4-5 4H60c-3 0-5-2-5-4s2-4 5-4z"></path>
-                    <path class="ridge" d="M93 24h14v24H93z"></path>
-                  </svg>
-                  <span>Foto: {TO_CONFIRM}</span>
-                </>
+                <svg viewBox="0 0 200 180" aria-hidden="true">
+                  <path class="body" d="M22 180c2-36 24-52 56-58h44c32 6 54 22 56 58z"></path>
+                  <path class="skin" d="M84 100h32v24c0 9-7 15-16 15s-16-6-16-15z"></path>
+                  <path class="skin" d="M69 62h62v20c0 20-13 33-31 33S69 102 69 82z"></path>
+                  <path class="helmet" d="M66 60c0-22 14-36 34-36s34 14 34 36h6c3 0 5 2 5 4s-2 4-5 4H60c-3 0-5-2-5-4s2-4 5-4z"></path>
+                  <path class="ridge" d="M93 24h14v24H93z"></path>
+                </svg>
               )}
             </div>
             <h3>{member.name}</h3>
@@ -127,17 +123,6 @@ const { content } = Astro.props;
 
   .ridge {
     fill: rgb(23 23 23 / 0.12);
-  }
-
-  .portrait span {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-sm);
-    background: rgb(23 23 23 / 0.8);
-    color: var(--white);
-    font-size: var(--text-sm);
   }
 
   h3 {

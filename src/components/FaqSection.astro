@@ -1,6 +1,5 @@
 ---
 import type { Section } from '../types/page';
-import { TO_CONFIRM } from '../data/site';
 import JsonLd from './JsonLd.astro';
 import RichText from './RichText.astro';
 import SplitTitle from './SplitTitle.astro';
@@ -15,9 +14,8 @@ interface Props {
 
 const { content, href = Astro.props.content.action.href, structured = true } = Astro.props;
 
-/** The same questions and answers as on the page, with `[text](address)` as plain text. Unconfirmed answers stay out. */
+/** The same questions and answers as on the page, with `[text](address)` as plain text. */
 const questions = content.items
-  .filter(({ answer }) => !answer.toLowerCase().includes(TO_CONFIRM.toLowerCase()))
   .map(({ question, answer }) => ({
     '@type': 'Question',
     name: question,

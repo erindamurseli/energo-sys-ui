@@ -1,5 +1,4 @@
 ---
-import { TO_CONFIRM } from '../data/site';
 import type { Section } from '../types/page';
 import Icon from './Icon.astro';
 import PageImage from './PageImage.astro';
@@ -25,13 +24,12 @@ const { site } = Astro.locals;
         <p>{content.text}</p>
         <div class="actions">
           <a class="btn btn-primary" href={href}>{content.action.label}</a>
-          <div class="call">
-            <span><Icon name="phone" /></span>
-            <p>
-              Na telefononi<br />
-              {site.phone ? <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a> : <strong>{TO_CONFIRM}</strong>}
-            </p>
-          </div>
+          {site.phone && (
+            <div class="call">
+              <span><Icon name="phone" /></span>
+              <p>Na telefononi<br /><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
+            </div>
+          )}
           {site.emergency && (
             <div class="call">
               <span><Icon name="panel" /></span>

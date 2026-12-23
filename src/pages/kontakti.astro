@@ -7,7 +7,6 @@ import PageHeader from '../components/PageHeader.astro';
 import PageImage from '../components/PageImage.astro';
 import RichText from '../components/RichText.astro';
 import SplitTitle from '../components/SplitTitle.astro';
-import { TO_CONFIRM } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPage } from '../lib/pages';
 import { limits, readQuote, STARTED, submitQuote, type QuoteErrors, type QuoteValues } from '../lib/quote-form';
@@ -75,11 +74,11 @@ const cards = [
     <div class="container">
       <h2 class="visually-hidden">Të dhënat e kontaktit</h2>
       <ul class="cards">
-        {cards.map((card, index) => (
+        {cards.filter((card) => card.value).map((card, index) => (
           <li data-reveal={(['left', 'up', 'right'] as const)[index]}>
             <span><Icon name={card.icon} size={34} /></span>
             <p>{card.label}</p>
-            {card.href ? <a href={card.href}>{card.value}</a> : <strong>{card.value ?? TO_CONFIRM}</strong>}
+            {card.href ? <a href={card.href}>{card.value}</a> : <strong>{card.value}</strong>}
           </li>
         ))}
       </ul>
@@ -89,7 +88,7 @@ const cards = [
           <PageImage photo={content.photo} sizes="(min-width: 62rem) 560px, 86vw" />
           <dl>
             <div><dt><Icon name="pin" size={20} />Zona</dt><dd>{site.serviceArea}</dd></div>
-            <div><dt><Icon name="clock" size={20} />Orari</dt><dd>{site.hours ?? TO_CONFIRM}</dd></div>
+            {site.hours && <div><dt><Icon name="clock" size={20} />Orari</dt><dd>{site.hours}</dd></div>}
           </dl>
         </div>
         <div>

@@ -305,7 +305,7 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
       'Cilat të dhëna mbledh faqja e Energo Sys, pse na duhen, kush i sheh, sa kohë ruhen dhe si mund të kërkoni qasje, korrigjim ose fshirje.',
     sections: {
       content: {
-        notice: 'Draft. Teksti duhet të kontrollohet nga një jurist para publikimit. Data e hyrjes në fuqi: për t’u konfirmuar.',
+        notice: 'Draft. Teksti duhet të kontrollohet nga një jurist para publikimit.',
         lead: 'Kur na kërkoni ofertë, na besoni emrin dhe kontaktin tuaj. Këtu shpjegojmë çfarë bëjmë me to.',
         blocks: [
           { type: 'heading', text: 'Kush përgjigjet për të dhënat' },
@@ -345,13 +345,13 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
           { type: 'paragraph', text: 'Kërkesat i shohin vetëm personat e autorizuar të Energo Sys që merren me ofertat. Për çdo kërkesë të re, të gjitha të dhënat e formularit (emri, emaili, telefoni, shërbimi dhe mesazhi) dërgohen edhe në emailin tonë të punës, që e mban Hostinger.' },
           {
             type: 'paragraph',
-            text: 'Faqja dhe baza e të dhënave mbahen nga Cloudflare, që i përpunon të dhënat për llogarinë tonë. Kërkesat ruhen në Bashkimin Evropian. Cloudflare është kompani amerikane dhe disa të dhëna teknike mund të përpunohen edhe në vende të tjera. Baza ligjore për këtë transferim: për t’u konfirmuar.',
+            text: 'Faqja dhe baza e të dhënave mbahen nga Cloudflare, që i përpunon të dhënat për llogarinë tonë. Kërkesat ruhen në Bashkimin Evropian. Cloudflare është kompani amerikane dhe disa të dhëna teknike mund të përpunohen edhe në vende të tjera.',
           },
           { type: 'paragraph', text: 'Të dhënat mund t’ua japim autoriteteve vetëm kur na detyron ligji.' },
           { type: 'heading', text: 'Sa kohë i ruajmë' },
           {
             type: 'paragraph',
-            text: 'Kërkesat që nuk bëhen projekt i fshijmë pas: për t’u konfirmuar. Nëse lidhim kontratë, të dhënat e nevojshme ruhen aq sa kërkojnë kontrata dhe ligji.',
+            text: 'Nëse lidhim kontratë, të dhënat e nevojshme ruhen aq sa kërkojnë kontrata dhe ligji.',
           },
           { type: 'heading', text: 'Të drejtat tuaja' },
           { type: 'paragraph', text: 'Sipas Ligjit Nr. 06/L-082 për Mbrojtjen e të Dhënave Personale, keni të drejtë për:' },

@@ -8,7 +8,7 @@ import Photo from '../../components/Photo.astro';
 import PrevNext from '../../components/PrevNext.astro';
 import QuoteBox from '../../components/QuoteBox.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
-import { company, TO_CONFIRM } from '../../data/site';
+import { company } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPage } from '../../lib/pages';
 import { getAllProjects } from '../../lib/projects';
@@ -32,7 +32,8 @@ const information = [
   { label: 'Vendndodhja', value: project.location },
   { label: 'Viti', value: project.year },
   { label: 'Çmimi', value: 'Sipas projektit' },
-];
+].filter((item) => item.value);
+const specs = project.specs.filter((spec) => spec.value);
 ---
 
 <BaseLayout
@@ -52,11 +53,6 @@ const information = [
           </div>
           <div data-reveal>
             <SplitTitle text="Përmbledhja e projektit" />
-            {project.isExample && (
-              <p class="notice">
-                Shembull i një lloji pune që marrim përsipër. Të dhënat e një projekti të realizuar: për t’u konfirmuar.
-              </p>
-            )}
             {project.overview.map((text) => <p class="text">{text}</p>)}
           </div>
         </section>
@@ -99,11 +95,11 @@ const information = [
           </ol>
         </section>
 
-        {project.specs.length > 0 && (
+        {specs.length > 0 && (
           <section data-reveal>
             <SplitTitle text="Specifikat teknike" />
             <dl class="specs">
-              {project.specs.map((spec) => <div><dt>{spec.label}</dt><dd>{spec.value ?? TO_CONFIRM}</dd></div>)}
+              {specs.map((spec) => <div><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}
             </dl>
           </section>
         )}
@@ -125,7 +121,7 @@ const information = [
           <h2>Të dhënat e projektit</h2>
           <dl>
             {service && <div><dt>Shërbimi</dt><dd><a href={`/sherbimet/${service.slug}/`}>{service.title}</a></dd></div>}
-            {information.map((item) => <div><dt>{item.label}</dt><dd>{item.value ?? TO_CONFIRM}</dd></div>)}
+            {information.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
           </dl>
         </div>
         <div class="sticky" data-reveal="right"><QuoteBox href={quote} /></div>
@@ -168,14 +164,6 @@ const information = [
 
   .text + .text {
     margin-top: var(--space-4);
-  }
-
-  .notice {
-    margin-bottom: var(--space-6);
-    padding-left: var(--space-4);
-    border-left: 2px solid var(--navy);
-    font-weight: 500;
-    line-height: 1.6;
   }
 
   .split {

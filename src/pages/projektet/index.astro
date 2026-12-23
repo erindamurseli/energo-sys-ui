@@ -23,9 +23,6 @@ const { gallery, cta } = page.sections;
       </SectionHeading>
       <ProjectGrid projects={projects} />
       {projects.length === 0 && <p class="note">Projektet do të publikohen së shpejti.</p>}
-      {projects.some((project) => project.isExample) && (
-        <p class="note">Fotot janë ilustruese. Projektet e realizuara nga Energo Sys: për t’u konfirmuar.</p>
-      )}
     </div>
   </section>
   <CTABanner content={cta} />
