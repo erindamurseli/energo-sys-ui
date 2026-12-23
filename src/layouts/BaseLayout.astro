@@ -1,7 +1,7 @@
 ---
 import { Font } from 'astro:assets';
+import ContactChat from '../components/ContactChat.astro';
 import JsonLd from '../components/JsonLd.astro';
-import MessengerChat from '../components/MessengerChat.astro';
 import { company } from '../data/site';
 import { defaultShareImage, organization } from '../lib/organization';
 import '../styles/global.css';
@@ -58,7 +58,7 @@ const { site, services } = Astro.locals;
       <slot />
     </main>
     <slot name="footer" />
-    <MessengerChat />
+    <ContactChat />
     <script>
       const observer = new IntersectionObserver(
         (entries) => {

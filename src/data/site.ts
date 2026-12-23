@@ -28,16 +28,12 @@ export const serviceHeadings: Record<string, string> = {
   'instalime-elektrike': 'Elektricist në Prishtinë: instalime elektrike dhe mirëmbajtje',
 };
 
-/** The chat button on every page. Its links open the company's Facebook page in Messenger. */
-export const messenger = {
-  /** Phones: opens the Messenger app, or the browser without it. */
-  url: 'https://m.me/61551859161334',
-  /** Computers: m.me still leads to messenger.com there, which Meta is closing and which stops at a login screen. */
-  computerUrl: 'https://www.facebook.com/messages/t/61551859161334',
+/** The chat button on every page, with a small contact form. */
+export const chat = {
   title: 'Energo Sys L.L.C.',
   greeting: 'Përshëndetje! Si mund t’ju ndihmojmë?',
-  questions: ['Ku gjendeni?', 'Cili është orari?', 'Dua një ofertë'],
-  button: 'Shkruani në Messenger',
+  button: 'Dërgo',
+  sent: 'Faleminderit! Mesazhi juaj u dërgua me sukses.',
 };
 
 export const nav = [

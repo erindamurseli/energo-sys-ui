@@ -31,11 +31,17 @@ export function readQuote(form: FormData): QuoteValues {
   return { name: text('name'), email: text('email'), phone: text('phone'), service: text('service'), message: text('message') };
 }
 
-function validate(values: QuoteValues, services: Service[]): QuoteErrors {
+interface QuoteOptions {
+  /** The chat card asks for an email or a phone number; the contact page always needs the email. */
+  phoneIsEnough?: boolean;
+}
+
+function validate(values: QuoteValues, services: Service[], { phoneIsEnough = false }: QuoteOptions): QuoteErrors {
   const errors: QuoteErrors = {};
   if (!values.name) errors.name = 'Shkruani emrin tuaj.';
-  if (!values.email) errors.email = 'Shkruani emailin tuaj.';
-  else if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(values.email)) errors.email = 'Kontrolloni emailin, p.sh. emri@shembull.com.';
+  if (!values.email) {
+    if (!phoneIsEnough || !values.phone) errors.email = 'Shkruani emailin tuaj.';
+  } else if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(values.email)) errors.email = 'Kontrolloni emailin, p.sh. emri@shembull.com.';
   if (values.phone && !/^\+?[\d\s()/.-]{6,}$/.test(values.phone)) errors.phone = 'Kontrolloni numrin e telefonit.';
   if (values.service && !services.some((service) => service.slug === values.service)) errors.service = 'Zgjidhni një shërbim nga lista.';
   if (!values.message) errors.message = 'Shkruani çfarë ju duhet.';
@@ -46,11 +52,11 @@ function validate(values: QuoteValues, services: Service[]): QuoteErrors {
 }
 
 /** `visitor` only counts requests per minute. It is never stored. */
-export async function submitQuote(form: FormData, values: QuoteValues, services: Service[], visitor: string): Promise<QuoteResult> {
+export async function submitQuote(form: FormData, values: QuoteValues, services: Service[], visitor: string, options: QuoteOptions = {}): Promise<QuoteResult> {
   // A bot gets the normal answer, so it does not learn what gave it away.
   if (form.get(TRAP)) return { status: 200 };
 
-  const errors = validate(values, services);
+  const errors = validate(values, services, options);
   if (Object.keys(errors).length > 0) return { status: 422, errors };
 
   const { success } = await env.QUOTE_LIMIT.limit({ key: visitor });

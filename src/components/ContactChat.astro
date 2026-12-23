@@ -1,0 +1,366 @@
+---
+import { chat } from '../data/site';
+import { limits, TRAP } from '../lib/quote-form';
+import StaticImage from './StaticImage.astro';
+
+// The form goes to src/pages/kontakti/mesazhi.ts, which saves and emails it like the contact page.
+const { email } = Astro.locals.site;
+---
+
+<div class="chat">
+  <button class="launcher" type="button" aria-label="Na shkruani një mesazh" aria-expanded="false" aria-controls="chat-card">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-5 4v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8 9h8M8 12.5h5"/>
+    </svg>
+  </button>
+  <div class="card" id="chat-card" role="dialog" aria-labelledby="chat-title" tabindex="-1" hidden>
+    <div class="head">
+      <span class="avatar"><StaticImage name="logo-footer" alt="" width={34} /></span>
+      <h2 id="chat-title">{chat.title}</h2>
+      <button class="close" type="button" aria-label="Mbyll dritaren">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="body">
+      <p class="greeting">{chat.greeting}</p>
+      <form action="/kontakti/mesazhi/" method="post" novalidate>
+        <label>
+          <span>Emri</span>
+          <input name="name" autocomplete="name" required maxlength={limits.name} aria-describedby="chat-gabim-name" />
+          <small id="chat-gabim-name"></small>
+        </label>
+        <label>
+          <span>Email ose telefoni</span>
+          <input name="contact" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength={limits.email} aria-describedby="chat-gabim-contact" />
+          <small id="chat-gabim-contact"></small>
+        </label>
+        <label>
+          <span>Mesazhi</span>
+          <textarea name="message" rows="3" required maxlength={limits.message} aria-describedby="chat-gabim-message"></textarea>
+          <small id="chat-gabim-message"></small>
+        </label>
+        <div class="trap" aria-hidden="true"><input name={TRAP} tabindex="-1" autocomplete="off" /></div>
+        <div>
+          <button class="btn btn-primary" type="submit">{chat.button}</button>
+          <div role="status" data-sent={chat.sent}></div>
+          <p class="problem" role="alert" hidden>Mesazhi nuk u dërgua. Provoni përsëri pas një minute ose na shkruani te <a href={`mailto:${email}`}>{email}</a>.</p>
+        </div>
+        <a class="privacy" href="/privatesia/">Si i ruajmë të dhënat</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.chat')!;
+  const launcher = root.querySelector<HTMLButtonElement>('.launcher')!;
+  const card = root.querySelector<HTMLElement>('.card')!;
+  const form = root.querySelector('form')!;
+  const send = form.querySelector('button')!;
+  const status = form.querySelector<HTMLElement>('[role="status"]')!;
+  const problem = form.querySelector<HTMLElement>('.problem')!;
+  type Field = HTMLInputElement | HTMLTextAreaElement;
+  const fields = [...form.querySelectorAll<Field>('[required]')];
+
+  function toggle(open: boolean) {
+    card.hidden = !open;
+    launcher.setAttribute('aria-expanded', String(open));
+    (open ? card : launcher).focus({ preventScroll: true });
+  }
+
+  launcher.addEventListener('click', () => toggle(Boolean(card.hidden)));
+  root.querySelector('.close')!.addEventListener('click', () => toggle(false));
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !card.hidden) toggle(false);
+  });
+
+  function showError(field: Field, error = '') {
+    if (error) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+    field.parentElement!.querySelector('small')!.textContent = error;
+  }
+
+  form.addEventListener('input', (event) => {
+    status.textContent = '';
+    const field = fields.find((item) => item === event.target);
+    if (field) showError(field);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    // One click, one message.
+    if (send.disabled) return;
+    const data = new FormData(form);
+    send.disabled = true;
+    status.textContent = '';
+    problem.hidden = true;
+    fields.forEach((field) => showError(field));
+
+    let focus: HTMLElement = send;
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: data });
+      if (response.ok) {
+        form.reset();
+        status.textContent = status.dataset.sent!;
+      } else if (response.status === 422) {
+        const { errors } = (await response.json()) as { errors: Record<string, string | undefined> };
+        fields.forEach((field) => showError(field, errors[field.name]));
+        focus = fields.find((field) => errors[field.name]) ?? send;
+      } else problem.hidden = false;
+    } catch {
+      problem.hidden = false;
+    }
+    send.disabled = false;
+    // Leaves the visitor alone if they closed the card or moved on while it was sending.
+    // Safari focuses the card, not the button, on a click.
+    const { activeElement } = document;
+    if (card.hidden || (activeElement !== document.body && !card.contains(activeElement))) return;
+    focus.focus({ preventScroll: true });
+    focus.parentElement!.scrollIntoView({ block: 'nearest' });
+  });
+</script>
+
+<style>
+  .chat {
+    --size: 3.5rem;
+    --edge: max(1rem, env(safe-area-inset-right));
+    --base: max(1rem, env(safe-area-inset-bottom));
+    position: fixed;
+    right: var(--edge);
+    bottom: var(--base);
+    /* Above the page, below the header. */
+    z-index: 6;
+  }
+
+  /* The open card may need the header's space on a low screen. */
+  .chat:has(.card:not([hidden])) {
+    z-index: 11;
+  }
+
+  /* The button needs the script. */
+  :global(html:not(.js)) .chat {
+    display: none;
+  }
+
+  .launcher,
+  .close {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .launcher {
+    width: var(--size);
+    height: var(--size);
+    background: var(--blue-600);
+    color: var(--white);
+    box-shadow: 0 4px 16px rgb(23 23 23 / 0.28);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .launcher:hover {
+    transform: scale(1.06);
+  }
+
+  .card {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--size) + 0.75rem);
+    display: flex;
+    flex-direction: column;
+    width: min(21rem, 100vw - 2 * var(--edge));
+    max-height: calc(100dvh - var(--size) - var(--base) - 1.75rem);
+    overflow: auto;
+    /* Keeps a field clear of the sticky header when it scrolls into view. */
+    scroll-padding-block: 6.5rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--ink-950);
+    box-shadow: 0 12px 40px rgb(23 23 23 / 0.25);
+    line-height: 1.45;
+    animation: open 220ms var(--ease);
+  }
+
+  .card[hidden] {
+    display: none;
+  }
+
+  .card:focus {
+    outline: none;
+  }
+
+  .head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--hairline);
+    background: var(--white);
+  }
+
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--ink-950);
+  }
+
+  h2 {
+    flex: 1;
+    font-size: var(--text-lg);
+    letter-spacing: 0;
+  }
+
+  .close {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: none;
+    color: var(--blue-600);
+  }
+
+  .close:hover {
+    background: var(--tint);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .greeting {
+    justify-self: start;
+    max-width: 88%;
+    padding: var(--space-2) var(--space-4);
+    border-radius: 1.125rem 1.125rem 1.125rem 0.25rem;
+    background: #eef3f7;
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  label > span {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  /* 16px text, because iPhones zoom into smaller fields. */
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid #7a858c;
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--ink-950);
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  :is(input, textarea):focus-visible {
+    border-color: var(--blue-600);
+    outline: 2px solid var(--blue-600);
+    outline-offset: 0;
+  }
+
+  [aria-invalid] {
+    border-color: #b3261e;
+  }
+
+  small,
+  .problem {
+    color: #b3261e;
+    font-size: var(--text-sm);
+  }
+
+  small:not(:empty) {
+    display: block;
+    margin-top: var(--space-1);
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 3rem;
+    cursor: pointer;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  [role='status']:not(:empty) {
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: #e7f5ec;
+    color: #14532d;
+    font-weight: 600;
+  }
+
+  .problem {
+    margin-top: var(--space-3);
+  }
+
+  .privacy {
+    justify-self: center;
+    color: var(--gray-600);
+    font-size: var(--text-sm);
+  }
+
+  /* Out of sight, but not display: none, which some bots look for. */
+  .trap {
+    position: absolute;
+    left: -100vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  /* On small screens the button steps aside while someone fills in the contact form. */
+  @media (max-width: 62rem) {
+    :global(body:has(main :is(input, select, textarea):focus)) .chat {
+      display: none;
+    }
+  }
+
+  /* A phone held sideways: the card stands beside the button. */
+  @media (max-height: 28rem) and (min-width: 30rem) {
+    .card {
+      right: calc(var(--size) + 0.75rem);
+      bottom: 0;
+      max-height: calc(100dvh - 2 * var(--base));
+    }
+  }
+
+  @media print {
+    .chat {
+      display: none;
+    }
+  }
+</style>

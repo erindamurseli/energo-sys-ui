@@ -326,7 +326,7 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
           },
           {
             type: 'paragraph',
-            text: 'Emri, emaili dhe mesazhi janë të nevojshëm, sepse pa to nuk mund t’ju përgjigjemi. Telefoni dhe shërbimi janë opsionalë. Ju lutemi mos shkruani në mesazh të dhëna të ndjeshme, si numri personal ose të dhëna shëndetësore.',
+            text: 'Emri, emaili dhe mesazhi janë të nevojshëm, sepse pa to nuk mund t’ju përgjigjemi. Telefoni dhe shërbimi janë opsionalë. Në formularin e shkurtër në këndin e faqes mjafton emaili ose telefoni. Ju lutemi mos shkruani në mesazh të dhëna të ndjeshme, si numri personal ose të dhëna shëndetësore.',
           },
           { type: 'subheading', text: 'Kur na shkruani me email' },
           { type: 'paragraph', text: 'Përdorim adresën dhe përmbajtjen e emailit për të njëjtin qëllim dhe mbi të njëjtën bazë ligjore.' },

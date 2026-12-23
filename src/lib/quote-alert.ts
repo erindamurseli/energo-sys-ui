@@ -4,6 +4,7 @@ import { env } from 'cloudflare:workers';
 export interface QuoteAlert {
   id: number;
   name: string;
+  /** Empty when the visitor left only a phone number. */
   email: string;
   phone: string;
   service: string | undefined;
@@ -25,13 +26,13 @@ function compose({ name, email, phone, service, message }: QuoteAlert) {
     from: { email: env.ALERT_FROM, name: 'Energo Sys' },
     to: env.ALERT_TO,
     // Reply writes to the client.
-    replyTo: email,
+    ...(email ? { replyTo: email } : {}),
     subject: `Kërkesë e re: ${service ?? 'shërbim i pacaktuar'}`,
     text: [
       'Keni një kërkesë të re nga faqja.',
       '',
       `Emri: ${oneLine(name)}`,
-      `Email: ${oneLine(email)}`,
+      `Email: ${oneLine(email) || 'Nuk e ka shkruar'}`,
       `Telefoni: ${oneLine(phone) || 'Nuk e ka shkruar'}`,
       `Shërbimi: ${service ?? 'Nuk e ka zgjedhur'}`,
       '',
