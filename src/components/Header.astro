@@ -14,7 +14,8 @@ const inServices = path.startsWith('/sherbimet/');
 <div class="topbar on-dark">
   <div class="container">
     <a href={`mailto:${site.email}`}><Icon name="mail" size={18} />{site.email}</a>
-    <span><Icon name="pin" size={18} />{site.serviceArea}</span>
+    {site.phone && <a href={`tel:${site.phone.replace(/\s/g, '')}`}><Icon name="phone" size={18} />{site.phone}</a>}
+    <span class="area"><Icon name="pin" size={18} />{site.serviceArea}</span>
     <div class="socials">
       {site.socials.map((profile) => (
         <a class="social" href={profile.href} rel="noopener" aria-label={`Energo Sys në ${profile.name}`}><Icon name={profile.icon} size={16} /></a>
@@ -32,10 +33,10 @@ const inServices = path.startsWith('/sherbimet/');
         {nav.map((item) =>
           item.href === '/sherbimet/' ? (
             <li class="has-mega">
-              <button class:list={['link', { 'is-current': inServices }]} type="button" aria-expanded="false" aria-controls="mega">
+              <a class="link trigger" href={item.href} aria-current={inSection(item.href)} aria-expanded="false" aria-controls="mega">
                 {item.label}
                 <Icon name="chevron" size={14} />
-              </button>
+              </a>
               <div id="mega" class="mega">
                 <div class="container panel">
                   <ul class="services">
@@ -105,7 +106,7 @@ const inServices = path.startsWith('/sherbimet/');
   });
 
   const item = document.querySelector<HTMLElement>('.has-mega')!;
-  const trigger = item.querySelector('button')!;
+  const trigger = item.querySelector<HTMLAnchorElement>('.trigger')!;
   const links = [...item.querySelectorAll<HTMLAnchorElement>('.mega a')];
   let timer = 0;
   let openedByHover = false;
@@ -130,10 +131,11 @@ const inServices = path.startsWith('/sherbimet/');
     if (openedByHover) timer = window.setTimeout(() => setOpen(false), 220);
   });
 
-  // A click on a menu that hover already opened keeps it open instead of closing it.
-  trigger.addEventListener('click', () => {
-    if (openedByHover) openedByHover = false;
-    else setOpen(!isOpen());
+  // The link leads to the services page. Without hover, on touch screens, the first tap opens the menu instead.
+  trigger.addEventListener('click', (event) => {
+    if (!['touch', 'pen'].includes((event as PointerEvent).pointerType) || isOpen()) return;
+    event.preventDefault();
+    setOpen(true);
   });
 
   item.addEventListener('focusout', (event) => {
@@ -196,6 +198,11 @@ const inServices = path.startsWith('/sherbimet/');
 
   .topbar :global(svg) {
     color: var(--accent);
+  }
+
+  /* The phone matters more on a small screen. */
+  .topbar .area {
+    display: none;
   }
 
   .topbar .socials {
@@ -280,7 +287,6 @@ const inServices = path.startsWith('/sherbimet/');
 
   .link:hover,
   .link[aria-current],
-  .link.is-current,
   .is-open .link {
     background-size: 100% 2px;
     color: var(--accent);
@@ -608,6 +614,10 @@ const inServices = path.startsWith('/sherbimet/');
   }
 
   @media (min-width: 62rem) {
+    .topbar .area {
+      display: inline-flex;
+    }
+
     .desktop {
       display: flex;
       align-items: stretch;

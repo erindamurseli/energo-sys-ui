@@ -25,7 +25,7 @@ export const serviceTypes = (service: Service) => [...new Set([service.title, ..
 export const organizationReference = (site: Site, base: URL) => ({
   '@type': organizationType(site),
   '@id': organizationId(base),
-  name: site.name,
+  name: site.legalName,
   url: base.href,
   ...(site.address && { address: toPostalAddress(site.address) }),
 });
@@ -36,6 +36,7 @@ export const website = (site: Site, base: URL) => ({
   '@type': 'WebSite',
   '@id': new URL('/#website', base).href,
   name: site.name,
+  alternateName: site.legalName,
   url: base.href,
   inLanguage: site.lang,
   publisher: { '@id': organizationId(base) },
@@ -59,7 +60,7 @@ function toPostalAddress(address: string) {
 }
 
 /**
- * The company for search engines, from Cilësimet. Confirmed facts only: an empty fact is left out.
+ * The company for search engines, from Cilësimet and `src/data/site.ts`. Confirmed facts only: an empty fact is left out.
  * Until there is an address the company is an Organization: see `organizationType`.
  */
 export function organization(site: Site, services: Service[], base: URL) {
@@ -68,14 +69,19 @@ export function organization(site: Site, services: Service[], base: URL) {
     '@context': 'https://schema.org',
     '@type': organizationType(site),
     '@id': organizationId(base),
-    name: site.name,
+    name: site.legalName,
+    legalName: site.legalName,
+    alternateName: site.name,
     url: base.href,
     logo: new URL(logo.src, base).href,
     image: new URL(defaultShareImage, base).href,
     email: site.email,
     ...(site.phone && { telephone: site.phone }),
     ...(site.address && { address: toPostalAddress(site.address) }),
-    ...(site.address && hours.length > 0 && { openingHours: hours }),
+    ...(site.address && hours.length > 0 && { openingHoursSpecification: hours }),
+    foundingDate: site.founded,
+    numberOfEmployees: { '@type': 'QuantitativeValue', value: site.teamSize },
+    employee: { '@type': 'Person', name: site.director.name, jobTitle: site.director.role },
     areaServed,
     ...(site.socials.length > 0 && { sameAs: site.socials.map((profile) => profile.href) }),
     makesOffer: services.map((service) => ({

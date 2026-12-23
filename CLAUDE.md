@@ -32,7 +32,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/layouts/BaseLayout.astro`: document shell, SEO and OpenGraph tags, `header` / `footer` / `head` slots
 - `src/components/`: reusable components and shared page sections (`*Section.astro`, `ProjectGrid`, `ServiceGrid`); icons live in `icons.ts` and render through `Icon.astro`
 - `src/lib/site.ts`: company facts and services from the database. The middleware loads them once per request into `Astro.locals.site` and `Astro.locals.services`; never hardcode them
-- `src/data/site.ts`: what the panel does not edit (name, menu)
+- `src/data/site.ts`: what the panel does not edit (names, founding date, team size, director, menu)
 - `src/lib/pages.ts`: `getPage(slug, site)`, texts and photos of the static pages (`src/types/page.ts`). Any section that is missing or damaged in the database falls back to `src/data/pages.ts`, which is also the first content. Sections take a `content` prop; never hardcode their text. Detail pages reuse the banner photo and contact banner of their main page, and services also its question box
 - `PageImage.astro` for photos chosen in the page editor: a cut-out (`transparent`) stands in front of the design, an ordinary photo fills its side. `RichText.astro` turns `[text](address)` into links: in page paragraphs, FAQ answers, service overviews and article paragraphs
 - `src/types/project.ts`: the `Project` type every project page and card uses
@@ -74,7 +74,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 - Hero (`HeroSlider.astro`): 793 px tall at 1521 px wide, 90/110 px title, stripes at 52°, fade between three slides every 7 s. `--u` is one design pixel and scales the whole composition. It pauses on hover, focus, hidden tab and reduced motion
 - Hero slides use only confirmed services. The figures in `src/assets/cutouts/` were cut from the existing stock photos
 - Inner pages open with `PageHeader.astro` (454 px, breadcrumbs, cut-out photo)
-- Header (`Header.astro`): no "Ballina" item, the logo links home. "Shërbimet" is a button that opens the mega menu (hover, click, arrow keys, Escape); on mobile it is an accordion in the drawer. Both lists come from `services`
+- Header (`Header.astro`): no "Ballina" item, the logo links home. "Shërbimet" is a link to `/sherbimet/` (the user's wish, for Google sitelinks) that also opens the mega menu (hover, first tap on touch screens, arrow down, Escape); on mobile it is an accordion in the drawer. Both lists come from `services`
 - The mega menu is a ruled sheet the full width of the viewport, 70/30, in the client's own colours (set on `.mega`): index numbers, navy titles, a hairline that turns navy on hover, and a pale utility rail. No icons, cards, gradients or glow
 - Service pages follow Erepair's service detail page: 850 px content beside a 410 px sidebar with the service list and a quote box. Quote links carry `?sherbimi=<slug>` to preselect the form
 - Project pages follow Erepair's project detail page: 850 px content beside a 410 px sidebar (information, quote box). Quote links also carry `projekti` and `kategoria`, which prefill the message
@@ -83,14 +83,16 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 - Team (`TeamSection.astro`, home page): names and titles come from energo-sys.com. Portraits are drawn placeholders until real ones arrive; never use stock people here. Its social icons had no links, so they are left out
 - Blog posts follow Erepair's blog detail page: 850 px article beside a 410 px sidebar (categories, recent posts, quote box). Filters are real pages, `/blog/kategoria/<slug>/`, so they work without JavaScript
 - `PrevNext.astro` and `Photo.astro` are shared by projects and blog
-- Adapted: testimonial cards show the work steps, the logo strip shows building types, counters show `TO_CONFIRM`, and the price cards are a service carousel (`ServiceCarousel.astro`) with no prices
+- Adapted: testimonial cards show the work steps, the logo strip shows building types, counters show only confirmed figures, and the price cards are a service carousel (`ServiceCarousel.astro`) with no prices
 
 ## Content rules
 
 - Source copy: https://energo-sys.com/. Rewrite it as natural Albanian SEO copy; skip its lorem ipsum
 - Never invent facts, clients, projects, reviews, prices, certifications or statistics
 - Unknown facts are `null`, render as `TO_CONFIRM`, and stay out of structured data
-- To confirm: phone, address, hours, prices, project details, photo rights, and the old site's claims (1,200+ objects, 24/7 line, 100% safety)
+- Confirmed by the user on 23 December 2026: phone, address and hours (Cilësimet); legal name "Energo Sys L.L.C.", founding date 6 May 2025, team of 2 and managing director Arton Aliu (`src/data/site.ts`). Name, address and phone must stay identical to the Google Business Profile
+- The emergency line and the figures in `WhySection.astro` are hidden while empty, not `TO_CONFIRM` (the user's decision, 23 December 2026)
+- To confirm: prices, project details, photo rights, and the old site's claims (1,200+ objects, 24/7 line, 100% safety)
 - Photos in `src/assets/photos/` come from the old site and look like stock. Never present them as real projects. The site shows no "Foto ilustruese" label on photos (the user's decision, 22 December 2026), even when `media.illustrative` is set
 - Mock projects have `isExample: true`, which shows a notice that they are types of work. Set it to `false` only for a confirmed project. Mock articles work the same way; keep every notice in Albanian
 - Service pages give general technical guidance only. Prices read "Sipas projektit"; deadlines and warranty read `TO_CONFIRM`

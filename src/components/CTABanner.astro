@@ -32,10 +32,12 @@ const { site } = Astro.locals;
               {site.phone ? <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a> : <strong>{TO_CONFIRM}</strong>}
             </p>
           </div>
-          <div class="call">
-            <span><Icon name="panel" /></span>
-            <p>Linja emergjente<br /><strong>{site.emergency ?? TO_CONFIRM}</strong></p>
-          </div>
+          {site.emergency && (
+            <div class="call">
+              <span><Icon name="panel" /></span>
+              <p>Linja emergjente<br /><strong>{site.emergency}</strong></p>
+            </div>
+          )}
         </div>
       </div>
       <div class="photo" data-reveal="right">

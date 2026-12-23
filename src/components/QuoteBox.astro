@@ -11,9 +11,9 @@ const { href, terms = [] } = Astro.props;
 const { site } = Astro.locals;
 
 const contacts = [
-  { icon: 'phone', label: 'Telefoni', value: site.phone },
-  { icon: 'mail', label: 'Email', value: site.email },
-  { icon: 'pin', label: 'Adresa', value: site.address },
+  { icon: 'phone', label: 'Telefoni', value: site.phone, href: site.phone && `tel:${site.phone.replace(/\s/g, '')}` },
+  { icon: 'mail', label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  { icon: 'pin', label: 'Adresa', value: site.address, href: null },
 ] as const;
 ---
 
@@ -30,7 +30,7 @@ const contacts = [
       <li>
         <Icon name={contact.icon} size={22} />
         <span class="visually-hidden">{contact.label}:</span>
-        {contact.icon === 'mail' ? <a href={`mailto:${contact.value}`}>{contact.value}</a> : (contact.value ?? TO_CONFIRM)}
+        {contact.href ? <a href={contact.href}>{contact.value}</a> : (contact.value ?? TO_CONFIRM)}
       </li>
     ))}
   </ul>

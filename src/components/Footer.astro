@@ -35,7 +35,7 @@ const { services, site } = Astro.locals;
     <div data-reveal style="--delay: 300ms">
       <h2>Na kontaktoni</h2>
       <dl>
-        <dt>Adresa</dt>
+        <dt>{site.legalName}</dt>
         <dd>{site.address ?? TO_CONFIRM}</dd>
         <dt>Kontakti</dt>
         <dd>{site.phone ? <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a> : `Telefoni: ${TO_CONFIRM}`}</dd>
@@ -47,7 +47,7 @@ const { services, site } = Astro.locals;
   </div>
   <div class="legal">
     <div class="container">
-      <span>© {new Date().getFullYear()} {site.name}. Të gjitha të drejtat e rezervuara.</span>
+      <span>© {new Date().getFullYear()} {site.legalName} Të gjitha të drejtat e rezervuara.</span>
       <a href="/privatesia/">Privatësia</a>
     </div>
   </div>
