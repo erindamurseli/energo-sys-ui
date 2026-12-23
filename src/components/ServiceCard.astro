@@ -14,7 +14,7 @@ const { slug, label, icon, title, description } = Astro.props.service;
   <p class="label">{label}</p>
   <h3>{title}</h3>
   <p class="text">{description}</p>
-  <a href={`/sherbimet/${slug}/`} aria-label={`Mëso më shumë: ${title}`}>Mëso më shumë <Icon name="arrow" size={18} /></a>
+  <a href={`/sherbimet/${slug}/`}><span>Mëso më shumë<span class="visually-hidden">: {title}</span></span> <Icon name="arrow" size={18} /></a>
 </article>
 
 <style>

@@ -2,6 +2,7 @@
 import type { ArticleBlock } from '../types/blog';
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
+import RichText from './RichText.astro';
 
 interface Props {
   blocks: ArticleBlock[];
@@ -35,7 +36,7 @@ interface Props {
           </ul>
         );
       default:
-        return <p data-reveal>{block.text}</p>;
+        return <p data-reveal><RichText text={block.text} /></p>;
     }
   })}
 </div>

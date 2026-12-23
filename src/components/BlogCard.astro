@@ -22,7 +22,7 @@ const { post } = Astro.props;
       <span>{post.date ? formatDate(post.date) : `Data: ${TO_CONFIRM}`}</span>
       <span>{getReadingMinutes(post)} min lexim</span>
     </p>
-    <a href={`/blog/${post.slug}/`} aria-label={`Lexo më shumë: ${post.title}`}>Lexo më shumë <Icon name="arrow" size={18} /></a>
+    <a href={`/blog/${post.slug}/`}><span>Lexo më shumë<span class="visually-hidden">: {post.title}</span></span> <Icon name="arrow" size={18} /></a>
   </div>
 </article>
 

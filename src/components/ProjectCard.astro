@@ -12,7 +12,7 @@ const { slug, title, category, cover } = Astro.props.project;
 
 <article>
   <Photo photo={cover} sizes="(min-width: 62rem) 630px, 92vw" />
-  <a href={`/projektet/${slug}/`} aria-label={`Shihni projektin: ${title}`}></a>
+  <a href={`/projektet/${slug}/`}><span class="visually-hidden">Shihni projektin: {title}</span></a>
   <span class="arrow"><Icon name="arrow" size={22} /></span>
   <div class="caption">
     <p>{category}</p>

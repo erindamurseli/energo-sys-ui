@@ -34,7 +34,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/lib/site.ts`: company facts and services from the database. The middleware loads them once per request into `Astro.locals.site` and `Astro.locals.services`; never hardcode them
 - `src/data/site.ts`: what the panel does not edit (name, menu)
 - `src/lib/pages.ts`: `getPage(slug, site)`, texts and photos of the static pages (`src/types/page.ts`). Any section that is missing or damaged in the database falls back to `src/data/pages.ts`, which is also the first content. Sections take a `content` prop; never hardcode their text. Detail pages reuse the banner photo and contact banner of their main page, and services also its question box
-- `PageImage.astro` for photos chosen in the page editor: a cut-out (`transparent`) stands in front of the design, an ordinary photo fills its side. `RichText.astro` turns `[text](address)` into links
+- `PageImage.astro` for photos chosen in the page editor: a cut-out (`transparent`) stands in front of the design, an ordinary photo fills its side. `RichText.astro` turns `[text](address)` into links: in page paragraphs, FAQ answers, service overviews and article paragraphs
 - `src/types/project.ts`: the `Project` type every project page and card uses
 - `src/lib/projects.ts`: the only source of projects (`getAllProjects`, `getProjectBySlug`, `getProjectsByCategory`). Drafts and trash never leave it
 - `src/types/blog.ts` and `src/lib/blog.ts`: the same boundary for articles (`getAllPosts`, `getPostBySlug`, `getPostsByCategory`, `getCategories`)
@@ -99,9 +99,11 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 ## Core services
 
 1. Projektime & Matje elektrike
-2. Instalime elektrike Civile & Industriale
+2. Instalime elektrike & Mirëmbajtje (civile and industriale)
 3. Smart Home
-4. Sisteme të sigurisë
+4. Kamera sigurie & Sisteme alarmi (also fire detection and access control)
+
+Main searches (the user's list, 23 December 2026), one main page each so that pages do not compete: home "inxhinier elektrik Prishtinë"; `/sherbimet/` "elektricist Kosovë"; service 1 "inxhinier elektrik"; service 2 "elektricist Prishtinë", "instalime elektrike", "mirëmbajtje elektrike"; service 3 "smart home dhe siguri"; service 4 "kamera sigurie", "sisteme alarmi". The live texts are in the online database, edited in the panel.
 
 ## Phases
 

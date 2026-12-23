@@ -1,5 +1,6 @@
 ---
 import type { Section } from '../types/page';
+import RichText from './RichText.astro';
 import SplitTitle from './SplitTitle.astro';
 
 interface Props {
@@ -23,7 +24,7 @@ const { content, href = Astro.props.content.action.href } = Astro.props;
       {content.items.map((faq, index) => (
         <details name="faq" open={index === 0}>
           <summary><h3>{faq.question}</h3></summary>
-          <p>{faq.answer}</p>
+          <p><RichText text={faq.answer} /></p>
         </details>
       ))}
     </div>

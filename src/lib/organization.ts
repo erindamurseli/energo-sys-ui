@@ -12,6 +12,15 @@ export const organizationId = (base: URL) => new URL('/#organization', base).hre
 /** `Electrician` is schema.org's LocalBusiness type for electrical companies. Google needs an address for it. */
 const organizationType = (site: Site) => (site.address ? 'Electrician' : 'Organization');
 
+/** Where the company works. English names, because search engines match places by them. */
+export const areaServed = [
+  { '@type': 'City', name: 'Prishtinë', alternateName: 'Pristina' },
+  { '@type': 'Country', name: 'Kosovo', alternateName: 'Kosovë' },
+];
+
+/** The service and the kinds of work in it, as listed in the panel. */
+export const serviceTypes = (service: Service) => [...new Set([service.title, ...service.items])];
+
 /** The company inside other structured data. The type must match the full entry, because they share one `@id`. */
 export const organizationReference = (site: Site, base: URL) => ({
   '@type': organizationType(site),
@@ -67,11 +76,18 @@ export function organization(site: Site, services: Service[], base: URL) {
     ...(site.phone && { telephone: site.phone }),
     ...(site.address && { address: toPostalAddress(site.address) }),
     ...(site.address && hours.length > 0 && { openingHours: hours }),
-    areaServed: { '@type': 'Country', name: 'Kosovë' },
+    areaServed,
     ...(site.socials.length > 0 && { sameAs: site.socials.map((profile) => profile.href) }),
     makesOffer: services.map((service) => ({
       '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: service.title, description: service.description, url: new URL(`/sherbimet/${service.slug}/`, base).href },
+      itemOffered: {
+        '@type': 'Service',
+        name: service.title,
+        serviceType: serviceTypes(service),
+        description: service.description,
+        areaServed,
+        url: new URL(`/sherbimet/${service.slug}/`, base).href,
+      },
     })),
   };
 }

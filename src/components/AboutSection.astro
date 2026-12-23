@@ -2,6 +2,7 @@
 import type { Section } from '../types/page';
 import Icon from './Icon.astro';
 import PageImage from './PageImage.astro';
+import RichText from './RichText.astro';
 import SplitTitle from './SplitTitle.astro';
 
 interface Props {
@@ -21,7 +22,7 @@ const { content } = Astro.props;
     <div class="about-copy" data-reveal="right">
       <p class="tagline">{content.tagline}</p>
       <SplitTitle text={content.title} />
-      {content.paragraphs.map((text) => <p>{text}</p>)}
+      {content.paragraphs.map((text) => <p><RichText text={text} /></p>)}
       <a class="btn btn-primary" href={content.action.href}>{content.action.label}</a>
     </div>
   </div>

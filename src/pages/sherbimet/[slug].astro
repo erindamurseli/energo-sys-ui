@@ -9,11 +9,12 @@ import MediaImage from '../../components/MediaImage.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ProcessSection from '../../components/ProcessSection.astro';
 import QuoteBox from '../../components/QuoteBox.astro';
+import RichText from '../../components/RichText.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
 import { TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { organizationReference } from '../../lib/organization';
+import { areaServed, organizationReference, serviceTypes } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
 import { getServicePage } from '../../lib/site';
 
@@ -39,11 +40,11 @@ const jsonLd = {
   '@type': 'Service',
   '@id': `${url}#service`,
   name: service.title,
-  serviceType: service.title,
+  serviceType: serviceTypes(service),
   description: page.metaDescription,
   url,
   image: new URL(service.photo.shareImage, Astro.site).href,
-  areaServed: { '@type': 'Place', name: 'Kosovë' },
+  areaServed,
   provider: organizationReference(site, Astro.site!),
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
@@ -71,7 +72,7 @@ const jsonLd = {
           <div data-reveal>
             <SplitTitle text={page.overviewTitle} />
             <p class="lead">{page.lead}</p>
-            {page.overview.map((text) => <p class="text">{text}</p>)}
+            {page.overview.map((text) => <p class="text"><RichText text={text} /></p>)}
           </div>
           <div data-reveal>
             <h3>Kur ju duhet ky shërbim</h3>

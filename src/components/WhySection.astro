@@ -2,6 +2,7 @@
 import { TO_CONFIRM } from '../data/site';
 import type { Section } from '../types/page';
 import PageImage from './PageImage.astro';
+import RichText from './RichText.astro';
 import SplitTitle from './SplitTitle.astro';
 
 interface Props {
@@ -27,7 +28,7 @@ const stats = [
   <div class="split-copy" data-reveal="right">
     <p class="tagline">{content.tagline}</p>
     <SplitTitle text={content.title} />
-    {content.paragraphs.map((text) => <p>{text}</p>)}
+    {content.paragraphs.map((text) => <p><RichText text={text} /></p>)}
     <div class="actions">
       <a class="btn btn-accent" href={content.primary.href}>{content.primary.label}</a>
       <a class="btn btn-outline" href={content.secondary.href}>{content.secondary.label}</a>
