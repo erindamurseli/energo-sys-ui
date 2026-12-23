@@ -14,31 +14,52 @@ export interface QuoteAlert {
 /** Strangers type these values, so a short field must not be able to add its own lines to the email. */
 const oneLine = (value: string) => value.replace(/\s+/g, ' ').trim();
 
-/** The mark on each line shows where the visitor's words end and ours begin. */
-const quoted = (message: string) =>
-  message
-    .split(/[\n\v\f\u0085\u2028\u2029]/)
-    .map((line) => `> ${line}`.trimEnd())
-    .join('\n');
+/** Strangers type these values, so none of them may become HTML. */
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
-function compose({ name, email, phone, service, message }: QuoteAlert) {
+/** One line of the email's table. `value` is already HTML. */
+const row = (label: string, value: string) =>
+  `<tr><td style="padding:6px 20px 6px 0;color:#636c72;vertical-align:top;white-space:nowrap">${label}</td><td style="padding:6px 0;font-weight:bold;vertical-align:top;word-break:break-word">${value}</td></tr>`;
+
+function compose(quote: QuoteAlert) {
+  const { service, message } = quote;
+  // The order the company asked for. A service nobody chose is left out: the chat card does not ask for it.
+  const details: [label: string, value: string][] = [
+    ['Emri', oneLine(quote.name)],
+    ['Telefoni', oneLine(quote.phone) || '-'],
+    ['Email', oneLine(quote.email) || '-'],
+    ...(service ? [['Shërbimi', service] as [string, string]] : []),
+  ];
   return {
     from: { email: env.ALERT_FROM, name: 'Energo Sys' },
     to: env.ALERT_TO,
     // Reply writes to the client.
-    ...(email ? { replyTo: email } : {}),
+    ...(quote.email ? { replyTo: quote.email } : {}),
     subject: `Kërkesë e re: ${service ?? 'shërbim i pacaktuar'}`,
+    // The message comes last, so everything after its label is the visitor's own words.
     text: [
       'Keni një kërkesë të re nga faqja.',
       '',
-      `Emri: ${oneLine(name)}`,
-      `Email: ${oneLine(email) || 'Nuk e ka shkruar'}`,
-      `Telefoni: ${oneLine(phone) || 'Nuk e ka shkruar'}`,
-      `Shërbimi: ${service ?? 'Nuk e ka zgjedhur'}`,
+      ...details.map(([label, value]) => `${label}: ${value}`),
       '',
       'Mesazhi:',
-      quoted(message),
+      '',
+      message,
     ].join('\n'),
+    // Tables and inline styles, because Outlook ignores most other CSS.
+    html: `<!doctype html>
+<html lang="sq">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:24px;background:#ffffff;color:#171717;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5">
+<p style="margin:0 0 16px">Keni një kërkesë të re nga faqja.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:16px;line-height:1.5">
+${details.map(([label, value]) => row(`${label}:`, escapeHtml(value))).join('\n')}
+</table>
+<p style="margin:24px 0 8px;color:#636c72">Mesazhi:</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-size:16px;line-height:1.5"><tr><td style="padding:16px;background:#f4f9fc;word-break:break-word">${escapeHtml(message).replaceAll('\n', '<br>')}</td></tr></table>
+</body>
+</html>`,
   };
 }
 
