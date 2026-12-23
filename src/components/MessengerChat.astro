@@ -4,7 +4,9 @@ import StaticImage from './StaticImage.astro';
 
 // Only links to Messenger: nothing loads from Facebook, so the site still sets no cookies.
 const { url, title, greeting, questions, button } = messenger;
-const link = { href: url, target: '_blank', rel: 'noopener noreferrer' };
+const newTab = { target: '_blank', rel: 'noopener noreferrer' };
+// Asks Messenger to open with the question typed. Its login page on computers drops the text; the chat still opens.
+const ask = (question: string) => `${url}?text=${encodeURIComponent(question)}`;
 ---
 
 <div class="messenger">
@@ -24,10 +26,10 @@ const link = { href: url, target: '_blank', rel: 'noopener noreferrer' };
     <div class="chat">
       <p>{greeting}</p>
       <ul>
-        {questions.map((question) => <li><a {...link}>{question}<span class="visually-hidden"> (hapet Messenger)</span></a></li>)}
+        {questions.map((question) => <li><a href={ask(question)} {...newTab}>{question}<span class="visually-hidden"> (hapet Messenger)</span></a></li>)}
       </ul>
     </div>
-    <a class="open" {...link}>{button}</a>
+    <a class="open" href={url} {...newTab}>{button}</a>
   </div>
 </div>
 
