@@ -15,6 +15,12 @@ export const company = {
   serviceArea: 'Mbulim i plotë në të gjithë Kosovën',
 };
 
+/** Page headings (h1) with the words clients search for. Menus, breadcrumbs and forms keep the short service name. */
+export const serviceHeadings: Record<string, string> = {
+  'projektime-matje-elektrike': 'Inxhinier elektrik në Prishtinë: projektime dhe matje',
+  'instalime-elektrike': 'Elektricist në Prishtinë: instalime elektrike dhe mirëmbajtje',
+};
+
 /** The chat button on every page. Its links open the company's Facebook page in Messenger. */
 export const messenger = {
   /** Phones: opens the Messenger app, or the browser without it. */

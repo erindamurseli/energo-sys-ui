@@ -32,7 +32,7 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/layouts/BaseLayout.astro`: document shell, SEO and OpenGraph tags, `header` / `footer` / `head` slots
 - `src/components/`: reusable components and shared page sections (`*Section.astro`, `ProjectGrid`, `ServiceGrid`); icons live in `icons.ts` and render through `Icon.astro`
 - `src/lib/site.ts`: company facts and services from the database. The middleware loads them once per request into `Astro.locals.site` and `Astro.locals.services`; never hardcode them
-- `src/data/site.ts`: what the panel does not edit (names, founding date, team size, director, menu)
+- `src/data/site.ts`: what the panel does not edit (names, founding date, team size, director, menu, the h1 of two service pages)
 - `src/lib/pages.ts`: `getPage(slug, site)`, texts and photos of the static pages (`src/types/page.ts`). Any section that is missing or damaged in the database falls back to `src/data/pages.ts`, which is also the first content. Sections take a `content` prop; never hardcode their text. Detail pages reuse the banner photo and contact banner of their main page, and services also its question box
 - `PageImage.astro` for photos chosen in the page editor: a cut-out (`transparent`) stands in front of the design, an ordinary photo fills its side. `RichText.astro` turns `[text](address)` into links: in page paragraphs, FAQ answers, service overviews and article paragraphs
 - `src/types/project.ts`: the `Project` type every project page and card uses

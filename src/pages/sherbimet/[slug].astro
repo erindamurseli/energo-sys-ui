@@ -12,7 +12,7 @@ import QuoteBox from '../../components/QuoteBox.astro';
 import RichText from '../../components/RichText.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import SplitTitle from '../../components/SplitTitle.astro';
-import { TO_CONFIRM } from '../../data/site';
+import { serviceHeadings, TO_CONFIRM } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { areaServed, organizationReference, serviceTypes } from '../../lib/organization';
 import { getPage } from '../../lib/pages';
@@ -60,7 +60,7 @@ const jsonLd = {
 <BaseLayout title={page.metaTitle} description={page.metaDescription} image={service.photo.shareImage}>
   <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
-  <PageHeader title={service.title} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} photo={main.hero} />
+  <PageHeader title={service.title} heading={serviceHeadings[service.slug]} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} photo={main.hero} />
 
   <div class="section">
     <div class="container layout">
