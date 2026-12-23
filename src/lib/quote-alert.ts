@@ -36,9 +36,6 @@ function compose({ id, name, email, phone, service, message }: QuoteAlert) {
       'Mesazhi:',
       quoted(message),
       '',
-      '--------',
-      'Ky email dërgohet automatikisht. Mos iu përgjigjni; shkruani te emaili i klientit më sipër.',
-      '',
       `Shikojeni edhe në panel: ${env.PANEL_URL}/kerkesat/${id}`,
     ].join('\n'),
   };
