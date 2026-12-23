@@ -28,9 +28,6 @@ export default defineConfig(({ mode }) => ({
       ALERT_FROM: bindings.text(ALERT_FROM),
       ALERT_TO: bindings.text(ALERT_TO),
       ALERT_LIMIT: bindings.rateLimit({ namespace: '1004', simple: { limit: 10, period: 60 } }),
-      PANEL_URL: bindings.text(
-        mode !== 'production' ? 'http://localhost:5180' : DOMAIN_IS_ACTIVE ? 'https://admin.energo-sys.com' : 'https://energo-sys-admin.erindamurseli.workers.dev',
-      ),
     },
   },
 }));

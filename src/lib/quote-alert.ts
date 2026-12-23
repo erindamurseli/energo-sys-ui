@@ -20,7 +20,7 @@ const quoted = (message: string) =>
     .map((line) => `> ${line}`.trimEnd())
     .join('\n');
 
-function compose({ id, name, email, phone, service, message }: QuoteAlert) {
+function compose({ name, email, phone, service, message }: QuoteAlert) {
   return {
     from: { email: env.ALERT_FROM, name: 'Energo Sys' },
     to: env.ALERT_TO,
@@ -37,8 +37,6 @@ function compose({ id, name, email, phone, service, message }: QuoteAlert) {
       '',
       'Mesazhi:',
       quoted(message),
-      '',
-      `Shikojeni edhe në panel: ${env.PANEL_URL}/kerkesat/${id}`,
     ].join('\n'),
   };
 }
