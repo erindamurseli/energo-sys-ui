@@ -67,6 +67,7 @@ const inServices = path.startsWith('/sherbimet/');
       </ul>
     </nav>
     <a class="btn btn-accent cta" href="/kontakti/">Kërko ofertë</a>
+    <a class="admin" href={adminUrl} target="_blank" rel="noopener noreferrer nofollow" title="Admin" aria-label="Admin"><Icon name="user" size={20} /></a>
     <button class="toggle" type="button" popovertarget="menu" aria-label="Menuja">
       <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
         <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2"></path>
@@ -507,6 +508,18 @@ const inServices = path.startsWith('/sherbimet/');
     display: none;
   }
 
+  /* Phones only: the top bar has no room for its icons there. */
+  .admin {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-right: calc(var(--space-4) * -1);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--accent);
+  }
+
   .toggle {
     display: grid;
     place-items: center;
@@ -611,6 +624,10 @@ const inServices = path.startsWith('/sherbimet/');
   @media (min-width: 40rem) {
     .topbar .socials {
       display: flex;
+    }
+
+    .admin {
+      display: none;
     }
   }
 
