@@ -1,5 +1,5 @@
 ---
-import { nav } from '../data/site';
+import { adminUrl, nav } from '../data/site';
 import Icon from './Icon.astro';
 import StaticImage from './StaticImage.astro';
 
@@ -20,6 +20,7 @@ const inServices = path.startsWith('/sherbimet/');
       {site.socials.map((profile) => (
         <a class="social" href={profile.href} rel="noopener" aria-label={`Energo Sys në ${profile.name}`}><Icon name={profile.icon} size={16} /></a>
       ))}
+      <a class="social" href={adminUrl} target="_blank" rel="noopener noreferrer nofollow" title="Admin" aria-label="Admin"><Icon name="user" size={16} /></a>
     </div>
   </div>
 </div>

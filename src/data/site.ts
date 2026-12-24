@@ -33,6 +33,9 @@ export const chat = {
   sent: 'Faleminderit! Mesazhi juaj u dërgua me sukses.',
 };
 
+/** The admin panel, its own project (../energo-sys-admin). */
+export const adminUrl = 'https://admin.energo-sys.com/';
+
 export const nav = [
   { label: 'Rreth nesh', href: '/rreth-nesh/' },
   { label: 'Shërbimet', href: '/sherbimet/' },
