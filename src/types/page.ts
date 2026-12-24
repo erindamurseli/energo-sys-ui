@@ -84,7 +84,8 @@ export interface PageSections {
     cta: Cta;
   };
   'rreth-nesh': { about: About; process: Process; why: Why; stats: Stats; offers: Heading; faq: Faq; cta: Cta };
-  sherbimet: { services: Heading; faq: Faq; cta: Cta };
+  /** The site leaves out an empty `intro`. */
+  sherbimet: { services: Heading; intro: { text: string }; faq: Faq; cta: Cta };
   projektet: { gallery: HeadingAction; cta: Cta };
   blog: { listing: { title: string }; cta: Cta };
   kontakti: {

@@ -31,7 +31,7 @@ const jsonLd = {
   <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
   <PageHeader title={page.title} photo={page.hero} />
-  <div class="intro"><ServiceGrid content={page.sections.services} /></div>
+  <div class="intro"><ServiceGrid content={page.sections.services} text={page.sections.intro.text} /></div>
 
   <div class="details">
     {services.map((service, index) => (

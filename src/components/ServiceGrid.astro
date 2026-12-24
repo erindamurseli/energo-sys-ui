@@ -1,19 +1,23 @@
 ---
 import type { Section } from '../types/page';
+import RichText from './RichText.astro';
 import SectionHeading from './SectionHeading.astro';
 import ServiceCard from './ServiceCard.astro';
 
 interface Props {
   content: Section<'services'>;
+  /** Paragraph between the heading and the cards; empty = left out. */
+  text?: string;
 }
 
-const { content } = Astro.props;
+const { content, text } = Astro.props;
 const { services } = Astro.locals;
 ---
 
 <section class="services">
   <div class="container">
     <SectionHeading tagline={content.tagline} title={content.title} align="center" />
+    {text && <p class="text" data-reveal><RichText text={text} /></p>}
     <div class="service-grid">
       {services.map((service, index) => (
         <div data-reveal={index % 2 ? 'right' : 'left'}><ServiceCard service={service} /></div>
@@ -40,6 +44,15 @@ const { services } = Astro.locals;
     width: min(46rem, 60%);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='194' fill='none' stroke='%23e1e4e6'%3E%3Cpath d='M56 0v32L0 65v64l56 33v32M56 32l56 33v64l-56 33'/%3E%3C/svg%3E");
     mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.8), transparent);
+  }
+
+  /* Closer to the heading than the cards are. */
+  .text {
+    max-width: 46rem;
+    margin: calc(var(--space-6) * -1) auto clamp(2.5rem, 2rem + 1.5vw, 3.5rem);
+    color: var(--text-muted);
+    line-height: 1.7;
+    text-align: center;
   }
 
   .service-grid {

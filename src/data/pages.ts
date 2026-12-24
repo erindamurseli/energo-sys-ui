@@ -252,7 +252,7 @@ export const defaultPages: { [S in PageSlug]: StoredPage<S> } = {
     seoTitle: 'Shërbimet | Projektime, instalime elektrike dhe Smart Home',
     seoDescription:
       'Shërbimet e Energo Sys: projektime dhe matje elektrike, instalime civile e industriale, Smart Home dhe sisteme sigurie. Kërkoni ofertë sipas projektit.',
-    sections: { services, faq, cta },
+    sections: { services, intro: { text: '' }, faq, cta },
   },
   projektet: {
     path: '/projektet/',
