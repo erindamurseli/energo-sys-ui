@@ -16,6 +16,7 @@ export default defineConfig({
   session: false,
   // Addresses of the previous website that Google still knows (Search Console, December 2026).
   redirects: {
+    '/ballina/': '/',
     '/kontakt/': '/kontakti/',
     '/uber-uns/': '/rreth-nesh/',
     '/leistungen/': '/sherbimet/',
