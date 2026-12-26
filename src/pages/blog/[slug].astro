@@ -59,7 +59,7 @@ const jsonLd = {
         </ul>
         <p class="lead" data-reveal>{post.description}</p>
         <ArticleBody blocks={post.body} />
-        {service && <p class="related">Shërbimi përkatës: <a href={`/sherbimet/${service.slug}/`}>{service.title}</a></p>}
+        {service && <p class="related">Shërbimi përkatës: <a href={service.path}>{service.title}</a></p>}
       </article>
       <BlogSidebar post={post} posts={posts} />
     </div>

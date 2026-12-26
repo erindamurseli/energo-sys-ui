@@ -120,7 +120,7 @@ const specs = project.specs.filter((spec) => spec.value);
         <div class="box" data-reveal="right">
           <h2>Të dhënat e projektit</h2>
           <dl>
-            {service && <div><dt>Shërbimi</dt><dd><a href={`/sherbimet/${service.slug}/`}>{service.title}</a></dd></div>}
+            {service && <div><dt>Shërbimi</dt><dd><a href={service.path}>{service.title}</a></dd></div>}
             {information.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
           </dl>
         </div>

@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import type { IconName } from '../components/icons';
-import { company } from '../data/site';
+import { company, servicePath } from '../data/site';
+import { topics, type Topic } from '../data/topics';
 import type { PagePhoto } from '../types/page';
 import type { Photo } from '../types/photo';
 import { mediaColumns, photoFinder, toBanner, toPhoto, type MediaRow } from './media';
@@ -21,6 +22,8 @@ export type Site = typeof company & {
 
 export interface Service {
   slug: string;
+  /** Its page, such as `/smart-home/`. */
+  path: string;
   title: string;
   /** One short line for the mega menu. */
   menuText: string;
@@ -101,6 +104,7 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
     },
     services: (services.results as ServiceRow[]).map((row) => ({
       slug: row.slug,
+      path: servicePath(row.slug),
       title: row.title,
       menuText: row.menu_text,
       label: row.label,
@@ -111,6 +115,25 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
       banner: toBanner(row),
       updatedAt: row.updated_at,
     })),
+  };
+}
+
+/** The pages of `src/data/topics.ts` whose service still exists. */
+export const getTopics = (services: Service[]) =>
+  topics.filter(({ parent }) => services.some(({ slug }) => slug === parent)).map((topic) => ({ ...topic, path: `/${topic.slug}/` }));
+
+/** Photos come from the media library; one that was deleted there is `null`. */
+export async function getTopicPage({ photo, page }: Topic) {
+  const ids = [photo, ...page.highlights.map((item) => item.photo)];
+  const { results } = await env.DB.prepare(`SELECT ${mediaColumns} FROM media WHERE id IN (${ids.map(() => '?').join(', ')})`)
+    .bind(...ids)
+    .all<MediaRow>();
+  const findPhoto = photoFinder(results);
+  const main = results.find(({ id }) => id === photo);
+  return {
+    page: { ...page, highlights: page.highlights.map((item) => ({ ...item, photo: findPhoto(item.photo) })) } satisfies ServicePage,
+    photo: main ? toPhoto(main) : null,
+    banner: main ? toBanner(main) : null,
   };
 }
 

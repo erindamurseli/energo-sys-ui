@@ -22,7 +22,7 @@ export const areaServed = [
 export const serviceTypes = (service: Service) => [...new Set([service.title, ...service.items])];
 
 /** How the company's list of services points to the service pages. */
-export const serviceId = (slug: string, base: URL) => new URL(`/sherbimet/${slug}/#service`, base).href;
+export const serviceId = (path: string, base: URL) => new URL(`${path}#service`, base).href;
 
 /** The company inside other structured data. The type must match the full entry, because they share one `@id`. */
 export const organizationReference = (site: Site, base: URL) => ({
@@ -103,12 +103,12 @@ export function organization(site: Site, services: Service[], base: URL) {
       '@type': 'Offer',
       itemOffered: {
         '@type': 'Service',
-        '@id': serviceId(service.slug, base),
+        '@id': serviceId(service.path, base),
         name: service.title,
         serviceType: serviceTypes(service),
         description: service.description,
         areaServed,
-        url: new URL(`/sherbimet/${service.slug}/`, base).href,
+        url: new URL(service.path, base).href,
       },
     })),
   };

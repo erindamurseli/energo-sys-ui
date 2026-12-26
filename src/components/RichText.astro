@@ -1,4 +1,6 @@
 ---
+import { currentPath } from '../data/site';
+
 /** Plain text in which `[words](address)` and email addresses become links. Never HTML. */
 interface Props {
   text: string;
@@ -17,4 +19,4 @@ for (const match of text.matchAll(LINK)) {
 parts.push({ text: text.slice(end) });
 ---
 
-{parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+{parts.map((part) => (part.href ? <a href={currentPath(part.href)}>{part.text}</a> : part.text))}

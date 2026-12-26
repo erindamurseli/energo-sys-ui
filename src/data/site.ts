@@ -22,8 +22,22 @@ export const company = {
 /** Page headings (h1) with the words clients search for. Menus, breadcrumbs and forms keep the short service name. */
 export const serviceHeadings: Record<string, string> = {
   'projektime-matje-elektrike': 'Inxhinier elektrik në Prishtinë: projektime dhe matje',
-  'instalime-elektrike': 'Elektricist në Prishtinë: instalime elektrike dhe mirëmbajtje',
+  'instalime-elektrike': 'Instalime elektrike në Prishtinë dhe në gjithë Kosovën',
+  'smart-home': 'Smart Home në Prishtinë dhe në gjithë Kosovën',
+  'sisteme-te-sigurise': 'Kamera sigurie në Prishtinë dhe në gjithë Kosovën',
 };
+
+/** Short addresses of services whose slug in the database is longer. The slug itself never changes: projects, articles and requests point to it. */
+const shortSlugs: Record<string, string> = {
+  'projektime-matje-elektrike': 'inxhinier-elektrik',
+  'sisteme-te-sigurise': 'kamera-sigurie',
+};
+
+/** The public address of a service. */
+export const servicePath = (slug: string) => `/${shortSlugs[slug] ?? slug}/`;
+
+/** Texts in the panel link to services as `/sherbimet/<slug>/`; this gives the current address, without a redirect. */
+export const currentPath = (href: string) => href.replace(/^\/sherbimet\/([a-z0-9-]+)\/(?=$|[?#])/, (_, slug) => servicePath(slug));
 
 /** The chat button on every page, with a small contact form. */
 export const chat = {

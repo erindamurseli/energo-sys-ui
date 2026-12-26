@@ -32,7 +32,9 @@ Public website for Energo Sys, an electrical engineering company in Kosovo. All 
 - `src/layouts/BaseLayout.astro`: document shell, SEO and OpenGraph tags, `header` / `footer` / `head` slots
 - `src/components/`: reusable components and shared page sections (`*Section.astro`, `ProjectGrid`, `ServiceGrid`); icons live in `icons.ts` and render through `Icon.astro`
 - `src/lib/site.ts`: company facts and services from the database. The middleware loads them once per request into `Astro.locals.site` and `Astro.locals.services`; never hardcode them
-- `src/data/site.ts`: what the panel does not edit (names, founding date, team size, director, menu, the h1 of two service pages)
+- `src/data/site.ts`: what the panel does not edit (names, founding date, team size, director, menu, the h1 and the short addresses of the service pages)
+- Addresses (the user's wish, 26 December 2026): every service page is at the root, such as `/elektricist/`, drawn by `src/pages/[service].astro`. The four services keep their database slug, which projects, articles, requests and the panel use; `servicePath` gives the public address (`Service.path`), so never build it from the slug. The old `/sherbimet/<slug>/` addresses redirect with 301 (`src/pages/sherbimet/[slug].ts`), and `RichText.astro` turns such links from the panel into the new address. Never remove these redirects
+- `src/data/topics.ts`: six more pages, each for one kind of work inside a service (`parent`). They are not in the panel. They join the menu, footer, sitemap and llms.txt by themselves, and disappear with their service
 - `src/lib/pages.ts`: `getPage(slug, site)`, texts and photos of the static pages (`src/types/page.ts`). Any section that is missing or damaged in the database falls back to `src/data/pages.ts`, which is also the first content. Sections take a `content` prop; never hardcode their text. Detail pages reuse the contact banner of their main page. Service pages also reuse its question box. The banner of a service, project or article is its own "Fotoja kryesore" (`toBanner` in `src/lib/media.ts`); blog category pages use the main blog banner (the user's wish, 23 December 2026)
 - `PageImage.astro` for photos chosen in the page editor: a cut-out (`transparent`) stands in front of the design, an ordinary photo fills its side. `RichText.astro` turns `[text](address)` into links: in page paragraphs, FAQ answers, service overviews and article paragraphs
 - `src/types/project.ts`: the `Project` type every project page and card uses
@@ -109,7 +111,7 @@ Erepair (ThemeForest) sets the layout of every page: match its section order, sp
 3. Smart Home
 4. Kamera sigurie & Sisteme alarmi (also fire detection and access control)
 
-Main searches (the user's list, 23 December 2026), one main page each so that pages do not compete: home "inxhinier elektrik Prishtinë"; `/sherbimet/` "elektricist Kosovë"; service 1 "inxhinier elektrik"; service 2 "elektricist Prishtinë", "instalime elektrike", "mirëmbajtje elektrike"; service 3 "smart home dhe siguri"; service 4 "kamera sigurie", "sisteme alarmi". The live texts are in the online database, edited in the panel.
+Main searches (the user's list, 23 December 2026), one main page each so that pages do not compete: home "inxhinier elektrik Prishtinë"; `/sherbimet/` "shërbime elektrike"; `/inxhinier-elektrik/` (service 1) "inxhinier elektrik", "inxhinieri elektrike", "projektime elektrike"; `/matje-elektrike/`; `/instalime-elektrike/`; `/elektricist/` "elektricist Prishtinë", "elektricist Kosovë", "punime me rrymë"; `/panele-elektrike/`; `/ndricim/`; `/riparime-elektrike/` also "defekte me rrymë", "riparime rryme", "mirëmbajtje elektrike"; `/smart-home/`; `/kamera-sigurie/`; `/sisteme-alarmi/`. Split up on 26 December 2026 (the user's wish). The live texts are in the online database, edited in the panel.
 
 ## Phases
 

@@ -1,5 +1,6 @@
 ---
 import { nav } from '../data/site';
+import { getTopics } from '../lib/site';
 import Icon from './Icon.astro';
 import StaticImage from './StaticImage.astro';
 
@@ -29,7 +30,7 @@ const { services, site } = Astro.locals;
     <div data-reveal style="--delay: 200ms">
       <h2>Shërbimet</h2>
       <ul>
-        {services.map((service) => <li><a href={`/sherbimet/${service.slug}/`}>{service.title}</a></li>)}
+        {[...services, ...getTopics(services)].map(({ path, title }) => <li><a href={path}>{title}</a></li>)}
       </ul>
     </div>
     <div data-reveal style="--delay: 300ms">

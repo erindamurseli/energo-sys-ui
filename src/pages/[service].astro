@@ -1,27 +1,36 @@
 ---
-import CTABanner from '../../components/CTABanner.astro';
-import FaqSection from '../../components/FaqSection.astro';
-import Footer from '../../components/Footer.astro';
-import Header from '../../components/Header.astro';
-import Icon from '../../components/Icon.astro';
-import JsonLd from '../../components/JsonLd.astro';
-import MediaImage from '../../components/MediaImage.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import ProcessSection from '../../components/ProcessSection.astro';
-import QuoteBox from '../../components/QuoteBox.astro';
-import RichText from '../../components/RichText.astro';
-import SectionHeading from '../../components/SectionHeading.astro';
-import SplitTitle from '../../components/SplitTitle.astro';
-import { serviceHeadings } from '../../data/site';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { areaServed, organizationReference, serviceId, serviceTypes } from '../../lib/organization';
-import { getPage } from '../../lib/pages';
-import { getServicePage } from '../../lib/site';
+import CTABanner from '../components/CTABanner.astro';
+import FaqSection from '../components/FaqSection.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import JsonLd from '../components/JsonLd.astro';
+import MediaImage from '../components/MediaImage.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProcessSection from '../components/ProcessSection.astro';
+import QuoteBox from '../components/QuoteBox.astro';
+import RichText from '../components/RichText.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SplitTitle from '../components/SplitTitle.astro';
+import { serviceHeadings } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { areaServed, organizationReference, serviceId, serviceTypes } from '../lib/organization';
+import { getPage } from '../lib/pages';
+import { getServicePage, getTopicPage, getTopics } from '../lib/site';
 
 const { services, site } = Astro.locals;
-const service = services.find((item) => item.slug === Astro.params.slug);
-const page = service && (await getServicePage(service.slug));
-if (!service || !page) return Astro.rewrite('/404/');
+const topics = getTopics(services);
+/** One kind of work inside a service (src/data/topics.ts), or the page of the service itself. */
+const topic = topics.find((item) => item.slug === Astro.params.service);
+const service = services.find((item) => (topic ? item.slug === topic.parent : item.path === `/${Astro.params.service}/`));
+if (!service) return Astro.rewrite('/404/');
+const own = topic && (await getTopicPage(topic));
+const page = own?.page ?? (await getServicePage(service.slug));
+if (!page) return Astro.rewrite('/404/');
+const { title, path } = topic ?? service;
+const heading = topic?.heading ?? serviceHeadings[service.slug];
+const photo = own?.photo ?? service.photo;
+const banner = own?.banner ?? service.banner;
 // Question box and contact banner come from the main services page.
 const main = await getPage('sherbimet', site);
 
@@ -34,12 +43,12 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Service',
-  '@id': serviceId(service.slug, Astro.site!),
-  name: service.title,
-  serviceType: serviceTypes(service),
+  '@id': serviceId(path, Astro.site!),
+  name: title,
+  serviceType: topic?.serviceTypes ?? serviceTypes(service),
   description: page.metaDescription,
   url,
-  image: new URL(service.photo.shareImage, Astro.site).href,
+  image: new URL(photo.shareImage, Astro.site).href,
   areaServed,
   provider: organizationReference(site, Astro.site!),
   hasOfferCatalog: {
@@ -53,17 +62,17 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={page.metaTitle} description={page.metaDescription} image={service.photo.shareImage}>
+<BaseLayout title={page.metaTitle} description={page.metaDescription} image={photo.shareImage}>
   <JsonLd slot="head" data={jsonLd} />
   <Header slot="header" />
-  <PageHeader title={service.title} heading={serviceHeadings[service.slug]} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} photo={service.banner} />
+  <PageHeader title={title} heading={heading} parent={{ label: 'Shërbimet', href: '/sherbimet/' }} photo={banner} />
 
   <div class="section">
     <div class="container layout">
       <div class="content">
         <section>
           <div class="photo main" data-reveal>
-            <MediaImage photo={service.photo} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
+            <MediaImage photo={photo} sizes="(min-width: 62rem) 850px, 92vw" loading="eager" />
           </div>
           <div data-reveal>
             <SplitTitle text={page.overviewTitle} />
@@ -109,9 +118,9 @@ const jsonLd = {
         <nav class="box" aria-labelledby="sherbimet-tona" data-reveal="right">
           <h2 id="sherbimet-tona">Shërbimet tona</h2>
           <ul>
-            {services.map((item) => (
+            {services.flatMap((item) => [item, ...(item === service ? topics.filter(({ parent }) => parent === item.slug) : [])]).map((item) => (
               <li>
-                <a href={`/sherbimet/${item.slug}/`} aria-current={item.slug === service.slug ? 'page' : undefined}>
+                <a href={item.path} aria-current={item.path === path ? 'page' : undefined}>
                   {item.title}<Icon name="arrow" size={18} />
                 </a>
               </li>

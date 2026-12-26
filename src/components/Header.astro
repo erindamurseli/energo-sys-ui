@@ -1,5 +1,6 @@
 ---
 import { adminUrl, nav } from '../data/site';
+import { getTopics } from '../lib/site';
 import Icon from './Icon.astro';
 import StaticImage from './StaticImage.astro';
 
@@ -8,7 +9,8 @@ const path = Astro.url.pathname;
 const current = (href: string) => (href === path ? 'page' : undefined);
 /** Also marks the section a detail page belongs to. */
 const inSection = (href: string) => current(href) ?? (path.startsWith(href) ? 'true' : undefined);
-const inServices = path.startsWith('/sherbimet/');
+const topics = getTopics(services);
+const inServices = path === '/sherbimet/' || [...services, ...topics].some((page) => page.path === path);
 ---
 
 <div class="topbar on-dark">
@@ -34,7 +36,7 @@ const inServices = path.startsWith('/sherbimet/');
         {nav.map((item) =>
           item.href === '/sherbimet/' ? (
             <li class="has-mega">
-              <a class="link trigger" href={item.href} aria-current={inSection(item.href)} aria-expanded="false" aria-controls="mega">
+              <a class="link trigger" href={item.href} aria-current={current(item.href) ?? (inServices ? 'true' : undefined)} aria-expanded="false" aria-controls="mega">
                 {item.label}
                 <Icon name="chevron" size={14} />
               </a>
@@ -43,7 +45,7 @@ const inServices = path.startsWith('/sherbimet/');
                   <ul class="services">
                     {services.map((service, index) => (
                       <li>
-                        <a href={`/sherbimet/${service.slug}/`} aria-current={current(`/sherbimet/${service.slug}/`)}>
+                        <a href={service.path} aria-current={current(service.path)}>
                           <span class="index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                           <span class="name">{service.title}&nbsp;<Icon name="arrow" size={16} /></span>
                           <span class="about">{service.menuText}</span>
@@ -58,6 +60,13 @@ const inServices = path.startsWith('/sherbimet/');
                     <a class="quote" href="/kontakti/">Kërko ofertë</a>
                   </div>
                 </div>
+                {topics.length > 0 && (
+                  <div class="topics">
+                    <ul class="container">
+                      {topics.map((topic) => <li><a class="all" href={topic.path} aria-current={current(topic.path)}>{topic.title}</a></li>)}
+                    </ul>
+                  </div>
+                )}
               </div>
             </li>
           ) : (
@@ -87,9 +96,10 @@ const inServices = path.startsWith('/sherbimet/');
           <ul>
             {services.map((service) => (
               <li>
-                <a href={`/sherbimet/${service.slug}/`} aria-current={current(`/sherbimet/${service.slug}/`)}>{service.title}</a>
+                <a href={service.path} aria-current={current(service.path)}>{service.title}</a>
               </li>
             ))}
+            {topics.map((topic) => <li><a href={topic.path} aria-current={current(topic.path)}>{topic.title}</a></li>)}
             <li><a href="/sherbimet/" aria-current={current('/sherbimet/')}>Të gjitha shërbimet</a></li>
           </ul>
         </details>
@@ -343,6 +353,18 @@ const inServices = path.startsWith('/sherbimet/');
   .panel {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+
+  /* One quiet row under the services. */
+  .topics {
+    border-top: var(--rule);
+  }
+
+  .topics ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.25rem;
+    padding: 1.125rem var(--gutter);
   }
 
   /* The second column is wider, for the longest title. */

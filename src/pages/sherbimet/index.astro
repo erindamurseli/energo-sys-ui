@@ -22,7 +22,7 @@ const jsonLd = {
     '@type': 'ListItem',
     position: index + 1,
     name: service.title,
-    url: new URL(`/sherbimet/${service.slug}/`, Astro.site).href,
+    url: new URL(service.path, Astro.site).href,
   })),
 };
 ---
@@ -49,7 +49,7 @@ const jsonLd = {
             </ul>
             <div class="actions">
               <a class="btn btn-primary" href={`/kontakti/?sherbimi=${service.slug}`}>Kërko ofertë</a>
-              <a class="btn btn-outline" href={`/sherbimet/${service.slug}/`}><span>Mëso më shumë<span class="visually-hidden">: {service.title}</span></span></a>
+              <a class="btn btn-outline" href={service.path}><span>Mëso më shumë<span class="visually-hidden">: {service.title}</span></span></a>
             </div>
           </div>
         </div>
