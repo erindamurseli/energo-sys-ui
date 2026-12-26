@@ -11,7 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPage } from '../lib/pages';
 import { limits, readQuote, STARTED, submitQuote, type QuoteErrors, type QuoteValues } from '../lib/quote-form';
 
-const { services, site } = Astro.locals;
+const { services, subservices, site } = Astro.locals;
 const page = await getPage('kontakti', site);
 const { cards: labels, form: content } = page.sections;
 const { searchParams } = Astro.url;
@@ -19,12 +19,14 @@ const isSent = searchParams.has('derguar');
 
 // Quote links on other pages say which service or project the visitor was reading about.
 const project = searchParams.get('projekti')?.slice(0, 120);
+// The form offers the main services, so a page inside one of them selects that one.
+const asked = searchParams.get('sherbimi') ?? '';
 const category = searchParams.get('kategoria')?.slice(0, 60);
 let values: QuoteValues = {
   name: '',
   email: '',
   phone: '',
-  service: searchParams.get('sherbimi') ?? '',
+  service: subservices.find(({ slug }) => slug === asked)?.parent ?? asked,
   message: project ? `Interesohem për një projekt të ngjashëm: ${project}${category ? ` (${category})` : ''}.\n\n` : '',
 };
 let errors: QuoteErrors = {};

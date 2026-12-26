@@ -1,7 +1,6 @@
 import { env } from 'cloudflare:workers';
 import type { IconName } from '../components/icons';
 import { company, servicePath } from '../data/site';
-import { topics, type Topic } from '../data/topics';
 import type { PagePhoto } from '../types/page';
 import type { Photo } from '../types/photo';
 import { mediaColumns, photoFinder, toBanner, toPhoto, type MediaRow } from './media';
@@ -22,6 +21,8 @@ export type Site = typeof company & {
 
 export interface Service {
   slug: string;
+  /** Slug of the main service this page belongs to; `null` for a main service. */
+  parent: string | null;
   /** Its page, such as `/smart-home/`. */
   path: string;
   title: string;
@@ -35,6 +36,7 @@ export interface Service {
   photo: Photo;
   /** The same photo, as the banner of the service page. */
   banner: PagePhoto;
+  metaDescription: string;
   /** Last change in the panel, ISO date and time. For the sitemap. */
   updatedAt: string;
 }
@@ -58,21 +60,26 @@ export interface ServicePage {
 
 type ServiceRow = MediaRow & {
   slug: string;
+  parent_slug: string | null;
   title: string;
   menu_text: string;
   label: string;
   icon: IconName;
   description: string;
   items: string;
+  seo_description: string;
   updated_at: string;
 };
 
-/** What every page needs. Called once per request, by the middleware. */
-export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
-  const [settings, services] = await env.DB.batch([
+/**
+ * What every page needs. Called once per request, by the middleware. `services` are the main ones: the cards, the big
+ * menu items and the form options. `subservices` are the pages for one kind of work inside a main service.
+ */
+export async function loadSite(): Promise<{ site: Site; services: Service[]; subservices: Service[] }> {
+  const [settings, serviceRows] = await env.DB.batch([
     env.DB.prepare('SELECT key, value FROM settings'),
     env.DB.prepare(
-      `SELECT slug, title, menu_text, label, icon, description, items, services.updated_at, ${mediaColumns}
+      `SELECT slug, parent_slug, title, menu_text, label, icon, description, items, seo_description, services.updated_at, ${mediaColumns}
        FROM services JOIN media ON media.id = services.photo_media_id ORDER BY services.sort_order`,
     ),
   ]);
@@ -89,6 +96,22 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
     { name: 'LinkedIn', icon: 'linkedin', href: fact('linkedin') },
   ] as const;
 
+  const services = (serviceRows.results as ServiceRow[]).map((row): Service => ({
+    slug: row.slug,
+    parent: row.parent_slug,
+    path: servicePath(row.slug),
+    title: row.title,
+    menuText: row.menu_text,
+    label: row.label,
+    icon: row.icon,
+    description: row.description,
+    items: JSON.parse(row.items),
+    photo: toPhoto(row),
+    banner: toBanner(row),
+    metaDescription: row.seo_description,
+    updatedAt: row.updated_at,
+  }));
+
   return {
     site: {
       ...company,
@@ -102,38 +125,8 @@ export async function loadSite(): Promise<{ site: Site; services: Service[] }> {
       clients: fact('clients'),
       socials: profiles.flatMap(({ href, ...profile }) => (href ? [{ ...profile, href }] : [])),
     },
-    services: (services.results as ServiceRow[]).map((row) => ({
-      slug: row.slug,
-      path: servicePath(row.slug),
-      title: row.title,
-      menuText: row.menu_text,
-      label: row.label,
-      icon: row.icon,
-      description: row.description,
-      items: JSON.parse(row.items),
-      photo: toPhoto(row),
-      banner: toBanner(row),
-      updatedAt: row.updated_at,
-    })),
-  };
-}
-
-/** The pages of `src/data/topics.ts` whose service still exists. */
-export const getTopics = (services: Service[]) =>
-  topics.filter(({ parent }) => services.some(({ slug }) => slug === parent)).map((topic) => ({ ...topic, path: `/${topic.slug}/` }));
-
-/** Photos come from the media library; one that was deleted there is `null`. */
-export async function getTopicPage({ photo, page }: Topic) {
-  const ids = [photo, ...page.highlights.map((item) => item.photo)];
-  const { results } = await env.DB.prepare(`SELECT ${mediaColumns} FROM media WHERE id IN (${ids.map(() => '?').join(', ')})`)
-    .bind(...ids)
-    .all<MediaRow>();
-  const findPhoto = photoFinder(results);
-  const main = results.find(({ id }) => id === photo);
-  return {
-    page: { ...page, highlights: page.highlights.map((item) => ({ ...item, photo: findPhoto(item.photo) })) } satisfies ServicePage,
-    photo: main ? toPhoto(main) : null,
-    banner: main ? toBanner(main) : null,
+    services: services.filter(({ parent }) => !parent),
+    subservices: services.filter(({ parent }) => parent),
   };
 }
 

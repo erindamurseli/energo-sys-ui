@@ -25,6 +25,12 @@ export const serviceHeadings: Record<string, string> = {
   'instalime-elektrike': 'Instalime elektrike në Prishtinë dhe në gjithë Kosovën',
   'smart-home': 'Smart Home në Prishtinë dhe në gjithë Kosovën',
   'sisteme-te-sigurise': 'Kamera sigurie në Prishtinë dhe në gjithë Kosovën',
+  elektricist: 'Elektricist në Prishtinë dhe në gjithë Kosovën',
+  'panele-elektrike': 'Panele elektrike në Prishtinë dhe Kosovë: montim dhe rinovim',
+  ndricim: 'Ndriçim për shtëpi dhe biznese në Prishtinë dhe Kosovë',
+  'riparime-elektrike': 'Riparime elektrike dhe defekte me rrymë në Prishtinë dhe Kosovë',
+  'matje-elektrike': 'Matje elektrike në Prishtinë dhe Kosovë: tokëzim, izolim, RCD',
+  'sisteme-alarmi': 'Sisteme alarmi në Prishtinë dhe Kosovë, për shtëpi e biznese',
 };
 
 /** Short addresses of services whose slug in the database is longer. The slug itself never changes: projects, articles and requests point to it. */

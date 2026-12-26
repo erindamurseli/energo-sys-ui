@@ -1,7 +1,7 @@
 // Writes the first content as SQL into db/.wrangler/: seed.sql for an empty database, and
 // seed-pages.sql with only the static pages, for a database from before migration 0002.
 // Plain INSERTs, so importing content that is already there fails instead of overwriting it.
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { defaultPages, library, photos, posts, projects, servicePages, services, site } from './load-mock.mjs';
@@ -170,7 +170,13 @@ const moved = ['seo_title', 'seo_description'].map(
 );
 const upgradeSql = [...pagesSql, ...moved, "DELETE FROM settings WHERE key IN ('seo_title', 'seo_description');"];
 
+// The pages inside a service: their first content is in the migration that added them to the online database. They go
+// last, because each needs its main service and its photo.
+const migration = await readFile(path('migrations/0009_subservices.sql'), 'utf8');
+const subservices = migration.split(/\r?\n/).filter((line) => line.startsWith('INSERT INTO services '));
+const seed = [...sql, ...pagesSql, ...subservices];
+
 await mkdir(path('.wrangler'), { recursive: true });
-await writeFile(path('.wrangler/seed.sql'), `${[...sql, ...pagesSql].join('\n')}\n`);
+await writeFile(path('.wrangler/seed.sql'), `${seed.join('\n')}\n`);
 await writeFile(path('.wrangler/seed-pages.sql'), `${upgradeSql.join('\n')}\n`);
-console.log(`${sql.length + pagesSql.length} rows written to db/.wrangler/seed.sql, ${pagesSql.length} of them for the static pages`);
+console.log(`${seed.length} rows written to db/.wrangler/seed.sql, ${pagesSql.length} of them for the static pages`);

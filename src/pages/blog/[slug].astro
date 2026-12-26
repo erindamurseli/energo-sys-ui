@@ -20,7 +20,8 @@ const [posts, blog] = await Promise.all([getAllPosts(), getPage('blog', Astro.lo
 const post = posts.find((item) => item.slug === Astro.params.slug);
 if (!post) return Astro.rewrite('/404/');
 
-const service = Astro.locals.services.find((item) => item.slug === post.serviceSlug);
+const { services, subservices } = Astro.locals;
+const service = [...services, ...subservices].find((item) => item.slug === post.serviceSlug);
 const description = post.seoDescription ?? post.description;
 
 // Date and author join the structured data only once they are confirmed.

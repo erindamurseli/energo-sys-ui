@@ -1,16 +1,14 @@
 ---
 import { adminUrl, nav } from '../data/site';
-import { getTopics } from '../lib/site';
 import Icon from './Icon.astro';
 import StaticImage from './StaticImage.astro';
 
-const { services, site } = Astro.locals;
+const { services, subservices, site } = Astro.locals;
 const path = Astro.url.pathname;
 const current = (href: string) => (href === path ? 'page' : undefined);
 /** Also marks the section a detail page belongs to. */
 const inSection = (href: string) => current(href) ?? (path.startsWith(href) ? 'true' : undefined);
-const topics = getTopics(services);
-const inServices = path === '/sherbimet/' || [...services, ...topics].some((page) => page.path === path);
+const inServices = path === '/sherbimet/' || [...services, ...subservices].some((page) => page.path === path);
 ---
 
 <div class="topbar on-dark">
@@ -60,10 +58,10 @@ const inServices = path === '/sherbimet/' || [...services, ...topics].some((page
                     <a class="quote" href="/kontakti/">Kërko ofertë</a>
                   </div>
                 </div>
-                {topics.length > 0 && (
+                {subservices.length > 0 && (
                   <div class="topics">
                     <ul class="container">
-                      {topics.map((topic) => <li><a class="all" href={topic.path} aria-current={current(topic.path)}>{topic.title}</a></li>)}
+                      {subservices.map((service) => <li><a class="all" href={service.path} aria-current={current(service.path)}>{service.title}</a></li>)}
                     </ul>
                   </div>
                 )}
@@ -99,7 +97,7 @@ const inServices = path === '/sherbimet/' || [...services, ...topics].some((page
                 <a href={service.path} aria-current={current(service.path)}>{service.title}</a>
               </li>
             ))}
-            {topics.map((topic) => <li><a href={topic.path} aria-current={current(topic.path)}>{topic.title}</a></li>)}
+            {subservices.map((service) => <li><a href={service.path} aria-current={current(service.path)}>{service.title}</a></li>)}
             <li><a href="/sherbimet/" aria-current={current('/sherbimet/')}>Të gjitha shërbimet</a></li>
           </ul>
         </details>

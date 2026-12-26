@@ -1,5 +1,4 @@
 ---
-import { getTopics } from '../lib/site';
 import type { Section } from '../types/page';
 import RichText from './RichText.astro';
 import SectionHeading from './SectionHeading.astro';
@@ -12,8 +11,7 @@ interface Props {
 }
 
 const { content, text } = Astro.props;
-const { services } = Astro.locals;
-const topics = getTopics(services);
+const { services, subservices } = Astro.locals;
 ---
 
 <section class="services">
@@ -25,9 +23,9 @@ const topics = getTopics(services);
         <div data-reveal={index % 2 ? 'right' : 'left'}><ServiceCard service={service} /></div>
       ))}
     </div>
-    {topics.length > 0 && (
+    {subservices.length > 0 && (
       <p class="text topics" data-reveal>
-        Shihni edhe: {topics.map((topic, index) => <>{index > 0 && ', '}<a href={topic.path}>{topic.title.toLowerCase()}</a></>)}.
+        Shihni edhe: {subservices.map((service, index) => <>{index > 0 && ', '}<a href={service.path}>{service.title.toLowerCase()}</a></>)}.
       </p>
     )}
   </div>

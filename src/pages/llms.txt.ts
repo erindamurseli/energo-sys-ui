@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
-import { getTopics } from '../lib/site';
 
 /** A short factual summary for AI tools (llmstxt.org). It reads Cilësimet and the services, so it never goes out of date. */
-export const GET: APIRoute = ({ locals: { site, services }, site: base }) => {
+export const GET: APIRoute = ({ locals: { site, services, subservices }, site: base }) => {
   const link = (label: string, path: string, text: string) => `- [${label}](${new URL(path, base).href}): ${text}`;
   const facts: [string, string | null][] = [
     ['Legal name', site.legalName],
@@ -34,7 +33,7 @@ ${facts.filter(([, value]) => value).map(([label, value]) => `- ${label}: ${valu
 ## Services
 
 ${services.map((service) => link(service.title, service.path, `${service.description} (${service.items.join(', ')})`)).join('\n')}
-${getTopics(services).map(({ title, path, page }) => link(title, path, page.metaDescription)).join('\n')}
+${subservices.map(({ title, path, metaDescription }) => link(title, path, metaDescription)).join('\n')}
 
 ## Main pages
 

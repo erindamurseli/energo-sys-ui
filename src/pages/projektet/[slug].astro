@@ -24,7 +24,8 @@ const quote = `/kontakti/?${new URLSearchParams({
   kategoria: project.category,
 })}`;
 
-const service = Astro.locals.services.find((item) => item.slug === project.serviceSlug);
+const { services, subservices } = Astro.locals;
+const service = [...services, ...subservices].find((item) => item.slug === project.serviceSlug);
 
 const information = [
   { label: 'Kategoria', value: project.category },

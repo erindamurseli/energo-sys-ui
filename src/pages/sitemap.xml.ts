@@ -2,7 +2,6 @@ import type { APIRoute } from 'astro';
 import { getAllPosts, getCategories } from '../lib/blog';
 import { getPage } from '../lib/pages';
 import { getAllProjects } from '../lib/projects';
-import { getTopics } from '../lib/site';
 
 /** Every page search engines may list. Drafts never reach it, because the lib functions leave them out. */
 export const GET: APIRoute = async ({ locals, site }) => {
@@ -16,8 +15,7 @@ export const GET: APIRoute = async ({ locals, site }) => {
     ...['/', '/rreth-nesh/', '/sherbimet/', '/projektet/', '/blog/', '/kontakti/'].map((path) => ({ path })),
     // The privacy page is `noindex` while it is a draft.
     ...(privacy.sections.content.notice === '' ? [{ path: '/privatesia/' }] : []),
-    ...locals.services.map(({ path, updatedAt }) => ({ path, updatedAt })),
-    ...getTopics(locals.services).map(({ path }) => ({ path })),
+    ...[...locals.services, ...locals.subservices].map(({ path, updatedAt }) => ({ path, updatedAt })),
     ...projects.map(({ slug, updatedAt }) => ({ path: `/projektet/${slug}/`, updatedAt })),
     ...getCategories(posts).map(({ slug }) => ({ path: `/blog/kategoria/${slug}/` })),
     ...posts.map(({ slug, updatedAt }) => ({ path: `/blog/${slug}/`, updatedAt })),

@@ -16,25 +16,20 @@ import { serviceHeadings } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { areaServed, organizationReference, serviceId, serviceTypes } from '../lib/organization';
 import { getPage } from '../lib/pages';
-import { getServicePage, getTopicPage, getTopics } from '../lib/site';
+import { getServicePage } from '../lib/site';
 
-const { services, site } = Astro.locals;
-const topics = getTopics(services);
-/** One kind of work inside a service (src/data/topics.ts), or the page of the service itself. */
-const topic = topics.find((item) => item.slug === Astro.params.service);
-const service = services.find((item) => (topic ? item.slug === topic.parent : item.path === `/${Astro.params.service}/`));
-if (!service) return Astro.rewrite('/404/');
-const own = topic && (await getTopicPage(topic));
-const page = own?.page ?? (await getServicePage(service.slug));
+const { services, subservices, site } = Astro.locals;
+const service = [...services, ...subservices].find((item) => item.path === `/${Astro.params.service}/`);
+const page = service && (await getServicePage(service.slug));
 if (!page) return Astro.rewrite('/404/');
-const { title, path } = topic ?? service;
-const heading = topic?.heading ?? serviceHeadings[service.slug];
-const photo = own?.photo ?? service.photo;
-const banner = own?.banner ?? service.banner;
+const { title, path, photo, banner } = service;
+const heading = serviceHeadings[service.slug];
+/** This service, or the main one it belongs to. */
+const mainSlug = service.parent ?? service.slug;
 // Question box and contact banner come from the main services page.
 const main = await getPage('sherbimet', site);
 
-const quote = `/kontakti/?sherbimi=${service.slug}`;
+const quote = `/kontakti/?sherbimi=${mainSlug}`;
 
 const terms = [{ label: 'Çmimi', value: 'Sipas projektit' }];
 
@@ -45,7 +40,7 @@ const jsonLd = {
   '@type': 'Service',
   '@id': serviceId(path, Astro.site!),
   name: title,
-  serviceType: topic?.serviceTypes ?? serviceTypes(service),
+  serviceType: serviceTypes(service),
   description: page.metaDescription,
   url,
   image: new URL(photo.shareImage, Astro.site).href,
@@ -118,7 +113,7 @@ const jsonLd = {
         <nav class="box" aria-labelledby="sherbimet-tona" data-reveal="right">
           <h2 id="sherbimet-tona">Shërbimet tona</h2>
           <ul>
-            {services.flatMap((item) => [item, ...(item === service ? topics.filter(({ parent }) => parent === item.slug) : [])]).map((item) => (
+            {services.flatMap((item) => [item, ...(item.slug === mainSlug ? subservices.filter(({ parent }) => parent === mainSlug) : [])]).map((item) => (
               <li>
                 <a href={item.path} aria-current={item.path === path ? 'page' : undefined}>
                   {item.title}<Icon name="arrow" size={18} />
